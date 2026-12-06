@@ -1,6 +1,9 @@
+from functools import lru_cache
+
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
+from ragdoll.models.embed_config.embed_config import EmbeddingConfig
 from ragdoll.models.llm_config.llm_config import LLMConfig
 from ragdoll.services.retriever import RetrieverType
 
@@ -16,6 +19,7 @@ class RagSettings(BaseSettings):
     
     rag_llm: LLMConfig = Field(default = ...)
     eval_llm: LLMConfig | None = None
+    eval_embedding: EmbeddingConfig | None = None
 
     retriever_type: RetrieverType = RetrieverType.CHROMADB
     retriever_db_path: str = "./storage/chromadb/"
@@ -26,4 +30,9 @@ class RagSettings(BaseSettings):
     chunk_size: int = 800
     chunk_overlap: int = 100
 
-settings = RagSettings()
+# plutot que d'instancier settings à l'import,
+# ce qui forcerait pydantic à lire le .env et ne permettrait
+# pas d'utiliser monkeypatch dans les tests
+@lru_cache
+def get_settings() -> RagSettings:
+    return RagSettings()

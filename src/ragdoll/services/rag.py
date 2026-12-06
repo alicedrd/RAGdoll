@@ -32,7 +32,7 @@ class RagEngine:
         self._generator = generator
 
     # ingest a new document
-    def ingest_doc(self, session: Session, content: bytes, doc_name: str, filename: str, mime: str) -> AddDocsResponse:
+    def ingest_doc(self, session: Session | None, content: bytes, doc_name: str, filename: str, mime: str) -> AddDocsResponse:
         if not doc_name.strip():
             logger.debug(f"No doc name specified, using filename {filename}")
             doc_name = filename
@@ -46,21 +46,22 @@ class RagEngine:
         chunk_count = len(chunks)
         doc_id = self._retriever.add_docs(chunks, doc_name)
 
-        doc_record = DocRecord(
-            id = doc_id,
-            doc_name = doc_name,
-            chunk_count = chunk_count,
-            size_in_bytes = len(content),
-            content_type = mime
-        )
-        try:
-            session.add(doc_record)
-            logger.info(f"Document record of {doc_id} added to DB")
-            session.commit()
-        except Exception:
-            logger.error(f"SQL error during insertion of doc {doc_id} to DB, reverting vectorstore insertions")
-            self._retriever.del_doc(doc_id)
-            raise
+        if session is not None:
+            doc_record = DocRecord(
+                id = doc_id,
+                doc_name = doc_name,
+                chunk_count = chunk_count,
+                size_in_bytes = len(content),
+                content_type = mime
+            )
+            try:
+                session.add(doc_record)
+                logger.info(f"Document record of {doc_id} added to DB")
+                session.commit()
+            except Exception:
+                logger.error(f"SQL error during insertion of doc {doc_id} to DB, reverting vectorstore insertions")
+                self._retriever.del_doc(doc_id)
+                raise
 
         return AddDocsResponse(id = doc_id, doc_name = doc_name, chunk_count = chunk_count)
 
@@ -106,23 +107,24 @@ class RagEngine:
         return context
 
     # ask a question to the RAG
-    def ask_question(self, question: str, top_k: int, session: Session) -> ChatResponse:
+    def ask_question(self, question: str, top_k: int, session: Session | None) -> ChatResponse:
         context = [c.extract for c in self._retriever.search(question, nb_results = top_k)]
         answer = self._generator.ask(question, context)
         # trace the request by adding it to the DB
         # mandatory for evaluating our RAG later
         # (we'll use traced requests and pass them to Ragas)
-        doc_record = QueryRecord(
-            model = self._generator.get_model_name(),
-            question = question,
-            contexts = context,
-            answer = answer
-        )
-        try:
-            session.add(doc_record)
-            logger.info("Query record added to DB")
-            session.commit()
-        except Exception:
-            logger.error("SQL error during insertion of query record to DB")
-            raise
+        if session is not None:
+            doc_record = QueryRecord(
+                model = self._generator.get_model_name(),
+                question = question,
+                contexts = context,
+                answer = answer
+            )
+            try:
+                session.add(doc_record)
+                logger.info("Query record added to DB")
+                session.commit()
+            except Exception:
+                logger.error("SQL error during insertion of query record to DB")
+                raise
         return ChatResponse(answer = answer, sources = context)

@@ -1,13 +1,13 @@
 from pydantic import BaseModel, Field
 
-from ragdoll.core.config import settings
+from ragdoll.core.config import get_settings
 
 # RAG Query models
 class ChatRequest(BaseModel):
     question: str = Field(
         ...,
         min_length = 3,
-        max_length = settings.chat_prompt_limit,
+        max_length = get_settings().chat_prompt_limit,
         description = "The question you want to ask the RAG",
         examples = ["What do the articles say about ML use in radiology ?"]
     )

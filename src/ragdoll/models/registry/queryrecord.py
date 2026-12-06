@@ -7,6 +7,12 @@ from .decl_base import AppDeclarativeBase
 
 
 class QueryRecord(AppDeclarativeBase):
+    """
+    Traces a RAG query.
+    Queries are first stored with metrics fields at None,
+    then are eventually updated later when Ragas will evaluate this query.
+    """
+    
     __tablename__ = "query_records"
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
@@ -16,8 +22,8 @@ class QueryRecord(AppDeclarativeBase):
     answer: Mapped[str] = mapped_column(Text, nullable=False)
     timestamp: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     
-    context_precision: Mapped[float | None] = mapped_column(Float, nullable=True)
-    context_recall: Mapped[float | None] = mapped_column(Float, nullable=True)
+    # ragas metrics, null at query insertion
+    context_utilization: Mapped[float | None] = mapped_column(Float, nullable=True)
     faithfulness: Mapped[float | None] = mapped_column(Float, nullable=True)
     answer_relevancy: Mapped[float | None] = mapped_column(Float, nullable=True)
     evaluated_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True), nullable=True)

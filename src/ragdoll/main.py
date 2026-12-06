@@ -11,7 +11,7 @@ from ragdoll.services.rag import RagEngine
 from ragdoll.services.generator_llm import get_generator
 from ragdoll.services.retriever import get_retriever
 from ragdoll.core.sqldb import get_sessionmaker
-from ragdoll.core.config import settings
+from ragdoll.core.config import get_settings
 from ragdoll.core.exceptions import AppException, handle_app_exception, handle_sql_exception
 from ragdoll.api.v1.router import main_router
 
@@ -30,18 +30,18 @@ logging.basicConfig(
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     try:
-        generator = get_generator(settings.rag_llm)
+        generator = get_generator(get_settings().rag_llm)
         app.state.retriever = get_retriever(
-            settings.retriever_type,
-            db_path = settings.retriever_db_path,
-            collection_name = settings.retriever_collection_name
+            get_settings().retriever_type,
+            db_path = get_settings().retriever_db_path,
+            collection_name = get_settings().retriever_collection_name
         )
         app.state.rag_engine = RagEngine(app.state.retriever, generator)
         app.state.sql_session_maker = get_sessionmaker(
-            db_url = settings.sql_db_url
+            db_url = get_settings().sql_db_url
         )
         
-        if settings.eval_llm:
+        if get_settings().eval_llm:
             pass 
     except Exception as err:
         logger.exception('Error during app init : ')

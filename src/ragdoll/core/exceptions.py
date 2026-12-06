@@ -15,6 +15,10 @@ class AppException(Exception):
 
     def to_dict(self):
         return {"message": str(self)}
+    
+## GENERAL EXCEPTIONS
+class MissingSettingsError(AppException):
+    status_code=status.HTTP_500_INTERNAL_SERVER_ERROR
 
 ## FILE VALIDATION & PARSING EXCEPTIONS
 # Empty document error

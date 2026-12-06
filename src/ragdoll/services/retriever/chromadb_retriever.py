@@ -11,11 +11,11 @@ from ragdoll.services.retriever.base_retriever import BaseRetriever
 logger = logging.getLogger(__name__)
 
 class ChromaDBRetriever(BaseRetriever):
-    def __init__(self: ChromaDBRetriever, db_path: str, collection_name: str = 'docs'):
+    def __init__(self, db_path: str, collection_name: str = 'docs'):
         self._client = chromadb.PersistentClient(path = db_path)
         self._collection = self._client.get_or_create_collection(collection_name)
 
-    def add_docs(self: ChromaDBRetriever, docs: list[str], doc_name: str) -> str:
+    def add_docs(self, docs: list[str], doc_name: str) -> str:
         logger.info(f'Adding document {doc_name} to ChromaDB database')
         doc_id = str(uuid.uuid4())
         self._collection.add(
@@ -29,13 +29,13 @@ class ChromaDBRetriever(BaseRetriever):
         )
         return doc_id
 
-    def del_doc(self: ChromaDBRetriever, doc_id: str):
+    def del_doc(self, doc_id: str):
         logger.info(f'Deleting document {doc_id} from ChromaDB database')
         delete_result = self._collection.delete(where = {"doc_id": doc_id})
         if delete_result["deleted"] <= 0:
             raise DocNotFoundError(doc_id, "vector store")
 
-    def search(self: ChromaDBRetriever, query: str, nb_results: int = 3) -> list[SearchResElement]:
+    def search(self, query: str, nb_results: int = 3) -> list[SearchResElement]:
         logger.info(f'Sending query to ChromaDB for {nb_results}')
         results = self._collection.query(query_texts = [query], n_results = nb_results)
         docs = results['documents']

@@ -6,17 +6,20 @@ readme = "README.md"
 authors = [
     { name = "alicedrd", email = "onaircoc@gmail.com" }
 ]
-requires-python = ">=3.14"
+requires-python = ">=3.12, <3.14"
 dependencies = [
     "chromadb>=1.5.9",
     "fastapi>=0.142.2",
     "google-genai>=2.27.0",
+    "langchain-community<0.4.0",
     "langchain-text-splitters>=1.1.2",
     "pydantic>=2.13.5",
     "pypdf>=6.19.0",
     "python-multipart>=0.0.32",
     "ragas>=0.4.3",
+    "sentence-transformers>=6.3.0",
     "sqlalchemy>=2.1.2",
+    "torch>=2.15.0",
     "uvicorn>=0.54.0",
 ]
 
@@ -24,3 +27,14 @@ dependencies = [
 [build-system]
 requires = ["uv_build>=0.12.22,<0.13.0"]
 build-backend = "uv_build"
+
+[[tool.uv.index]]
+name = "pytorch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[tool.uv.sources]
+torch = { index = "pytorch-cpu" }
+
+[project.scripts]
+eval = "ragdoll.eval.runner:main"
