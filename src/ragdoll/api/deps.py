@@ -1,6 +1,7 @@
 import mimetypes
 from pathlib import Path
-from typing import Annotated, Generator
+from typing import Annotated
+from collections.abc import Generator
 from os.path import splitext
 from os import SEEK_END
 

@@ -5,8 +5,8 @@ run_eval:
 	uv run eval
 
 drop_query_records:
-	python -c "import sqlite3; conn = sqlite3.connect('storage/registry.sqlite3'); conn.execute('DROP TABLE IF EXISTS query_records'); conn.commit()"
+	sqlite3 storage/registry.sqlite3 "DROP TABLE IF EXISTS query_records;"
 
 eval_to_csv:
 	sqlite3 -header -markdown storage/registry.sqlite3 "SELECT * FROM query_records;" > draft/records.csv
-	
+

@@ -7,7 +7,7 @@ from ragas.metrics.collections import (
     ContextUtilization,
     Faithfulness,
 )
-from sqlalchemy import select, update
+from sqlalchemy import func, select, update
 
 from ragdoll.core.config import get_settings
 from ragdoll.core.exceptions import MissingSettingsError
@@ -151,9 +151,15 @@ async def run_eval_from_db(max_rows: int = 50) -> None:
                 update(QueryRecord)
                 # on MAJ ligne par ligne
                 .where(QueryRecord.id == res.query_id)
-                # pour inclure dans chaque trace les métriques
-                # qui correspondent
-                .values(**res.model_dump())
+                .values(**(
+                    # pour inclure dans chaque trace les métriques
+                    # qui correspondent
+                    res.model_dump()
+                    # et on ajoute evaluated_at 
+                    # pour que les traces ne soient plus réévaluées 
+                    # la prochaine fois
+                    | {"evaluated_at": func.now()}
+                ))
             )
 
         db.commit()
