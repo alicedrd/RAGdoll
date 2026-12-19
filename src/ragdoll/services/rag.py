@@ -10,16 +10,20 @@ from sqlalchemy.orm import Session
 
 from ragdoll.core.exceptions import (
     DocNotFoundError,
-    EmptyDocParsingError,
+    EmptyFileParsingError,
     NoSearchResult,
+    WrongEncodingError,
 )
 from ragdoll.models.api.chat import ChatResponse
 from ragdoll.models.api.documents import AddDocsResponse
+from ragdoll.models.api.logs import AddLogsResponse
 from ragdoll.models.api.search import SearchResElement
 from ragdoll.models.registry.doc_record import DocRecord
 from ragdoll.models.registry.query_record import QueryRecord
 from ragdoll.services.chunker import chunk_text
 from ragdoll.services.generator_llm.base_generator import BaseGenerator
+from ragdoll.services.parser.log_parser import parse_log_file
+from ragdoll.services.parser.log_serializer import serialize_log_metadata, serialize_log_to_embedding_text
 from ragdoll.services.parser.pdf_parser import parse_doc
 from ragdoll.services.retriever.base_retriever import BaseRetriever
 from ragdoll.utils import clean_name
@@ -30,6 +34,35 @@ class RagEngine:
     def __init__(self, retriever: BaseRetriever, generator: BaseGenerator):
         self._retriever = retriever
         self._generator = generator
+        
+    # ingest new logs
+    def ingest_logs(self, content: bytes, filename: str) -> AddLogsResponse:
+        try:
+            text = content.decode("utf-8")
+        except UnicodeDecodeError as e:
+            raise WrongEncodingError(filename=filename) from e
+        
+        parsing_result = parse_log_file(text)
+        if (parsing_result.nb_accepted == parsing_result.nb_rejected == 0):
+            raise EmptyFileParsingError(filename=filename)
+        
+        if parsing_result.nb_accepted == 0:
+            return AddLogsResponse(
+                accepted=0,
+                rejected=parsing_result.nb_rejected,
+                errors=parsing_result.errors
+            )
+
+        texts = [serialize_log_to_embedding_text(event) for event in parsing_result.accepted_events]
+        metadatas = [serialize_log_metadata(event) for event in parsing_result.accepted_events]
+        doc_id = self._retriever.add_records(texts, metadatas)
+
+        return AddLogsResponse(
+            doc_id=doc_id,
+            accepted=parsing_result.nb_accepted,
+            rejected=parsing_result.nb_rejected,
+            errors=parsing_result.errors
+        )
 
     # ingest a new document
     def ingest_doc(self, session: Session | None, content: bytes, doc_name: str, filename: str, mime: str) -> AddDocsResponse:
@@ -40,7 +73,7 @@ class RagEngine:
 
         text = parse_doc(io.BytesIO(content), filename, mime)
         if not text.strip():
-            raise EmptyDocParsingError(filename)
+            raise EmptyFileParsingError(filename)
         
         chunks = chunk_text(text)
         chunk_count = len(chunks)

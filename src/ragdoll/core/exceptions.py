@@ -22,7 +22,7 @@ class MissingSettingsError(AppException):
 
 ## FILE VALIDATION & PARSING EXCEPTIONS
 # Empty document error
-class EmptyDocParsingError(AppException):
+class EmptyFileParsingError(AppException):
     status_code=status.HTTP_400_BAD_REQUEST
 
     def __init__(self, filename: str):
@@ -31,6 +31,17 @@ class EmptyDocParsingError(AppException):
 
     def to_dict(self):
         return {"message": f"{self.filename} is empty."} 
+    
+# Wrong encoding
+class WrongEncodingError(AppException):
+    status_code = status.HTTP_422_UNPROCESSABLE_CONTENT
+    
+    def __init__(self, filename: str):
+        super().__init__(f"wrong file encoding in : {filename}. expecting UTF-8")
+        self.filename = filename
+
+    def to_dict(self):
+        return {"message": f"{self.filename} uses an invalid encoding, excepting UTF-8."} 
 
 # Unsupported document type error
 class UnsupportedDocTypeError(AppException):

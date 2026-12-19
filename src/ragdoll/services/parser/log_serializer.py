@@ -21,10 +21,10 @@ def serialize_log_metadata(event: LogEvent) -> dict[str, str | int | float | boo
     Produit les métadonnées de stockage dans le vector store.
     """
     
-    metadata = {
+    metadata: dict[str, str | int | float | bool] = {
         "timestamp": event.timestamp.isoformat(),
         "service": event.service,
-        "severity": event.severity
+        "severity": event.severity.value
     }
     
     # on ajoute les métadonnées originales de l'event ("metadata": ...)

@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session, sessionmaker
 from ragdoll.services.parser.pdf_parser import SUPPORTED_MIME_TYPES
 from ragdoll.services.rag import RagEngine
 from ragdoll.services.retriever.base_retriever import BaseRetriever
-from ragdoll.core.exceptions import UnsupportedDocTypeError, EmptyDocParsingError, OtherFileValidationError
+from ragdoll.core.exceptions import UnsupportedDocTypeError, EmptyFileParsingError, OtherFileValidationError
 
 def get_retriever_dep(request: Request) -> BaseRetriever:
     return request.app.state.retriever
@@ -44,7 +44,7 @@ async def validate_and_read_pdf(
 
     content = await file.read()
     if not content:
-        raise EmptyDocParsingError(file.filename)
+        raise EmptyFileParsingError(file.filename)
 
     return file, file.filename, mime, content
 
