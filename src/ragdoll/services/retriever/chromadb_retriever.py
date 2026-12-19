@@ -13,16 +13,22 @@ from ragdoll.services.retriever.base_retriever import BaseRetriever
 logger = logging.getLogger(__name__)
 
 class ChromaDBRetriever(BaseRetriever):
-    def __init__(self, db_path: str, collection_name: str = 'docs'):
+    def __init__(self, db_path: str, collection_name: str = 'records'):
         self._client = chromadb.PersistentClient(path = db_path)
         self._collection = self._client.get_or_create_collection(collection_name)
 
     @override
-    def add_records(self, docs: list[str], metadatas: list[dict[str, str | int | float | bool]] | None = None,) -> str:
-        logger.info('Adding document to ChromaDB database')
+    def add_records(
+        self,
+        doc_id: str,
+        record_ids: list[str],
+        records: list[str],
+        metadatas: list[dict[str, str | int | float | bool]] | None = None,
+    ) -> None:
+        logger.info(f'Adding {len(records)} records of doc_id {doc_id} to ChromaDB database')
         
-        if metadatas is not None and len(metadatas) != len(docs):
-            raise RetrieverIngestionError("extra_metadatas must have the same length as docs")
+        if metadatas is not None and len(metadatas) != len(records):
+            raise RetrieverIngestionError("extra_metadatas must have the same length as records")
         
         doc_id = str(uuid.uuid4())
         chroma_metadatas = [
@@ -30,15 +36,14 @@ class ChromaDBRetriever(BaseRetriever):
                 **(metadatas[i] if metadatas else {}),
                 "doc_id": doc_id,
             })
-            for i in range(len(docs))
+            for i in range(len(records))
         ]
 
         self._collection.add(
-            ids=[f"{doc_id}_{i}" for i in range(len(docs))],
-            documents=docs,
+            ids=[f"{doc_id}_{i}" for i in range(len(records))],
+            documents=records,
             metadatas=chroma_metadatas,
         )
-        return doc_id
 
     @override
     def del_doc(self, doc_id: str):
@@ -51,9 +56,9 @@ class ChromaDBRetriever(BaseRetriever):
     def search(self, query: str, nb_results: int = 3) -> list[SearchResElement]:
         logger.info(f'Sending query to ChromaDB for {nb_results}')
         results = self._collection.query(query_texts = [query], n_results = nb_results)
-        docs = results['documents']
-        if docs is None:
+        records = results['documents']
+        if records is None:
             logger.warning('Nothing found in ChromaDB database !')
             return []
         else:
-            return [SearchResElement(extract = d) for d in docs[0]]
+            return [SearchResElement(extract = d) for d in records[0]]

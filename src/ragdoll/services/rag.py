@@ -3,6 +3,7 @@
 import io
 import logging
 from collections.abc import Sequence
+from uuid import uuid4
 
 from sqlalchemy import select
 from sqlalchemy.exc import NoResultFound
@@ -35,8 +36,46 @@ class RagEngine:
         self._retriever = retriever
         self._generator = generator
         
+    def _index_records(
+        self,
+        session: Session | None,
+        doc_name: str,
+        size_in_bytes: int,
+        content_type: str,
+        records: list[str],
+        metadatas: list[dict[str, str | int | float | bool]],
+    ) -> str:
+        doc_id = str(uuid4())
+        record_ids = [f"{doc_id}_{i}" for i in range(len(records))]
+        self._retriever.add_records(
+            doc_id=doc_id,
+            record_ids=record_ids,
+            records=records,
+            metadatas=metadatas,
+        )
+        
+        if session is not None:
+            doc_record = DocRecord(
+                id = doc_id,
+                doc_name = doc_name,
+                chunk_count = len(records),
+                size_in_bytes = size_in_bytes,
+                content_type = content_type
+            )
+            try:
+                session.add(doc_record)
+                logger.info(f"Document record of {doc_id} added to DB")
+                session.commit()
+            except Exception:
+                logger.error(f"SQL error during insertion of doc {doc_id} to DB, reverting vectorstore insertions")
+                self._retriever.del_doc(doc_id)
+                raise
+        
+        return doc_id
+    
+        
     # ingest new logs
-    def ingest_logs(self, content: bytes, filename: str) -> AddLogsResponse:
+    def ingest_logs(self, session: Session | None, content: bytes, filename: str) -> AddLogsResponse:
         try:
             text = content.decode("utf-8")
         except UnicodeDecodeError as e:
@@ -55,8 +94,8 @@ class RagEngine:
 
         texts = [serialize_log_to_embedding_text(event) for event in parsing_result.accepted_events]
         metadatas = [serialize_log_metadata(event) for event in parsing_result.accepted_events]
-        doc_id = self._retriever.add_records(texts, metadatas)
-
+        doc_id = self._index_records(session, filename, len(content), "application/json", texts, metadatas)
+        
         return AddLogsResponse(
             doc_id=doc_id,
             accepted=parsing_result.nb_accepted,
@@ -76,31 +115,13 @@ class RagEngine:
             raise EmptyFileParsingError(filename)
         
         chunks = chunk_text(text)
-        chunk_count = len(chunks)
-        metadatas = [{
+        metadatas: list[dict[str, str | int | float | bool]] = [{
             "filename": doc_name,
             "chunk_index": str(i)
         } for i in range(len(chunks))]
-        doc_id = self._retriever.add_records(chunks, metadatas)
+        doc_id = self._index_records(session, doc_name, len(content), mime, chunks, metadatas)
 
-        if session is not None:
-            doc_record = DocRecord(
-                id = doc_id,
-                doc_name = doc_name,
-                chunk_count = chunk_count,
-                size_in_bytes = len(content),
-                content_type = mime
-            )
-            try:
-                session.add(doc_record)
-                logger.info(f"Document record of {doc_id} added to DB")
-                session.commit()
-            except Exception:
-                logger.error(f"SQL error during insertion of doc {doc_id} to DB, reverting vectorstore insertions")
-                self._retriever.del_doc(doc_id)
-                raise
-
-        return AddDocsResponse(id = doc_id, doc_name = doc_name, chunk_count = chunk_count)
+        return AddDocsResponse(id = doc_id, doc_name = doc_name, chunk_count = len(chunks))
 
     # forget a document if it is stored
     def forget_doc(self, session: Session, doc_id: str):

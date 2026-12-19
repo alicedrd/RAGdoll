@@ -5,7 +5,13 @@ from ragdoll.models.api.search import SearchResElement
 
 class BaseRetriever(ABC):
     @abstractmethod
-    def add_records(self, docs: list[str], metadatas: list[dict] | None = None) -> str:
+    def add_records(
+        self,
+        doc_id: str,
+        record_ids: list[str],
+        records: list[str],
+        metadatas: list[dict[str, str | int | float | bool]] | None = None,
+    ) -> None:
         pass
 
     @abstractmethod
