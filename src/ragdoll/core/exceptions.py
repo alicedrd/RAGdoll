@@ -32,6 +32,16 @@ class EmptyFileParsingError(AppException):
     def to_dict(self):
         return {"message": f"{self.filename} is empty."} 
     
+# No filename
+class EmptyFilenameError(AppException):
+    status_code=status.HTTP_400_BAD_REQUEST
+
+    def __init__(self):
+        super().__init__("empty filename")
+
+    def to_dict(self):
+        return {"message": "filename cannot be empty"} 
+    
 # Wrong encoding
 class WrongEncodingError(AppException):
     status_code = status.HTTP_422_UNPROCESSABLE_CONTENT

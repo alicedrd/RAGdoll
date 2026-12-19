@@ -1,0 +1,30 @@
+import logging
+from typing import Annotated
+
+from fastapi import APIRouter, File, UploadFile, status
+
+from ragdoll.api.deps import RagEngineDep
+from ragdoll.core.exceptions import EmptyFilenameError
+from ragdoll.models.api.logs import AddLogsResponse
+
+logger = logging.getLogger(__name__)
+
+router = APIRouter()
+
+
+@router.post(
+    "",
+    status_code=status.HTTP_201_CREATED,
+)
+async def ingest_logs(
+    rag_engine: RagEngineDep,
+    file: Annotated[
+        UploadFile,
+        File(description="JSON log file to ingest")
+    ],
+) -> AddLogsResponse:
+    content = await file.read()
+    if not file.filename:
+        raise EmptyFilenameError()
+        
+    return rag_engine.ingest_logs(content, filename=file.filename)
