@@ -44,7 +44,11 @@ class RagEngine:
         
         chunks = chunk_text(text)
         chunk_count = len(chunks)
-        doc_id = self._retriever.add_docs(chunks, doc_name)
+        metadatas = [{
+            "filename": doc_name,
+            "chunk_index": str(i)
+        } for i in range(len(chunks))]
+        doc_id = self._retriever.add_records(chunks, metadatas)
 
         if session is not None:
             doc_record = DocRecord(

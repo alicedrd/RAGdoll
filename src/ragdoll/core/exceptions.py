@@ -70,6 +70,10 @@ class DocNotFoundError(AppException):
     def to_dict(self):
             return {"message": f"Document {self.doc_id} not found in database."}
 
+# Generic ingestion error
+class RetrieverIngestionError(AppException):
+    status_code = status.HTTP_500_INTERNAL_SERVER_ERROR
+
 ## RAG-RELATED BUT NOT LLM-RELATED EXCEPTIONS
 class NoSearchResult(AppException):
     status_code = status.HTTP_404_NOT_FOUND
