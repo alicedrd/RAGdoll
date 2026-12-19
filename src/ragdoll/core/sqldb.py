@@ -1,7 +1,7 @@
 from sqlalchemy.orm import sessionmaker
 from sqlalchemy import create_engine
 
-from ragdoll.models.registry.docrecord import AppDeclarativeBase
+from ragdoll.models.registry.doc_record import AppDeclarativeBase
 
 def get_sessionmaker(db_url: str):
     # sinon SQLite refuser que deux threads distincts utilisent le meme sessionmaker

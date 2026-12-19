@@ -8,7 +8,7 @@ from os import SEEK_END
 from fastapi import Depends, Request, UploadFile, File
 from sqlalchemy.orm import Session, sessionmaker
 
-from ragdoll.services.parser import SUPPORTED_MIME_TYPES
+from ragdoll.services.parser.pdf_parser import SUPPORTED_MIME_TYPES
 from ragdoll.services.rag import RagEngine
 from ragdoll.services.retriever.base_retriever import BaseRetriever
 from ragdoll.core.exceptions import UnsupportedDocTypeError, EmptyDocParsingError, OtherFileValidationError

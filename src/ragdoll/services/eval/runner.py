@@ -13,54 +13,13 @@ from ragdoll.core.config import get_settings
 from ragdoll.core.exceptions import MissingSettingsError
 from ragdoll.core.sqldb import get_sessionmaker
 from ragdoll.models.eval.eval_result import EvalResult
-from ragdoll.models.registry.queryrecord import QueryRecord
+from ragdoll.models.registry.query_record import QueryRecord
 
+from .ragas_evaluator import RagasEvaluator, evaluate_query
 from .evaluator_embedding import get_evaluator_embedding
 from .evaluator_llm import get_evaluator_llm
 
 logger = logging.getLogger(__name__)
-
-
-async def evaluate_query(
-    query: QueryRecord,
-    # faithfulness : tout ce que le LLM a écrit dans sa réponse provient bien des extraits ?
-    faithfulness: Faithfulness,
-    # context utilization : parmi tous les extraits récup par le retriever, 
-    # lesquels ont vraiment servi à produire la réponse, et est-ce qu'ils étaient
-    # bien placés en tête de classement ?
-    context_utilization: ContextUtilization,
-    # answer relevancy : la réponse répond-elle directement 
-    # et complètement à la question posée ?
-    answer_relevancy: AnswerRelevancy,
-) -> EvalResult:
-    """
-    Evalue une trace et renvoie un objet EvalResult contenant le résultat des métriques.
-    """
-    logger.info(f"[Ragas query eval] Sending eval requests for query id {query.id}")
-    
-    faith_result, context_prec_result, relevancy_result = await asyncio.gather(
-        faithfulness.ascore(
-            user_input=query.question,
-            response=query.answer,
-            retrieved_contexts=query.contexts,
-        ),
-        context_utilization.ascore(
-            user_input=query.question, 
-            response=query.answer,
-            retrieved_contexts=query.contexts
-        ),
-        answer_relevancy.ascore(user_input=query.question, response=query.answer),
-    )
-    
-    logger.info(f"[Ragas query eval] Finished eval for query id {query.id}")
-
-    return EvalResult(
-        query_id=query.id,
-        faithfulness=faith_result.value,
-        answer_relevancy=relevancy_result.value,
-        context_utilization=context_prec_result.value,
-    )
-
 
 async def evaluate_query_list(
     queries: Sequence[QueryRecord],
@@ -83,24 +42,8 @@ async def evaluate_query_list(
     mais c'était l'occasion pour moi de m'entraîner à la programmation concurrente,
     et ça rend le code adaptable si l'on utilise une API avec des quotas plus hauts.
     """
-
-    settings = get_settings()
     
-    if settings.eval_llm is None:
-        raise MissingSettingsError(
-            "cannot run Ragas evaluation if evaluator LLM settings are missing"
-        )
-    if settings.eval_embedding is None:
-        raise MissingSettingsError(
-            "cannot run Ragas evaluation if evaluator embedding model settings are missing"
-        )
-
-    llm = get_evaluator_llm(settings.eval_llm)
-    embeddings = get_evaluator_embedding(settings.eval_embedding)
-
-    faithfulness = Faithfulness(llm=llm)
-    answer_relevancy = AnswerRelevancy(llm=llm, embeddings=embeddings)
-    context_utilization = ContextUtilization(llm=llm)
+    evaluator = RagasEvaluator()
     
     # voir docstring
     # il n'y aura jamis plus que max_concurrency éval.s concurrentes
@@ -108,13 +51,12 @@ async def evaluate_query_list(
     
     async def _bounded_concurrent_eval(query: QueryRecord) -> EvalResult:
         async with semaphore:
-            res = await evaluate_query(
-                query,
-                faithfulness=faithfulness,
-                answer_relevancy=answer_relevancy,
-                context_utilization=context_utilization,
+            res = await evaluator.evaluate_query(
+                question=query.question,
+                answer=query.answer,
+                contexts=query.contexts
             )
-            # 4s de délai entre chaque de départ
+            # n s de délai entre chaque de départ
             await asyncio.sleep(16.0)
             return res
 

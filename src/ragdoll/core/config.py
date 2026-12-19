@@ -20,6 +20,8 @@ class RagSettings(BaseSettings):
     rag_llm: LLMConfig = Field(default = ...)
     eval_llm: LLMConfig | None = None
     eval_embedding: EmbeddingConfig | None = None
+    
+    eval_golden_dataset_path: str = "./eval_data/golden_dataset.json"
 
     retriever_type: RetrieverType = RetrieverType.CHROMADB
     retriever_db_path: str = "./storage/chromadb/"

@@ -44,6 +44,10 @@ class UnsupportedDocTypeError(AppException):
     def to_dict(self):
         return {"message": f"{self.filename} is of an unsupported type ({self.doc_type})."}
 
+# Invalid log ingestion error
+class UnprocessableLogsError(AppException):
+    status_code = status.HTTP_422_UNPROCESSABLE_CONTENT
+
 # Other error
 class OtherFileValidationError(AppException):
     status_code = status.HTTP_400_BAD_REQUEST

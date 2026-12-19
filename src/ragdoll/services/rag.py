@@ -16,11 +16,11 @@ from ragdoll.core.exceptions import (
 from ragdoll.models.api.chat import ChatResponse
 from ragdoll.models.api.documents import AddDocsResponse
 from ragdoll.models.api.search import SearchResElement
-from ragdoll.models.registry.docrecord import DocRecord
-from ragdoll.models.registry.queryrecord import QueryRecord
+from ragdoll.models.registry.doc_record import DocRecord
+from ragdoll.models.registry.query_record import QueryRecord
 from ragdoll.services.chunker import chunk_text
 from ragdoll.services.generator_llm.base_generator import BaseGenerator
-from ragdoll.services.parser import parse_doc
+from ragdoll.services.parser.pdf_parser import parse_doc
 from ragdoll.services.retriever.base_retriever import BaseRetriever
 from ragdoll.utils import clean_name
 
