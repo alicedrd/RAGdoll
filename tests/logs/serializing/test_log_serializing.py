@@ -2,7 +2,7 @@ from datetime import datetime, timezone
 import logging
 
 from ragdoll.models.logs.log_event import LogEvent, LogSeverity
-from ragdoll.services.parser.log_serializer import ( 
+from ragdoll.services.parser.logs.log_serializer import ( 
     serialize_log_metadata,
     serialize_log_to_embedding_text,
 )

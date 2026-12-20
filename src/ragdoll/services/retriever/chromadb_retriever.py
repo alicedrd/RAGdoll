@@ -1,6 +1,6 @@
 ## - Retriever class
 
-from typing import Any, cast, override
+from typing import Any, Mapping, cast, override
 
 import chromadb
 import logging
@@ -27,10 +27,14 @@ class ChromaDBRetriever(BaseRetriever):
     ) -> None:
         logger.info(f'Adding {len(records)} records of doc_id {doc_id} to ChromaDB database')
         
+        if len(record_ids) != len(records):
+            raise RetrieverIngestionError("record ids must have the same length as records")
         if metadatas is not None and len(metadatas) != len(records):
             raise RetrieverIngestionError("extra_metadatas must have the same length as records")
-        
-        doc_id = str(uuid.uuid4())
+        if not records:
+            logger.warning(f"{doc_id} contains no records, skipping ingestion")
+            return
+    
         chroma_metadatas = [
             cast(chromadb.Metadata, {
                 **(metadatas[i] if metadatas else {}),
@@ -40,7 +44,7 @@ class ChromaDBRetriever(BaseRetriever):
         ]
 
         self._collection.add(
-            ids=[f"{doc_id}_{i}" for i in range(len(records))],
+            ids=record_ids,
             documents=records,
             metadatas=chroma_metadatas,
         )
@@ -51,14 +55,43 @@ class ChromaDBRetriever(BaseRetriever):
         delete_result = self._collection.delete(where = {"doc_id": doc_id})
         if delete_result["deleted"] <= 0:
             raise DocNotFoundError(doc_id, "vector store")
+        
+    def _get_str_metadata(self, meta: Mapping[str, Any] | None, key: str) -> str | None:
+        """
+        Une métadonnée ChromaDB peut être une str, int, float, ou encore d'autres types
+        comme SparseVector, etc.
+        On est certains de ne récupérer pour remplir une SearchResElement que des métadonnées str,
+        mais pour assurer la vérification de type, j'utilise cet helper.
+        """
+        
+        val = meta.get(key) if meta else None
+        return val if isinstance(val, str) else None
 
     @override
     def search(self, query: str, nb_results: int = 3) -> list[SearchResElement]:
         logger.info(f'Sending query to ChromaDB for {nb_results}')
-        results = self._collection.query(query_texts = [query], n_results = nb_results)
+        results = self._collection.query(
+            query_texts=[query],
+            n_results=nb_results,
+            include=["documents", "metadatas"],
+        )
         records = results['documents']
-        if records is None:
+        metadatas = results["metadatas"]
+        ids = results["ids"]
+        if not records or not records[0]:
             logger.warning('Nothing found in ChromaDB database !')
             return []
-        else:
-            return [SearchResElement(extract = d) for d in records[0]]
+        
+        return [
+            SearchResElement(
+                extract=record,
+                doc_id=self._get_str_metadata(meta, "doc_id"),
+                record_id=record_id,
+                doc_name=self._get_str_metadata(meta, "doc_name")
+            )
+            for record, meta, record_id in zip(
+                records[0],
+                metadatas[0] if metadatas else [None] * len(records[0]),
+                ids[0]
+            )
+        ]

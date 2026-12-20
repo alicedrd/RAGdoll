@@ -4,7 +4,7 @@ from datetime import datetime, timezone
 import pytest
 
 from ragdoll.models.logs.log_event import LogEvent, LogSeverity
-from ragdoll.services.parser.log_parser import parse_log_file
+from ragdoll.services.parser.logs.log_parser import parse_log_file
 
 
 def test_parse_json_logs_empty_inputs():

@@ -1,0 +1,36 @@
+from sqlalchemy import Column, MetaData, String, Table, text
+from sqlalchemy.orm import Session
+
+FTS_TABLE_NAME = "records_fts"
+
+# on ne relie rien à la AppDeclarativeBase car
+# toute table reliée à la déclarative base sera créée comme table réelle/classique,
+# or nous souhaitons une table virtuelle FTS5, et SQLAlchemy ne sait pas en manipuler.
+
+fts_metadata = MetaData()
+
+records_fts = Table(
+    FTS_TABLE_NAME,
+    fts_metadata,
+    Column("record_id", String),
+    Column("doc_id", String),
+    Column("raw_text", String),
+    Column("tokenized_text", String),
+)
+
+def create_records_fts_table(session: Session):
+    session.execute(
+        # unicode61 : pas de preprocessing linguistique (stemming, etc)
+        # tokenchars : pour que les ., _ et - ne soient pas supprimés des tokens
+        # seule la colonne tokenized_text est indexée BM25
+        text(f"""
+            CREATE VIRTUAL TABLE IF NOT EXISTS {FTS_TABLE_NAME} USING fts5(
+                record_id UNINDEXED,
+                doc_id UNINDEXED,
+                raw_text UNINDEXED,
+                tokenized_text,
+                tokenize = "unicode61 tokenchars '._-'"
+            )
+        """),
+    )
+    session.commit()

@@ -1,14 +1,34 @@
 from abc import ABC, abstractmethod
+import logging
 import re
-from typing import override
+from typing import Any, cast, override
 
+from sqlalchemy import CursorResult, delete, func, insert, select, text
+from sqlalchemy.orm import Session, sessionmaker
+
+from ragdoll.core.exceptions import DocNotFoundError, RetrieverIngestionError
 from ragdoll.models.api.documents import AddDocsResponse
 from ragdoll.models.api.search import SearchResElement
+from ragdoll.models.registry.fts_record import create_records_fts_table, records_fts
 from ragdoll.services.retriever.base_retriever import BaseRetriever
 
+logger = logging.getLogger(__name__)
+
 class BM25Retriever(BaseRetriever):
-    def __init__(self):
-        pass
+    """
+    Retriever basé sur la recherche lexicale BM25.
+    
+    Utilise une table virtuelle SQLite FTS5
+    pour le stockage de textes et la recherche par rang.
+    On tokenize le texte en conservant les ., _ et - internes, indispensables pour
+    la recherche lexicale dans les logs.
+    """
+    
+    
+    def __init__(self, sessionmaker: sessionmaker[Session]):
+        self._sessionmaker = sessionmaker
+        with self._sessionmaker() as session:
+            create_records_fts_table(session)
 
     @staticmethod
     def tokenize(text: str) -> str:
@@ -35,12 +55,74 @@ class BM25Retriever(BaseRetriever):
         records: list[str],
         metadatas: list[dict[str, str | int | float | bool]] | None = None,
     ) -> None:
-        pass
+        if len(record_ids) != len(records):
+            raise RetrieverIngestionError("record ids must have the same length as records")
+        if not records:
+            logger.warning(f"{doc_id} contains no records, skipping ingestion")
+            return
+        
+        rows = [{
+            records_fts.c.record_id.name: record_id,
+            records_fts.c.doc_id.name: doc_id,
+            records_fts.c.raw_text.name: record,
+            records_fts.c.tokenized_text.name: self.tokenize(record)
+        } for record_id, record in zip(record_ids, records)]
+        with self._sessionmaker() as session:
+            session.execute(insert(records_fts), rows)
+            session.commit()
 
     @override
     def del_doc(self, doc_id: str):
-        pass
+        with self._sessionmaker() as session:
+            statement = delete(records_fts).where(records_fts.c.doc_id == doc_id)
+            result = cast(CursorResult[Any], session.execute(statement))
+            session.commit()
+        if result.rowcount == 0:
+            raise DocNotFoundError(doc_id, store="BM25 SQL table")
+        
+    def _build_fts_query(self, query: str) -> str:
+        """
+        FTS5 interprète les signes qu'on inclut dans les tokens comme des opérateurs
+        (- est l'op. NOT pour lui, et . lève une OperationalError).
+        Pour rechercher littéralement le token a.a.a.a par exemple,
+        il faut l'encadrer de "", ce qui donne "a.a.a.a".
+        """
+        
+        tokens = self.tokenize(query).split()
+        if not tokens:
+            return ""
+        # on entoure chaque token de guillemets doubles
+        tokens = [f'"{token}"' for token in tokens]
+        return " ".join(tokens)
 
     @override
     def search(self, query: str, nb_results: int = 3) -> list[SearchResElement]:
-        pass
+        """
+        Utilise la table FTS5 pour récupérer les nb_results résultalts
+        dont le score BM25 par rapport à query est le plus haut.
+        """
+        
+        fts_query = self._build_fts_query(query)
+        if not fts_query:
+            return []
+        
+        with self._sessionmaker() as session:
+            score = func.bm25(text("records_fts")).label("score")
+            stmt = (
+                select(records_fts.c.doc_id, records_fts.c.record_id, records_fts.c.raw_text, score)
+                # MATCH est réservé aux tables FTS
+                # c'est l'équivalent de LIKE, mais qui utilise l'indexation
+                .where(text("records_fts MATCH :query"))
+                # le score BM25 SQLite est négatif et inversé 
+                # (plus petit = plus proche de la query)
+                .order_by(score.asc())
+                .limit(nb_results)
+            )
+            rows = session.execute(stmt, {"query": fts_query}).mappings().all()
+            
+        
+        return [
+            SearchResElement(extract=row["raw_text"], doc_id=row["doc_id"], record_id=row["record_id"])
+            for row in rows
+        ]
+                    

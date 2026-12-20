@@ -5,7 +5,7 @@ from typing import Any, cast
 from ragdoll.core.exceptions import UnprocessableLogsError
 from ragdoll.models.logs.log_event import LogEvent
 from ragdoll.models.logs.log_parsing import EventParsingError, LogFileParsingResult
-from ragdoll.services.parser.log_event_normalize import normalize_log_event
+from ragdoll.services.parser.logs.log_event_normalize import normalize_log_event
 
 logger = logging.getLogger(__name__)
     

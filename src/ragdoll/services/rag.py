@@ -21,11 +21,11 @@ from ragdoll.models.api.logs import AddLogsResponse
 from ragdoll.models.api.search import SearchResElement
 from ragdoll.models.registry.doc_record import DocRecord
 from ragdoll.models.registry.query_record import QueryRecord
-from ragdoll.services.chunker import chunk_text
+from ragdoll.services.parser.pdf.pdf_chunker import chunk_text
 from ragdoll.services.generator_llm.base_generator import BaseGenerator
-from ragdoll.services.parser.log_parser import parse_log_file
-from ragdoll.services.parser.log_serializer import serialize_log_metadata, serialize_log_to_embedding_text
-from ragdoll.services.parser.pdf_parser import parse_doc
+from ragdoll.services.parser.logs.log_parser import parse_log_file
+from ragdoll.services.parser.logs.log_serializer import serialize_log_metadata, serialize_log_to_embedding_text
+from ragdoll.services.parser.pdf.pdf_parser import parse_doc
 from ragdoll.services.retriever.base_retriever import BaseRetriever
 from ragdoll.utils import clean_name
 

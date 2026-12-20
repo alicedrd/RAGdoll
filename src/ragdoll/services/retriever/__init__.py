@@ -1,4 +1,5 @@
 from enum import StrEnum
+from sqlalchemy.orm import Session, sessionmaker
 
 from ragdoll.services.retriever.bm25_retriever import BM25Retriever
 
@@ -9,15 +10,22 @@ class RetrieverType(StrEnum):
     CHROMADB = "chromadb"
     BM25 = "bm25"
 
-_RETRIEVERS: dict[RetrieverType, type[BaseRetriever]] = {
-    RetrieverType.CHROMADB: ChromaDBRetriever,
-    RetrieverType.BM25: BM25Retriever
-}
+def get_retriever(
+    retriever_type: str,
+    db_path: str,
+    collection_name: str,
+    sessionmaker: sessionmaker[Session] | None = None,
+) -> BaseRetriever:
+    """Retriever factory."""
+    
+    if retriever_type == RetrieverType.CHROMADB:
+        return ChromaDBRetriever(db_path=db_path, collection_name=collection_name)
 
-def get_retriever(type: RetrieverType, **kwargs) -> BaseRetriever:
-    cls = _RETRIEVERS.get(type)
-    if cls is None:
-        raise ValueError(f"Unknown docs retriever type: {type}")
-    return cls(**kwargs)
+    if retriever_type == RetrieverType.BM25:
+        if sessionmaker is None:
+            raise ValueError("session_maker is required for BM25Retriever")
+        return BM25Retriever(sessionmaker=sessionmaker)
+
+    raise ValueError(f"Unknown retriever type: {retriever_type}")
 
 __all__ = ["BaseRetriever", "RetrieverType", "get_retriever"]

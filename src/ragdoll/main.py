@@ -30,16 +30,18 @@ logging.basicConfig(
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     try:
-        generator = get_generator(get_settings().rag_llm)
-        app.state.retriever = get_retriever(
-            get_settings().retriever_type,
-            db_path = get_settings().retriever_db_path,
-            collection_name = get_settings().retriever_collection_name
-        )
-        app.state.rag_engine = RagEngine(app.state.retriever, generator)
         app.state.sql_session_maker = get_sessionmaker(
             db_url = get_settings().sql_db_url
         )
+        app.state.retriever = get_retriever(
+            get_settings().retriever_type,
+            db_path = get_settings().retriever_db_path,
+            collection_name = get_settings().retriever_collection_name,
+            sessionmaker = app.state.sql_session_maker
+        )
+        generator = get_generator(get_settings().rag_llm)
+        app.state.rag_engine = RagEngine(app.state.retriever, generator)
+
         
         if get_settings().eval_llm:
             pass 
