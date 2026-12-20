@@ -45,6 +45,8 @@ class RRFRetriever(BaseRetriever):
         score(q) = somme des 1/(k + rang(q)) pour chaque retriever
         """
         
+        self._check_metadata_filters_integrity(metadata_filters)
+        
         scores: dict[str, float] = {}
         elements: dict[str, SearchResElement] = {}
         # on a pas besoin de plus de résultats de chaque retriever

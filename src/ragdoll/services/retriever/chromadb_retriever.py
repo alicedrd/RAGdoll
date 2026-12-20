@@ -88,22 +88,15 @@ class ChromaDBRetriever(BaseRetriever):
         
         if not metadata_filters:
             return None
+        
+        self._check_metadata_filters_integrity(metadata_filters)
 
         conditions: list[dict[str, Any]] = []
         for key, value in metadata_filters.items():
-            if not self._VALID_METADATA_FILTER_KEY.match(key):
-                raise RetrieverSearchError(f"invalid metadata filter key : {key!r}")
-
             if isinstance(value, list):
-                if not value:
-                    raise RetrieverSearchError(f"empty metadata filter list for key : {key!r}")
-                if not all(isinstance(v, JSON_VALUE_TYPES) for v in value):
-                    raise RetrieverSearchError(f"invalid metadata filter list item type for key : {key!r}")
                 conditions.append({key: {"$in": value}})
             elif isinstance(value, JSON_VALUE_TYPES):
                 conditions.append({key: value})
-            else:
-                raise RetrieverSearchError(f"invalid metadata filter value type : {type(value).__name__}")
 
         if len(conditions) == 1:
             return conditions[0]

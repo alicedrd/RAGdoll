@@ -1,9 +1,10 @@
 from abc import ABC, abstractmethod
 import re
 
+from ragdoll.core.exceptions import RetrieverSearchError
 from ragdoll.models.api.documents import AddDocsResponse
 from ragdoll.models.api.search import SearchResElement
-from ragdoll.types import JsonValue
+from ragdoll.types import JsonValue, JSON_VALUE_TYPES
 
 
 class BaseRetriever(ABC):
@@ -24,6 +25,24 @@ class BaseRetriever(ABC):
     @abstractmethod
     def del_doc(self, doc_id: str):
         pass
+    
+    def _check_metadata_filters_integrity(self, metadata_filters: dict[str, JsonValue | list[JsonValue]] | None = None) -> None:
+        if metadata_filters:
+            for key, value in metadata_filters.items():
+                if not self._VALID_METADATA_FILTER_KEY.match(key):
+                    raise RetrieverSearchError(f"invalid metadata filter key : {key!r}")
+                if key == "timestamp":
+                    raise RetrieverSearchError("timestamp cannot be used for exact metadata filtering, use start_time and end_time instead")
+                # cas d'un filtre {"level": ["ERROR", "WARN"]}
+                if isinstance(value, list):
+                    if not value:
+                        raise RetrieverSearchError(f"empty metadata filter list for key : {key!r}")
+                    if not all(isinstance(v, JSON_VALUE_TYPES) for v in value):
+                        raise RetrieverSearchError(f"invalid metadata filter value type : {type(value)!s}")
+                # cas d'un filtre {"level": "ERROR"}
+                else:
+                    if not isinstance(value, JSON_VALUE_TYPES):
+                        raise RetrieverSearchError(f"invalid metadata filter value type : {type(value)!s}")
 
     @abstractmethod
     def search(self, query: str, nb_results: int = 3, metadata_filters: dict[str, JsonValue | list[JsonValue]] | None = None) -> list[SearchResElement]:

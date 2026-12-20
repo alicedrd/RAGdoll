@@ -1,4 +1,5 @@
 from abc import ABC, abstractmethod
+from datetime import datetime
 import json
 import logging
 import re
@@ -101,7 +102,14 @@ class BM25Retriever(BaseRetriever):
         return " ".join(tokens)
 
     @override
-    def search(self, query: str, nb_results: int = 3, metadata_filters: dict[str, JsonValue | list[JsonValue]] | None = None) -> list[SearchResElement]:
+    def search(
+        self, 
+        query: str, 
+        nb_results: int = 3, 
+        metadata_filters: dict[str, JsonValue | list[JsonValue]] | None = None,
+        start_time: datetime | None = None,
+        end_time: datetime | None = None
+    ) -> list[SearchResElement]:
         """
         Utilise la table FTS5 pour récupérer les nb_results résultats
         dont le score BM25 par rapport à query est le plus haut.
@@ -121,22 +129,15 @@ class BM25Retriever(BaseRetriever):
                 .where(text("records_fts MATCH :query"))
             )
             if metadata_filters:
+                self._check_metadata_filters_integrity(metadata_filters)
                 for key, value in metadata_filters.items():
-                    if not self._VALID_METADATA_FILTER_KEY.match(key):
-                        raise RetrieverSearchError(f"invalid metadata filter key : {key!r}")
                     # cas d'un filtre {"level": ["ERROR", "WARN"]}
                     if isinstance(value, list):
-                        if not value:
-                            raise RetrieverSearchError(f"empty metadata filter list for key : {key!r}")
-                        if not all(isinstance(v, JSON_VALUE_TYPES) for v in value):
-                            raise RetrieverSearchError(f"invalid metadata filter value type : {type(value)!s}")
                         stmt = stmt.where(
                             func.json_extract(records_fts.c.metadata_json, f"$.{key}").in_(value)
                         )
                     # cas d'un filtre {"level": "ERROR"}
                     else:
-                        if not isinstance(value, JSON_VALUE_TYPES):
-                            raise RetrieverSearchError(f"invalid metadata filter value type : {type(value)!s}")
                         stmt = stmt.where(
                             func.json_extract(records_fts.c.metadata_json, f"$.{key}") == value
                         )
