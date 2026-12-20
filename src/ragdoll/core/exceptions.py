@@ -94,6 +94,10 @@ class DocNotFoundError(AppException):
 # Generic ingestion error
 class RetrieverIngestionError(AppException):
     status_code = status.HTTP_500_INTERNAL_SERVER_ERROR
+    
+# Generic search error
+class RetrieverSearchError(AppException):
+    status_code = status.HTTP_500_INTERNAL_SERVER_ERROR
 
 ## RAG-RELATED BUT NOT LLM-RELATED EXCEPTIONS
 class NoSearchResult(AppException):

@@ -7,7 +7,7 @@ import logging
 import uuid
 
 from ragdoll.models.api.search import SearchResElement
-from ragdoll.core.exceptions import DocNotFoundError, RetrieverIngestionError
+from ragdoll.core.exceptions import DocNotFoundError, RetrieverIngestionError, RetrieverSearchError
 from ragdoll.services.retriever.base_retriever import BaseRetriever
 
 logger = logging.getLogger(__name__)
@@ -56,16 +56,23 @@ class ChromaDBRetriever(BaseRetriever):
         if delete_result["deleted"] <= 0:
             raise DocNotFoundError(doc_id, "vector store")
         
-    def _get_str_metadata(self, meta: Mapping[str, Any] | None, key: str) -> str | None:
+        
+    def _get_str_metadata_or_none(self, meta: Mapping[str, Any] | None, key: str) -> str | None:
         """
         Une métadonnée ChromaDB peut être une str, int, float, ou encore d'autres types
         comme SparseVector, etc.
         On est certains de ne récupérer pour remplir une SearchResElement que des métadonnées str,
         mais pour assurer la vérification de type, j'utilise cet helper.
         """
-        
         val = meta.get(key) if meta else None
-        return val if isinstance(val, str) else None
+        return val if isinstance(val,str) else None
+            
+    def _get_str_metadata_or_raise(self, record_id: str, meta: Mapping[str, Any] | None, key: str) -> str:
+        """Même helper en version stricte, pour les métadonnées obligatoires."""
+        val = self._get_str_metadata_or_none(meta, key)
+        if not val:
+            raise RetrieverSearchError(f"metadata {key} in record {record_id} has type {type(val)} instead of str")
+        return val
 
     @override
     def search(self, query: str, nb_results: int = 3) -> list[SearchResElement]:
@@ -85,9 +92,9 @@ class ChromaDBRetriever(BaseRetriever):
         return [
             SearchResElement(
                 extract=record,
-                doc_id=self._get_str_metadata(meta, "doc_id"),
+                doc_id=self._get_str_metadata_or_raise(record_id, meta, "doc_id"),
                 record_id=record_id,
-                doc_name=self._get_str_metadata(meta, "doc_name")
+                doc_name=self._get_str_metadata_or_none(meta, "doc_name")
             )
             for record, meta, record_id in zip(
                 records[0],

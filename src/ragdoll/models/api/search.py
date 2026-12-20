@@ -7,7 +7,7 @@ class SearchRequest(BaseModel):
 
 class SearchResElement(BaseModel):
     extract: str
-    doc_id: str | None = None
-    record_id: str | None = None
+    doc_id: str
+    record_id: str
     doc_name: str | None = None
     created_at: datetime | None = None

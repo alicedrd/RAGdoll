@@ -2,6 +2,7 @@ from enum import StrEnum
 from sqlalchemy.orm import Session, sessionmaker
 
 from ragdoll.services.retriever.bm25_retriever import BM25Retriever
+from ragdoll.services.retriever.rrf_retriever import RRFRetriever
 
 from .base_retriever import BaseRetriever
 from .chromadb_retriever import ChromaDBRetriever
@@ -9,6 +10,7 @@ from .chromadb_retriever import ChromaDBRetriever
 class RetrieverType(StrEnum):
     CHROMADB = "chromadb"
     BM25 = "bm25"
+    HYBRID = "rrf"
 
 def get_retriever(
     retriever_type: str,
@@ -25,6 +27,13 @@ def get_retriever(
         if sessionmaker is None:
             raise ValueError("session_maker is required for BM25Retriever")
         return BM25Retriever(sessionmaker=sessionmaker)
+
+    if retriever_type == RetrieverType.HYBRID:
+        if sessionmaker is None:
+            raise ValueError("session_maker is required for RRFRetriever (hybrid search)")
+        bm25 = BM25Retriever(sessionmaker=sessionmaker)
+        chroma = ChromaDBRetriever(db_path=db_path, collection_name=collection_name)
+        return RRFRetriever()
 
     raise ValueError(f"Unknown retriever type: {retriever_type}")
 

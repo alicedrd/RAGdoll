@@ -1,7 +1,7 @@
 from pathlib import Path
 import pytest
 
-from ragdoll.core.exceptions import DocNotFoundError, RetrieverIngestionError
+from ragdoll.core.exceptions import DocNotFoundError, RetrieverIngestionError, RetrieverSearchError
 from ragdoll.services.retriever.chromadb_retriever import ChromaDBRetriever
 
 
@@ -72,12 +72,28 @@ def test_search_on_empty_collection_returns_empty(chroma_retriever: ChromaDBRetr
     assert chroma_retriever.search("timeout", nb_results=3) == []
 
 
-def test_get_str_metadata_filters_non_str(chroma_retriever: ChromaDBRetriever) -> None:
-    assert chroma_retriever._get_str_metadata({"doc_name": "app.log"}, "doc_name") == "app.log"
-    assert chroma_retriever._get_str_metadata({"count": 42}, "count") is None
-    assert chroma_retriever._get_str_metadata({"flag": True}, "flag") is None
-    assert chroma_retriever._get_str_metadata(None, "doc_name") is None
+def test_get_str_metadata_or_raise_valid(chroma_retriever: ChromaDBRetriever) -> None:
+    assert (
+        chroma_retriever._get_str_metadata_or_raise("aaa", {"doc_name": "app.log"}, "doc_name")
+        == "app.log"
+    )
 
+
+@pytest.mark.parametrize(
+    ("meta", "key"),
+    [
+        ({"count": 42}, "count"),
+        ({"flag": True}, "flag"),
+        (None, "doc_name"),
+    ],
+)
+def test_get_str_metadata_or_raise_invalid(
+    chroma_retriever: ChromaDBRetriever,
+    meta: dict[str, object] | None,
+    key: str,
+) -> None:
+    with pytest.raises(RetrieverSearchError):
+        chroma_retriever._get_str_metadata_or_raise("aaa", meta, key)
 
 ## Tests de ChromaDBRetriever.del_doc()
 
