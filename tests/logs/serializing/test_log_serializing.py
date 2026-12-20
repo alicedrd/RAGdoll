@@ -45,7 +45,8 @@ def test_serialize_log_metadata_keeps_valid_primitive_types():
     metadata = serialize_log_metadata(event)
 
     assert metadata == {
-        "timestamp": "2026-12-19T10:30:00+00:00",
+        "timestamp": event.timestamp.timestamp(),
+        "timestamp_iso": "2026-12-19T10:30:00+00:00",  # à retirer si vous ne stockez pas timestamp_iso
         "service": "auth-api",
         "severity": LogSeverity.ERROR,
         "request_id": "req-123",

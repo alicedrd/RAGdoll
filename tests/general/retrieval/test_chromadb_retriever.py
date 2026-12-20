@@ -274,3 +274,100 @@ def test_search_raises_on_invalid_metadata_filter_value_type(
 ) -> None:
     with pytest.raises(RetrieverSearchError):
         chroma_retriever.search("kernel", metadata_filters={"env": bad_value})  # type: ignore[dict-item]
+        
+        
+## Tests sur le filtrage temporel (start_time / end_time)
+
+def test_search_filters_by_time_range(chroma_retriever: ChromaDBRetriever) -> None:
+    chroma_retriever.add_records(
+        doc_id="doc-time",
+        record_ids=["rec-old", "rec-mid", "rec-new"],
+        records=[
+            "timeout on auth service",
+            "timeout on auth service",
+            "timeout on auth service",
+        ],
+        metadatas=[
+            {"timestamp": 1000.0},
+            {"timestamp": 2000.0},
+            {"timestamp": 3000.0},
+        ],
+    )
+
+    # start_time seul (inclusif)
+    res_start = chroma_retriever.search("timeout", nb_results=10, start_time=2000.0)
+    assert {r.record_id for r in res_start} == {"rec-mid", "rec-new"}
+
+    # end_time seul (inclusif)
+    res_end = chroma_retriever.search("timeout", nb_results=10, end_time=2000.0)
+    assert {r.record_id for r in res_end} == {"rec-old", "rec-mid"}
+
+    # Plage complète [start_time, end_time]
+    res_range = chroma_retriever.search(
+        "timeout", nb_results=10, start_time=1500.0, end_time=2500.0
+    )
+    assert [r.record_id for r in res_range] == ["rec-mid"]
+
+    # Date exacte (start_time == end_time)
+    res_exact = chroma_retriever.search(
+        "timeout", nb_results=10, start_time=2000.0, end_time=2000.0
+    )
+    assert [r.record_id for r in res_exact] == ["rec-mid"]
+
+
+def test_search_filters_combines_time_range_and_metadata(
+    chroma_retriever: ChromaDBRetriever,
+) -> None:
+    chroma_retriever.add_records(
+        doc_id="doc-time-meta",
+        record_ids=["rec-1", "rec-2", "rec-3"],
+        records=[
+            "timeout on gateway",
+            "timeout on gateway",
+            "timeout on gateway",
+        ],
+        metadatas=[
+            {"timestamp": 1000.0, "env": "prod"},
+            {"timestamp": 2000.0, "env": "staging"},
+            {"timestamp": 2000.0, "env": "prod"},
+        ],
+    )
+
+    res = chroma_retriever.search(
+        "timeout",
+        nb_results=10,
+        metadata_filters={"env": "prod"},
+        start_time=1500.0,
+        end_time=2500.0,
+    )
+    assert [r.record_id for r in res] == ["rec-3"]
+
+
+def test_search_filters_time_range_no_match_returns_empty(
+    chroma_retriever: ChromaDBRetriever,
+) -> None:
+    chroma_retriever.add_records(
+        doc_id="doc-time-empty",
+        record_ids=["rec-1"],
+        records=["database connection lost"],
+        metadatas=[{"timestamp": 1000.0}],
+    )
+
+    res = chroma_retriever.search(
+        "database", nb_results=5, start_time=2000.0, end_time=3000.0
+    )
+    assert res == []
+
+
+def test_search_raises_when_start_time_after_end_time(
+    chroma_retriever: ChromaDBRetriever,
+) -> None:
+    with pytest.raises(RetrieverSearchError):
+        chroma_retriever.search("timeout", start_time=3000.0, end_time=2000.0)
+
+
+def test_search_raises_on_reserved_timestamp_key_in_metadata_filters(
+    chroma_retriever: ChromaDBRetriever,
+) -> None:
+    with pytest.raises(RetrieverSearchError):
+        chroma_retriever.search("timeout", metadata_filters={"timestamp": 2000.0})

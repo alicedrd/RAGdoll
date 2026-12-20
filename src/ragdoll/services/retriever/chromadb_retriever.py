@@ -81,32 +81,52 @@ class ChromaDBRetriever(BaseRetriever):
             raise RetrieverSearchError(f"metadata {key} in record {record_id} has type {type(val)} instead of str")
         return val
     
-    def _build_metadata_filter_clause(self, metadata_filters: dict[str, JsonValue | list[JsonValue]] | None) -> dict[str, Any] | None:
+    def _build_metadata_filter_clause(
+        self, 
+        metadata_filters: dict[str, JsonValue | list[JsonValue]] | None,
+        start_time: float | None = None,
+        end_time: float | None = None
+    )-> dict[str, Any] | None:
         """
-        Construit la clause de filtrage des métadonnées pour la requête ChromaDB faite dans search()
+        Construit la clause de filtrage des métadonnées et filtrage temporel pour la requête ChromaDB faite dans search()
         """
         
-        if not metadata_filters:
-            return None
+        if start_time is not None and end_time is not None and start_time > end_time:
+            raise RetrieverSearchError("start_time cannot be greater than end_time")
         
-        self._check_metadata_filters_integrity(metadata_filters)
-
         conditions: list[dict[str, Any]] = []
-        for key, value in metadata_filters.items():
-            if isinstance(value, list):
-                conditions.append({key: {"$in": value}})
-            elif isinstance(value, JSON_VALUE_TYPES):
-                conditions.append({key: value})
+            
+        if metadata_filters:
+            self._check_metadata_filters_integrity(metadata_filters)
+            for key, value in metadata_filters.items():
+                if isinstance(value, list):
+                    conditions.append({key: {"$in": value}})
+                elif isinstance(value, JSON_VALUE_TYPES):
+                    conditions.append({key: value})
+        
+        if start_time is not None:
+            conditions.append({"timestamp": {"$gte": start_time}})
+        if end_time is not None:
+            conditions.append({"timestamp": {"$lte": end_time}})
 
+        if not conditions:
+            return None
         if len(conditions) == 1:
             return conditions[0]
         return {"$and": conditions}
 
     @override
-    def search(self, query: str, nb_results: int = 3, metadata_filters: dict[str, JsonValue | list[JsonValue]] | None = None) -> list[SearchResElement]:
-        logger.info(f'Sending query to ChromaDB for {nb_results}')
+    def search(
+        self, 
+        query: str, 
+        nb_results: int = 3, 
+        metadata_filters: dict[str, JsonValue | list[JsonValue]] | None = None,
+        start_time: float | None = None,
+        end_time: float | None = None
+    ) -> list[SearchResElement]:
+        logger.info(f'Sending query to ChromaDB for {query}')
         
-        metadata_filter_clause = self._build_metadata_filter_clause(metadata_filters)
+        metadata_filter_clause = self._build_metadata_filter_clause(metadata_filters, start_time, end_time)
         results = self._collection.query(
             query_texts=[query],
             n_results=nb_results,
@@ -117,7 +137,7 @@ class ChromaDBRetriever(BaseRetriever):
         metadatas = results["metadatas"]
         ids = results["ids"]
         if not records or not records[0]:
-            logger.warning('Nothing found in ChromaDB database !')
+            logger.warning('nothing found in ChromaDB database !')
             return []
         
         return [

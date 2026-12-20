@@ -1,4 +1,5 @@
 from abc import ABC, abstractmethod
+from datetime import datetime
 import re
 
 from ragdoll.core.exceptions import RetrieverSearchError
@@ -31,8 +32,8 @@ class BaseRetriever(ABC):
             for key, value in metadata_filters.items():
                 if not self._VALID_METADATA_FILTER_KEY.match(key):
                     raise RetrieverSearchError(f"invalid metadata filter key : {key!r}")
-                if key == "timestamp":
-                    raise RetrieverSearchError("timestamp cannot be used for exact metadata filtering, use start_time and end_time instead")
+                if key in ("timestamp", "timestamp_iso"):
+                    raise RetrieverSearchError(f"{key} cannot be used for exact metadata filtering, use start_time and end_time instead")
                 # cas d'un filtre {"level": ["ERROR", "WARN"]}
                 if isinstance(value, list):
                     if not value:
@@ -45,5 +46,12 @@ class BaseRetriever(ABC):
                         raise RetrieverSearchError(f"invalid metadata filter value type : {type(value)!s}")
 
     @abstractmethod
-    def search(self, query: str, nb_results: int = 3, metadata_filters: dict[str, JsonValue | list[JsonValue]] | None = None) -> list[SearchResElement]:
+    def search(
+        self, 
+        query: str, 
+        nb_results: int = 3, 
+        metadata_filters: dict[str, JsonValue | list[JsonValue]] | None = None,
+        start_time: float | None = None,
+        end_time: float | None = None
+    ) -> list[SearchResElement]:
         pass

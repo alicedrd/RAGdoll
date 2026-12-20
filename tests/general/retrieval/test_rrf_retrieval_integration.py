@@ -89,3 +89,33 @@ def test_rrf_del_doc_removes_from_both_stores(rrf_integration_retriever: RRFRetr
     
     with pytest.raises(DocNotFoundError):
         rrf_integration_retriever.del_doc("doc-a")
+        
+@pytest.mark.integration
+def test_rrf_filters_by_metadata_and_time_range(rrf_integration_retriever: RRFRetriever) -> None:
+    rrf_integration_retriever.add_records(
+        doc_id="doc-logs-filter",
+        record_ids=["rec-old-prod", "rec-mid-staging", "rec-mid-prod", "rec-new-prod"],
+        records=[
+            "ERROR timeout on payment gateway",
+            "ERROR timeout on payment gateway",
+            "ERROR timeout on payment gateway",
+            "ERROR timeout on payment gateway",
+        ],
+        metadatas=[
+            {"timestamp": 1000.0, "env": "prod"},
+            {"timestamp": 2000.0, "env": "staging"},
+            {"timestamp": 2000.0, "env": "prod"},
+            {"timestamp": 3000.0, "env": "prod"},
+        ],
+    )
+
+    results = rrf_integration_retriever.search(
+        "timeout payment gateway",
+        nb_results=5,
+        metadata_filters={"env": "prod"},
+        start_time=1500.0,
+        end_time=2500.0,
+    )
+
+    assert [r.record_id for r in results] == ["rec-mid-prod"]
+

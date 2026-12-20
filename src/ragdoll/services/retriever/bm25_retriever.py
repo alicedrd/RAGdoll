@@ -107,8 +107,8 @@ class BM25Retriever(BaseRetriever):
         query: str, 
         nb_results: int = 3, 
         metadata_filters: dict[str, JsonValue | list[JsonValue]] | None = None,
-        start_time: datetime | None = None,
-        end_time: datetime | None = None
+        start_time: float | None = None,
+        end_time: float | None = None
     ) -> list[SearchResElement]:
         """
         Utilise la table FTS5 pour récupérer les nb_results résultats
@@ -120,6 +120,9 @@ class BM25Retriever(BaseRetriever):
         if not fts_query:
             return []
         
+        if start_time is not None and end_time is not None and start_time > end_time:
+            raise RetrieverSearchError("start_time cannot be greater than end_time")
+        
         with self._sessionmaker() as session:
             score = func.bm25(text("records_fts")).label("score")
             stmt = (
@@ -128,6 +131,7 @@ class BM25Retriever(BaseRetriever):
                 # c'est l'équivalent de LIKE, mais qui utilise l'indexation
                 .where(text("records_fts MATCH :query"))
             )
+            
             if metadata_filters:
                 self._check_metadata_filters_integrity(metadata_filters)
                 for key, value in metadata_filters.items():
@@ -141,6 +145,13 @@ class BM25Retriever(BaseRetriever):
                         stmt = stmt.where(
                             func.json_extract(records_fts.c.metadata_json, f"$.{key}") == value
                         )
+            
+            timestamp_col = func.json_extract(records_fts.c.metadata_json, "$.timestamp")
+            if start_time is not None:
+                stmt = stmt.where(timestamp_col >= start_time)
+            if end_time is not None:
+                stmt = stmt.where(timestamp_col <= end_time)
+                        
             # le score BM25 SQLite est négatif et inversé 
             # (plus petit = plus proche de la query)
             stmt = stmt.order_by(score.asc()).limit(nb_results)

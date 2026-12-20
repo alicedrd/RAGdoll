@@ -13,7 +13,13 @@ class FakeRetriever(BaseRetriever):
         self.results = results or []
         self.added_calls: list[tuple[str, list[str], list[str]]] = []
         self.deleted_docs: list[str] = []
-        self.last_search_args: tuple[str, int, dict[str, JsonValue | list[JsonValue]] | None] | None = None
+        self.last_search_args: tuple[
+            str,
+            int,
+            dict[str, JsonValue | list[JsonValue]] | None,
+            float | None,
+            float | None,
+        ] | None = None
 
     @override
     def add_records(
@@ -35,8 +41,10 @@ class FakeRetriever(BaseRetriever):
         query: str,
         nb_results: int = 3,
         metadata_filters: dict[str, JsonValue | list[JsonValue]] | None = None,
+        start_time: float | None = None,
+        end_time: float | None = None,
     ) -> list[SearchResElement]:
-        self.last_search_args = (query, nb_results, metadata_filters)
+        self.last_search_args = (query, nb_results, metadata_filters, start_time, end_time)
         return self.results[:nb_results]
 
 
@@ -44,7 +52,7 @@ def _make_elem(record_id: str, doc_id: str = "doc-1") -> SearchResElement:
     return SearchResElement(record_id=record_id, doc_id=doc_id, extract=f"text-{record_id}")
 
 
-## Tests de __init__() 
+## Tests de __init__()
 
 def test_init_empty_retrievers_raises() -> None:
     with pytest.raises(ValueError, match="at least one retriever"):
@@ -107,10 +115,10 @@ def test_search_uses_fetch_k_factor_with_minimum_30() -> None:
     rrf = RRFRetriever(retrievers=[r1], fetch_k_factor=5)
 
     rrf.search("q", nb_results=3)
-    assert r1.last_search_args == ("q", 30, None)  # max(3 * 5, 30) = 30
+    assert r1.last_search_args == ("q", 30, None, None, None)  # max(3 * 5, 30) = 30
 
     rrf.search("q", nb_results=10)
-    assert r1.last_search_args == ("q", 50, None)  # max(10 * 5, 30) = 50
+    assert r1.last_search_args == ("q", 50, None, None, None)  # max(10 * 5, 30) = 50
 
 
 def test_search_handles_empty_results() -> None:
@@ -134,7 +142,9 @@ def test_search_respects_custom_k() -> None:
     assert results[1].record_id == "A"
     assert results[2].record_id == "C"
 
+
 ## Tests sur metadata filters
+
 def test_search_forwards_metadata_filters_to_all_retrievers() -> None:
     r1 = FakeRetriever([_make_elem("A")])
     r2 = FakeRetriever([_make_elem("B")])
@@ -146,8 +156,8 @@ def test_search_forwards_metadata_filters_to_all_retrievers() -> None:
     }
     rrf.search("timeout", nb_results=3, metadata_filters=filters)
 
-    assert r1.last_search_args == ("timeout", 30, filters)
-    assert r2.last_search_args == ("timeout", 30, filters)
+    assert r1.last_search_args == ("timeout", 30, filters, None, None)
+    assert r2.last_search_args == ("timeout", 30, filters, None, None)
 
 
 def test_search_forwards_none_metadata_filters_by_default() -> None:
@@ -157,5 +167,25 @@ def test_search_forwards_none_metadata_filters_by_default() -> None:
 
     rrf.search("timeout", nb_results=3)
 
-    assert r1.last_search_args == ("timeout", 30, None)
-    assert r2.last_search_args == ("timeout", 30, None)
+    assert r1.last_search_args == ("timeout", 30, None, None, None)
+    assert r2.last_search_args == ("timeout", 30, None, None, None)
+
+
+## Tests sur le filtrage temporel (start_time / end_time)
+
+def test_search_forwards_time_range_to_all_retrievers() -> None:
+    r1 = FakeRetriever([_make_elem("A")])
+    r2 = FakeRetriever([_make_elem("B")])
+    rrf = RRFRetriever(retrievers=[r1, r2])
+
+    filters: dict[str, JsonValue | list[JsonValue]] = {"env": "prod"}
+    rrf.search(
+        "timeout",
+        nb_results=3,
+        metadata_filters=filters,
+        start_time=1000.0,
+        end_time=2000.0,
+    )
+
+    assert r1.last_search_args == ("timeout", 30, filters, 1000.0, 2000.0)
+    assert r2.last_search_args == ("timeout", 30, filters, 1000.0, 2000.0)

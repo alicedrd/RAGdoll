@@ -39,7 +39,14 @@ class RRFRetriever(BaseRetriever):
             retriever.del_doc(doc_id)
         
     @override
-    def search(self, query: str, nb_results: int = 3, metadata_filters: dict[str, JsonValue | list[JsonValue]] | None = None) -> list[SearchResElement]:
+    def search(
+        self, 
+        query: str, 
+        nb_results: int = 3, 
+        metadata_filters: dict[str, JsonValue | list[JsonValue]] | None = None,
+        start_time: float | None = None,
+        end_time: float | None = None
+    ) -> list[SearchResElement]:
         """
         Implémentation de la RRF :
         score(q) = somme des 1/(k + rang(q)) pour chaque retriever
@@ -54,7 +61,13 @@ class RRFRetriever(BaseRetriever):
         fetch_k = max(nb_results * self.fetch_k_factor, 30)
         
         for retriever in self._retrievers:
-            results = retriever.search(query, nb_results=fetch_k, metadata_filters=metadata_filters)
+            results = retriever.search(
+                query, 
+                nb_results=fetch_k, 
+                metadata_filters=metadata_filters,
+                start_time=start_time,
+                end_time=end_time
+            )
             # dans la formule de la RRF, le rang le plus haut est 1
             for rank, result in enumerate(results, start = 1):
                 scores[result.record_id] = scores.get(result.record_id, 0.0) + 1.0 / (self.k + rank)
