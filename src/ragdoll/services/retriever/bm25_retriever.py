@@ -12,7 +12,7 @@ from ragdoll.models.api.documents import AddDocsResponse
 from ragdoll.models.api.search import SearchResElement
 from ragdoll.models.registry.fts_record import create_records_fts_table, records_fts
 from ragdoll.services.retriever.base_retriever import BaseRetriever
-from ragdoll.types import JsonValue
+from ragdoll.types import JsonValue, JSON_VALUE_TYPES
 
 logger = logging.getLogger(__name__)
 
@@ -25,11 +25,6 @@ class BM25Retriever(BaseRetriever):
     On tokenize le texte en conservant les ., _ et - internes, indispensables pour
     la recherche lexicale dans les logs.
     """
-    
-    # utilisée pour valider chaque key des metadata filters 
-    # éventuels passé à search()
-    _VALID_METADATA_FILTER_KEY = re.compile(r"^[a-zA-Z0-9_]+$")
-    
     
     def __init__(self, sessionmaker: sessionmaker[Session]):
         self._sessionmaker = sessionmaker
@@ -106,7 +101,7 @@ class BM25Retriever(BaseRetriever):
         return " ".join(tokens)
 
     @override
-    def search(self, query: str, nb_results: int = 3, metadata_filters: dict[str, JsonValue] | None = None) -> list[SearchResElement]:
+    def search(self, query: str, nb_results: int = 3, metadata_filters: dict[str, JsonValue | list[JsonValue]] | None = None) -> list[SearchResElement]:
         """
         Utilise la table FTS5 pour récupérer les nb_results résultats
         dont le score BM25 par rapport à query est le plus haut.
@@ -129,11 +124,22 @@ class BM25Retriever(BaseRetriever):
                 for key, value in metadata_filters.items():
                     if not self._VALID_METADATA_FILTER_KEY.match(key):
                         raise RetrieverSearchError(f"invalid metadata filter key : {key!r}")
-                    if not isinstance(value, (str, int, float, bool)):
-                        raise RetrieverSearchError(f"invalid metadata filter value type : {type(value)!s}")
-                    stmt = stmt.where(
-                        func.json_extract(records_fts.c.metadata_json, f"$.{key}") == value
-                    )
+                    # cas d'un filtre {"level": ["ERROR", "WARN"]}
+                    if isinstance(value, list):
+                        if not value:
+                            raise RetrieverSearchError(f"empty metadata filter list for key : {key!r}")
+                        if not all(isinstance(v, JSON_VALUE_TYPES) for v in value):
+                            raise RetrieverSearchError(f"invalid metadata filter value type : {type(value)!s}")
+                        stmt = stmt.where(
+                            func.json_extract(records_fts.c.metadata_json, f"$.{key}").in_(value)
+                        )
+                    # cas d'un filtre {"level": "ERROR"}
+                    else:
+                        if not isinstance(value, JSON_VALUE_TYPES):
+                            raise RetrieverSearchError(f"invalid metadata filter value type : {type(value)!s}")
+                        stmt = stmt.where(
+                            func.json_extract(records_fts.c.metadata_json, f"$.{key}") == value
+                        )
             # le score BM25 SQLite est négatif et inversé 
             # (plus petit = plus proche de la query)
             stmt = stmt.order_by(score.asc()).limit(nb_results)

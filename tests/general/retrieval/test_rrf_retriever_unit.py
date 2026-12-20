@@ -13,7 +13,7 @@ class FakeRetriever(BaseRetriever):
         self.results = results or []
         self.added_calls: list[tuple[str, list[str], list[str]]] = []
         self.deleted_docs: list[str] = []
-        self.last_search_args: tuple[str, int] | None = None
+        self.last_search_args: tuple[str, int, dict[str, JsonValue | list[JsonValue]] | None] | None = None
 
     @override
     def add_records(
@@ -30,8 +30,13 @@ class FakeRetriever(BaseRetriever):
         self.deleted_docs.append(doc_id)
 
     @override
-    def search(self, query: str, nb_results: int = 3) -> list[SearchResElement]:
-        self.last_search_args = (query, nb_results)
+    def search(
+        self,
+        query: str,
+        nb_results: int = 3,
+        metadata_filters: dict[str, JsonValue | list[JsonValue]] | None = None,
+    ) -> list[SearchResElement]:
+        self.last_search_args = (query, nb_results, metadata_filters)
         return self.results[:nb_results]
 
 
@@ -102,10 +107,10 @@ def test_search_uses_fetch_k_factor_with_minimum_30() -> None:
     rrf = RRFRetriever(retrievers=[r1], fetch_k_factor=5)
 
     rrf.search("q", nb_results=3)
-    assert r1.last_search_args == ("q", 30)  # max(3 * 5, 30) = 30
+    assert r1.last_search_args == ("q", 30, None)  # max(3 * 5, 30) = 30
 
     rrf.search("q", nb_results=10)
-    assert r1.last_search_args == ("q", 50)  # max(10 * 5, 30) = 50
+    assert r1.last_search_args == ("q", 50, None)  # max(10 * 5, 30) = 50
 
 
 def test_search_handles_empty_results() -> None:
@@ -128,3 +133,29 @@ def test_search_respects_custom_k() -> None:
     assert results[0].record_id == "B"
     assert results[1].record_id == "A"
     assert results[2].record_id == "C"
+
+## Tests sur metadata filters
+def test_search_forwards_metadata_filters_to_all_retrievers() -> None:
+    r1 = FakeRetriever([_make_elem("A")])
+    r2 = FakeRetriever([_make_elem("B")])
+    rrf = RRFRetriever(retrievers=[r1, r2])
+
+    filters: dict[str, JsonValue | list[JsonValue]] = {
+        "env": "prod",
+        "level": ["ERROR", "CRITICAL"],
+    }
+    rrf.search("timeout", nb_results=3, metadata_filters=filters)
+
+    assert r1.last_search_args == ("timeout", 30, filters)
+    assert r2.last_search_args == ("timeout", 30, filters)
+
+
+def test_search_forwards_none_metadata_filters_by_default() -> None:
+    r1 = FakeRetriever()
+    r2 = FakeRetriever()
+    rrf = RRFRetriever(retrievers=[r1, r2])
+
+    rrf.search("timeout", nb_results=3)
+
+    assert r1.last_search_args == ("timeout", 30, None)
+    assert r2.last_search_args == ("timeout", 30, None)

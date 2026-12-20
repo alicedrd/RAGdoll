@@ -119,3 +119,158 @@ def test_del_doc_removes_only_target_document(chroma_retriever: ChromaDBRetrieve
 def test_del_doc_not_found_raises(chroma_retriever: ChromaDBRetriever) -> None:
     with pytest.raises(DocNotFoundError):
         chroma_retriever.del_doc("unknown-doc")
+
+## Tests sur metadata filters
+
+def test_search_filters_single_and_multiple_metadata_keys(
+    chroma_retriever: ChromaDBRetriever,
+) -> None:
+    chroma_retriever.add_records(
+        doc_id="doc-logs",
+        record_ids=["rec-prod-err", "rec-staging-err", "rec-prod-info"],
+        records=[
+            "timeout on auth service",
+            "timeout on auth service",
+            "timeout on auth service",
+        ],
+        metadatas=[
+            {"env": "prod", "level": "ERROR"},
+            {"env": "staging", "level": "ERROR"},
+            {"env": "prod", "level": "INFO"},
+        ],
+    )
+
+    res_prod = chroma_retriever.search(
+        "timeout",
+        nb_results=10,
+        metadata_filters={"env": "prod"},
+    )
+    assert {r.record_id for r in res_prod} == {"rec-prod-err", "rec-prod-info"}
+
+    res_exact = chroma_retriever.search(
+        "timeout",
+        nb_results=10,
+        metadata_filters={"env": "prod", "level": "ERROR"},
+    )
+    assert [r.record_id for r in res_exact] == ["rec-prod-err"]
+
+
+def test_search_filters_supports_int_and_bool_values(
+    chroma_retriever: ChromaDBRetriever,
+) -> None:
+    chroma_retriever.add_records(
+        doc_id="doc-http",
+        record_ids=["rec-500-retry", "rec-500-no-retry", "rec-404"],
+        records=[
+            "request failed on gateway",
+            "request failed on gateway",
+            "request failed on gateway",
+        ],
+        metadatas=[
+            {"status": 500, "retryable": True},
+            {"status": 500, "retryable": False},
+            {"status": 404, "retryable": False},
+        ],
+    )
+
+    res = chroma_retriever.search(
+        "request failed",
+        nb_results=10,
+        metadata_filters={"status": 500, "retryable": True},
+    )
+    assert [r.record_id for r in res] == ["rec-500-retry"]
+
+
+def test_search_filters_with_list_values(chroma_retriever: ChromaDBRetriever) -> None:
+    chroma_retriever.add_records(
+        doc_id="doc-logs",
+        record_ids=["rec-err", "rec-crit", "rec-info"],
+        records=[
+            "timeout on auth service",
+            "timeout on auth service",
+            "timeout on auth service",
+        ],
+        metadatas=[
+            {"level": "ERROR", "env": "prod"},
+            {"level": "CRITICAL", "env": "prod"},
+            {"level": "INFO", "env": "prod"},
+        ],
+    )
+
+    res = chroma_retriever.search(
+        "timeout",
+        nb_results=10,
+        metadata_filters={"level": ["ERROR", "CRITICAL"]},
+    )
+    assert {r.record_id for r in res} == {"rec-err", "rec-crit"}
+
+
+def test_search_filters_combines_list_and_scalar(
+    chroma_retriever: ChromaDBRetriever,
+) -> None:
+    chroma_retriever.add_records(
+        doc_id="doc-logs",
+        record_ids=["rec-1", "rec-2", "rec-3"],
+        records=[
+            "timeout on gateway",
+            "timeout on gateway",
+            "timeout on gateway",
+        ],
+        metadatas=[
+            {"level": "ERROR", "env": "prod"},
+            {"level": "CRITICAL", "env": "staging"},
+            {"level": "INFO", "env": "prod"},
+        ],
+    )
+
+    res = chroma_retriever.search(
+        "timeout",
+        nb_results=10,
+        metadata_filters={"level": ["ERROR", "CRITICAL"], "env": "prod"},
+    )
+    assert [r.record_id for r in res] == ["rec-1"]
+
+
+def test_search_filters_no_match_returns_empty(chroma_retriever: ChromaDBRetriever) -> None:
+    chroma_retriever.add_records(
+        doc_id="doc-1",
+        record_ids=["rec-1"],
+        records=["database connection lost"],
+        metadatas=[{"env": "dev"}],
+    )
+
+    res = chroma_retriever.search("database", nb_results=5, metadata_filters={"env": "prod"})
+    assert res == []
+
+
+@pytest.mark.parametrize("bad_key", ["env.sub", "env-name", "a; DROP", ""])
+def test_search_raises_on_invalid_metadata_filter_key(
+    chroma_retriever: ChromaDBRetriever,
+    bad_key: str,
+) -> None:
+    with pytest.raises(RetrieverSearchError):
+        chroma_retriever.search("kernel", metadata_filters={bad_key: "prod"})
+
+
+def test_search_raises_on_empty_metadata_filter_list(
+    chroma_retriever: ChromaDBRetriever,
+) -> None:
+    with pytest.raises(RetrieverSearchError):
+        chroma_retriever.search("kernel", metadata_filters={"env": []})
+
+
+@pytest.mark.parametrize(
+    "bad_value",
+    [
+        {"nested": "dict"},
+        [{"nested": "dict"}],
+        ["prod", None],
+        None,
+    ],
+)
+def test_search_raises_on_invalid_metadata_filter_value_type(
+    chroma_retriever: ChromaDBRetriever,
+    bad_value: object,
+) -> None:
+    with pytest.raises(RetrieverSearchError):
+        chroma_retriever.search("kernel", metadata_filters={"env": bad_value})  # type: ignore[dict-item]

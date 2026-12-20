@@ -1,15 +1,21 @@
 ## - Retriever class
 
-from typing import Any, Mapping, cast, override
-
-import chromadb
 import logging
 import uuid
+from collections.abc import Mapping
+from curses import meta
+from typing import Any, cast, override
 
+import chromadb
+
+from ragdoll.core.exceptions import (
+    DocNotFoundError,
+    RetrieverIngestionError,
+    RetrieverSearchError,
+)
 from ragdoll.models.api.search import SearchResElement
-from ragdoll.core.exceptions import DocNotFoundError, RetrieverIngestionError, RetrieverSearchError
 from ragdoll.services.retriever.base_retriever import BaseRetriever
-from ragdoll.types import JsonValue
+from ragdoll.types import JSON_VALUE_TYPES, JsonValue
 
 logger = logging.getLogger(__name__)
 
@@ -66,7 +72,7 @@ class ChromaDBRetriever(BaseRetriever):
         mais pour assurer la vérification de type, j'utilise cet helper.
         """
         val = meta.get(key) if meta else None
-        return val if isinstance(val,str) else None
+        return val if isinstance(val, str) else None
             
     def _get_str_metadata_or_raise(self, record_id: str, meta: Mapping[str, Any] | None, key: str) -> str:
         """Même helper en version stricte, pour les métadonnées obligatoires."""
@@ -74,14 +80,45 @@ class ChromaDBRetriever(BaseRetriever):
         if not val:
             raise RetrieverSearchError(f"metadata {key} in record {record_id} has type {type(val)} instead of str")
         return val
+    
+    def _build_metadata_filter_clause(self, metadata_filters: dict[str, JsonValue | list[JsonValue]] | None) -> dict[str, Any] | None:
+        """
+        Construit la clause de filtrage des métadonnées pour la requête ChromaDB faite dans search()
+        """
+        
+        if not metadata_filters:
+            return None
+
+        conditions: list[dict[str, Any]] = []
+        for key, value in metadata_filters.items():
+            if not self._VALID_METADATA_FILTER_KEY.match(key):
+                raise RetrieverSearchError(f"invalid metadata filter key : {key!r}")
+
+            if isinstance(value, list):
+                if not value:
+                    raise RetrieverSearchError(f"empty metadata filter list for key : {key!r}")
+                if not all(isinstance(v, JSON_VALUE_TYPES) for v in value):
+                    raise RetrieverSearchError(f"invalid metadata filter list item type for key : {key!r}")
+                conditions.append({key: {"$in": value}})
+            elif isinstance(value, JSON_VALUE_TYPES):
+                conditions.append({key: value})
+            else:
+                raise RetrieverSearchError(f"invalid metadata filter value type : {type(value).__name__}")
+
+        if len(conditions) == 1:
+            return conditions[0]
+        return {"$and": conditions}
 
     @override
-    def search(self, query: str, nb_results: int = 3) -> list[SearchResElement]:
+    def search(self, query: str, nb_results: int = 3, metadata_filters: dict[str, JsonValue | list[JsonValue]] | None = None) -> list[SearchResElement]:
         logger.info(f'Sending query to ChromaDB for {nb_results}')
+        
+        metadata_filter_clause = self._build_metadata_filter_clause(metadata_filters)
         results = self._collection.query(
             query_texts=[query],
             n_results=nb_results,
             include=["documents", "metadatas"],
+            where=metadata_filter_clause
         )
         records = results['documents']
         metadatas = results["metadatas"]

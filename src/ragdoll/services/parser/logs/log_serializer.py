@@ -1,7 +1,7 @@
 import logging
 
 from ragdoll.models.logs.log_event import LogEvent
-from ragdoll.types import JsonValue
+from ragdoll.types import JsonValue, JSON_VALUE_TYPES
 
 
 logger = logging.getLogger(__name__)
@@ -30,7 +30,7 @@ def serialize_log_metadata(event: LogEvent) -> dict[str, JsonValue]:
     
     # on ajoute les métadonnées originales de l'event ("metadata": ...)
     for key, value in event.metadata.items():
-        if isinstance(value, (str, int, float, bool)):
+        if isinstance(value, JSON_VALUE_TYPES):
             metadata[key] = value
         else:
             logger.warning(f"metadata {key} rejected : type {type(value)} not accepted.")

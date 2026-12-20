@@ -42,7 +42,7 @@ def _normalize_timestamp(raw_timestamp: object) -> datetime:
     elif isinstance(raw_timestamp, str):
         normalized_timestamp = datetime.fromisoformat(raw_timestamp)
     else:
-        raise ValueError(f"invalid timestamp: {raw_timestamp!r}")
+        raise TypeError(f"invalid timestamp: {raw_timestamp!r}")
 
     # on fixe le fuseau du timestamp à UTC s'il n'était pas renseigné
     if normalized_timestamp.tzinfo is None:
@@ -53,7 +53,7 @@ def _normalize_severity(raw_severity: object) -> LogSeverity:
     """Normalise le niveau/la sévérité d'un log."""
     
     if not isinstance(raw_severity, str):
-        raise ValueError(f"invalid severity type: {type(raw_severity).__name__}")
+        raise TypeError(f"invalid severity type: {type(raw_severity).__name__}")
     normalized_severity = SEVERITY_ALIASES.get(raw_severity.strip().lower())
     if normalized_severity is None:
         raise ValueError(f"unknown severity value: {raw_severity!r}")
