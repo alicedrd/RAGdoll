@@ -9,6 +9,7 @@ import uuid
 from ragdoll.models.api.search import SearchResElement
 from ragdoll.core.exceptions import DocNotFoundError, RetrieverIngestionError, RetrieverSearchError
 from ragdoll.services.retriever.base_retriever import BaseRetriever
+from ragdoll.types import JsonValue
 
 logger = logging.getLogger(__name__)
 
@@ -23,7 +24,7 @@ class ChromaDBRetriever(BaseRetriever):
         doc_id: str,
         record_ids: list[str],
         records: list[str],
-        metadatas: list[dict[str, str | int | float | bool]] | None = None,
+        metadatas: list[dict[str, JsonValue]] | None = None,
     ) -> None:
         logger.info(f'Adding {len(records)} records of doc_id {doc_id} to ChromaDB database')
         

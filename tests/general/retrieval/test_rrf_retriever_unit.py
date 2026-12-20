@@ -1,14 +1,14 @@
 from typing import override
+
 import pytest
 
 from ragdoll.models.api.search import SearchResElement
 from ragdoll.services.retriever.base_retriever import BaseRetriever
 from ragdoll.services.retriever.rrf_retriever import RRFRetriever
+from ragdoll.types import JsonValue
 
 
 class FakeRetriever(BaseRetriever):
-    """Faux retriever en mémoire pour tester la logique RRF isolément."""
-
     def __init__(self, results: list[SearchResElement] | None = None):
         self.results = results or []
         self.added_calls: list[tuple[str, list[str], list[str]]] = []
@@ -21,7 +21,7 @@ class FakeRetriever(BaseRetriever):
         doc_id: str,
         record_ids: list[str],
         records: list[str],
-        metadatas: list[dict[str, str | int | float | bool]] | None = None,
+        metadatas: list[dict[str, JsonValue]] | None = None,
     ) -> None:
         self.added_calls.append((doc_id, record_ids, records))
 
@@ -39,14 +39,14 @@ def _make_elem(record_id: str, doc_id: str = "doc-1") -> SearchResElement:
     return SearchResElement(record_id=record_id, doc_id=doc_id, extract=f"text-{record_id}")
 
 
-# --- Tests de __init__() ---
+## Tests de __init__() 
 
 def test_init_empty_retrievers_raises() -> None:
     with pytest.raises(ValueError, match="at least one retriever"):
         RRFRetriever(retrievers=[])
 
 
-# --- Tests de délégation (add_records / del_doc) ---
+## Tests de délégation (add_records / del_doc)
 
 def test_add_records_delegates_to_all_retrievers() -> None:
     r1, r2 = FakeRetriever(), FakeRetriever()
@@ -68,7 +68,7 @@ def test_del_doc_delegates_to_all_retrievers() -> None:
     assert r2.deleted_docs == ["doc-42"]
 
 
-# --- Tests de search() ---
+## Tests de search()
 
 def test_search_deduplicates_and_boosts_overlap() -> None:
     # r1 classe: A (#1), B (#2), C (#3)

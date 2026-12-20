@@ -1,6 +1,7 @@
 import logging
 
 from ragdoll.models.logs.log_event import LogEvent
+from ragdoll.types import JsonValue
 
 
 logger = logging.getLogger(__name__)
@@ -16,12 +17,12 @@ def serialize_log_to_embedding_text(event: LogEvent) -> str:
         f"Message: {event.message}"
     )
 
-def serialize_log_metadata(event: LogEvent) -> dict[str, str | int | float | bool]:
+def serialize_log_metadata(event: LogEvent) -> dict[str, JsonValue]:
     """
     Produit les métadonnées de stockage dans le vector store.
     """
     
-    metadata: dict[str, str | int | float | bool] = {
+    metadata: dict[str, JsonValue] = {
         "timestamp": event.timestamp.isoformat(),
         "service": event.service,
         "severity": event.severity.value

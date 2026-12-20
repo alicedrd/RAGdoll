@@ -4,6 +4,7 @@ from typing import override
 
 from ragdoll.models.api.search import SearchResElement
 from ragdoll.services.retriever.base_retriever import BaseRetriever
+from ragdoll.types import JsonValue
 
 logger = logging.getLogger(__name__)
 
@@ -27,7 +28,7 @@ class RRFRetriever(BaseRetriever):
         doc_id: str,
         record_ids: list[str],
         records: list[str],
-        metadatas: list[dict[str, str | int | float | bool]] | None = None,
+        metadatas: list[dict[str, JsonValue]] | None = None,
     ) -> None:
         for retriever in self._retrievers:
             retriever.add_records(doc_id, record_ids, records, metadatas=metadatas)

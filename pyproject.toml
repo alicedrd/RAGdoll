@@ -37,5 +37,10 @@ explicit = true
 [tool.uv.sources]
 torch = { index = "pytorch-cpu" }
 
+[tool.pytest.ini_options]
+markers = [
+    "integration: integration tests combining multiple components (BM25, ChromaDB, RRF)",
+]
+
 [project.scripts]
 eval = "ragdoll.eval.runner:main"

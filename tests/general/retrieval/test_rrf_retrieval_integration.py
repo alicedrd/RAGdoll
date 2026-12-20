@@ -1,0 +1,91 @@
+from pathlib import Path
+
+import pytest
+from sqlalchemy import create_engine
+from sqlalchemy.orm import Session, sessionmaker
+
+from ragdoll.core.exceptions import DocNotFoundError
+from ragdoll.services.retriever.bm25_retriever import BM25Retriever
+from ragdoll.services.retriever.chromadb_retriever import ChromaDBRetriever
+from ragdoll.services.retriever.rrf_retriever import RRFRetriever
+
+
+@pytest.fixture
+def rrf_integration_retriever(tmp_path: Path) -> RRFRetriever:
+    engine = create_engine("sqlite:///:memory:")
+    SessionLocal = sessionmaker(bind=engine, class_=Session)
+
+    bm25 = BM25Retriever(sessionmaker=SessionLocal)
+    chroma = ChromaDBRetriever(
+        db_path=str(tmp_path / "chroma_integration"),
+        collection_name="integration_records",
+    )
+    return RRFRetriever(retrievers=[bm25, chroma], k=60)
+
+
+@pytest.mark.integration
+def test_rrf_ingestion_search_and_deduplication(rrf_integration_retriever: RRFRetriever) -> None:
+    rrf_integration_retriever.add_records(
+        doc_id="doc-logs-1",
+        record_ids=["r1", "r2", "r3"],
+        records=[
+            "ERROR svc-auth.prod connection timeout to primary database",
+            "WARNING cache eviction triggered due to memory pressure",
+            "INFO user authentication completed successfully",
+        ],
+        metadatas=[
+            {"doc_name": "auth.log"},
+            {"doc_name": "cache.log"},
+            {"doc_name": "auth.log"},
+        ],
+    )
+
+    results = rrf_integration_retriever.search("svc-auth.prod database timeout", nb_results=3)
+
+    assert len(results) >= 1
+    assert results[0].record_id == "r1"
+    assert results[0].doc_id == "doc-logs-1"
+    record_ids = [r.record_id for r in results]
+    assert len(record_ids) == len(set(record_ids))
+
+
+@pytest.mark.integration
+def test_rrf_complementary_lexical_and_semantic_hits(rrf_integration_retriever: RRFRetriever) -> None:
+    rrf_integration_retriever.add_records(
+        doc_id="doc-logs-2",
+        record_ids=["rec-exact", "rec-semantic", "rec-noise"],
+        records=[
+            "fatal kernel crash on node_eu-west.42",
+            "system ran out of disk space and stopped accepting writes",
+            "INFO user logged in successfully"
+        ],
+    )
+
+    exact_res = rrf_integration_retriever.search("node_eu-west.42", nb_results=2)
+    assert exact_res[0].record_id == "rec-exact"
+
+    semantic_res = rrf_integration_retriever.search("storage full cannot save files", nb_results=2)
+    assert semantic_res[0].record_id == "rec-semantic"
+
+
+@pytest.mark.integration
+def test_rrf_del_doc_removes_from_both_stores(rrf_integration_retriever: RRFRetriever) -> None:
+    rrf_integration_retriever.add_records(
+        doc_id="doc-a",
+        record_ids=["ra1"],
+        records=["critical timeout error on svc-billing.prod"],
+    )
+    rrf_integration_retriever.add_records(
+        doc_id="doc-b",
+        record_ids=["rb1"],
+        records=["critical timeout error on svc-orders.prod"],
+    )
+
+    rrf_integration_retriever.del_doc("doc-a")
+
+    results = rrf_integration_retriever.search("critical timeout error", nb_results=5)
+    assert [r.doc_id for r in results] == ["doc-b"]
+    assert [r.record_id for r in results] == ["rb1"]
+    
+    with pytest.raises(DocNotFoundError):
+        rrf_integration_retriever.del_doc("doc-a")

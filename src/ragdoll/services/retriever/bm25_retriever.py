@@ -1,4 +1,5 @@
 from abc import ABC, abstractmethod
+import json
 import logging
 import re
 from typing import Any, cast, override
@@ -6,11 +7,12 @@ from typing import Any, cast, override
 from sqlalchemy import CursorResult, delete, func, insert, select, text
 from sqlalchemy.orm import Session, sessionmaker
 
-from ragdoll.core.exceptions import DocNotFoundError, RetrieverIngestionError
+from ragdoll.core.exceptions import DocNotFoundError, RetrieverIngestionError, RetrieverSearchError
 from ragdoll.models.api.documents import AddDocsResponse
 from ragdoll.models.api.search import SearchResElement
 from ragdoll.models.registry.fts_record import create_records_fts_table, records_fts
 from ragdoll.services.retriever.base_retriever import BaseRetriever
+from ragdoll.types import JsonValue
 
 logger = logging.getLogger(__name__)
 
@@ -23,6 +25,10 @@ class BM25Retriever(BaseRetriever):
     On tokenize le texte en conservant les ., _ et - internes, indispensables pour
     la recherche lexicale dans les logs.
     """
+    
+    # utilisée pour valider chaque key des metadata filters 
+    # éventuels passé à search()
+    _VALID_METADATA_FILTER_KEY = re.compile(r"^[a-zA-Z0-9_]+$")
     
     
     def __init__(self, sessionmaker: sessionmaker[Session]):
@@ -53,20 +59,24 @@ class BM25Retriever(BaseRetriever):
         doc_id: str,
         record_ids: list[str],
         records: list[str],
-        metadatas: list[dict[str, str | int | float | bool]] | None = None,
+        metadatas: list[dict[str, JsonValue]] | None = None,
     ) -> None:
         if len(record_ids) != len(records):
             raise RetrieverIngestionError("record ids must have the same length as records")
         if not records:
             logger.warning(f"{doc_id} contains no records, skipping ingestion")
             return
+        if metadatas is not None and len(metadatas) != len(records): 
+            raise RetrieverIngestionError("metadatas length must match records number")
         
+        metadata_list = metadatas if metadatas else [{}] * len(records)
         rows = [{
             records_fts.c.record_id.name: record_id,
             records_fts.c.doc_id.name: doc_id,
             records_fts.c.raw_text.name: record,
-            records_fts.c.tokenized_text.name: self.tokenize(record)
-        } for record_id, record in zip(record_ids, records)]
+            records_fts.c.tokenized_text.name: self.tokenize(record),
+            records_fts.c.metadata_json.name: json.dumps(meta) if meta else "{}" 
+        } for record_id, record, meta in zip(record_ids, records, metadata_list)]
         with self._sessionmaker() as session:
             session.execute(insert(records_fts), rows)
             session.commit()
@@ -96,10 +106,11 @@ class BM25Retriever(BaseRetriever):
         return " ".join(tokens)
 
     @override
-    def search(self, query: str, nb_results: int = 3) -> list[SearchResElement]:
+    def search(self, query: str, nb_results: int = 3, metadata_filters: dict[str, JsonValue] | None = None) -> list[SearchResElement]:
         """
-        Utilise la table FTS5 pour récupérer les nb_results résultalts
+        Utilise la table FTS5 pour récupérer les nb_results résultats
         dont le score BM25 par rapport à query est le plus haut.
+        Applique les éventuels metadata filters passés.
         """
         
         fts_query = self._build_fts_query(query)
@@ -113,11 +124,19 @@ class BM25Retriever(BaseRetriever):
                 # MATCH est réservé aux tables FTS
                 # c'est l'équivalent de LIKE, mais qui utilise l'indexation
                 .where(text("records_fts MATCH :query"))
-                # le score BM25 SQLite est négatif et inversé 
-                # (plus petit = plus proche de la query)
-                .order_by(score.asc())
-                .limit(nb_results)
             )
+            if metadata_filters:
+                for key, value in metadata_filters.items():
+                    if not self._VALID_METADATA_FILTER_KEY.match(key):
+                        raise RetrieverSearchError(f"invalid metadata filter key : {key!r}")
+                    if not isinstance(value, (str, int, float, bool)):
+                        raise RetrieverSearchError(f"invalid metadata filter value type : {type(value)!s}")
+                    stmt = stmt.where(
+                        func.json_extract(records_fts.c.metadata_json, f"$.{key}") == value
+                    )
+            # le score BM25 SQLite est négatif et inversé 
+            # (plus petit = plus proche de la query)
+            stmt = stmt.order_by(score.asc()).limit(nb_results)
             rows = session.execute(stmt, {"query": fts_query}).mappings().all()
             
         

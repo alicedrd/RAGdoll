@@ -33,7 +33,7 @@ def get_retriever(
             raise ValueError("session_maker is required for RRFRetriever (hybrid search)")
         bm25 = BM25Retriever(sessionmaker=sessionmaker)
         chroma = ChromaDBRetriever(db_path=db_path, collection_name=collection_name)
-        return RRFRetriever()
+        return RRFRetriever([bm25, chroma])
 
     raise ValueError(f"Unknown retriever type: {retriever_type}")
 

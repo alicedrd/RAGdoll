@@ -16,6 +16,7 @@ records_fts = Table(
     Column("doc_id", String),
     Column("raw_text", String),
     Column("tokenized_text", String),
+    Column("metadata_json", String),
 )
 
 def create_records_fts_table(session: Session):
@@ -29,6 +30,7 @@ def create_records_fts_table(session: Session):
                 doc_id UNINDEXED,
                 raw_text UNINDEXED,
                 tokenized_text,
+                metadata_json UNINDEXED,
                 tokenize = "unicode61 tokenchars '._-'"
             )
         """),

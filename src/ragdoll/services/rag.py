@@ -27,6 +27,7 @@ from ragdoll.services.parser.logs.log_parser import parse_log_file
 from ragdoll.services.parser.logs.log_serializer import serialize_log_metadata, serialize_log_to_embedding_text
 from ragdoll.services.parser.pdf.pdf_parser import parse_doc
 from ragdoll.services.retriever.base_retriever import BaseRetriever
+from ragdoll.types import JsonValue
 from ragdoll.utils import clean_name
 
 logger = logging.getLogger(__name__)
@@ -43,7 +44,7 @@ class RagEngine:
         size_in_bytes: int,
         content_type: str,
         records: list[str],
-        metadatas: list[dict[str, str | int | float | bool]],
+        metadatas: list[dict[str, JsonValue]],
     ) -> str:
         doc_id = str(uuid4())
         record_ids = [f"{doc_id}_{i}" for i in range(len(records))]
@@ -115,7 +116,7 @@ class RagEngine:
             raise EmptyFileParsingError(filename)
         
         chunks = chunk_text(text)
-        metadatas: list[dict[str, str | int | float | bool]] = [{
+        metadatas: list[dict[str, JsonValue]] = [{
             "filename": doc_name,
             "chunk_index": str(i)
         } for i in range(len(chunks))]
