@@ -1,0 +1,89 @@
+[
+    {
+        "service": "payment-gateway",
+        "environment": "staging",
+        "severity": "WARNING",
+        "message": "Upstream timeout calling sandbox provider stripe_eu after 5000ms; staging drill completed",
+        "attributes": {
+            "provider": "stripe_eu",
+            "status_code": 504,
+            "retryable": true
+        },
+        "offset_days": -2
+    },
+    {
+        "service": "payment-gateway",
+        "environment": "prod",
+        "severity": "INFO",
+        "message": "TLS certificate check passed for provider adyen_eu (valid for 210 days)",
+        "attributes": {
+            "provider": "adyen_eu",
+            "tls_valid": true
+        },
+        "offset_days": -1
+    },
+    {
+        "service": "auth-api",
+        "environment": "dev",
+        "severity": "INFO",
+        "message": "JWT validation retry succeeded after JWKS cache refresh in dev sandbox",
+        "attributes": {
+            "key_id": "kid-dev-2026",
+            "status_code": 200
+        },
+        "offset_days": -2
+    },
+    {
+        "service": "search-indexer",
+        "environment": "prod",
+        "severity": "WARNING",
+        "message": "Historical OOM alert acknowledged from prior week load test; memory nominal at 48%",
+        "attributes": {
+            "memory_pct": 48.0,
+            "historical": true
+        },
+        "offset_days": -3
+    },
+    {
+        "service": "inventory-db",
+        "environment": "staging",
+        "severity": "WARNING",
+        "message": "Disk usage reached 82% on staging replica; scheduled pruning freed 18GB",
+        "attributes": {
+            "disk_usage_pct": 64.0
+        },
+        "offset_days": -2
+    },
+    {
+        "service": "notification-svc",
+        "environment": "staging",
+        "severity": "INFO",
+        "message": "SMTP DNS lookup verified for smtp-relay.staging.internal (latency 9ms)",
+        "attributes": {
+            "latency_ms": 9.0
+        },
+        "offset_days": -1
+    },
+    {
+        "service": "orders-svc",
+        "environment": "dev",
+        "severity": "WARNING",
+        "message": "Transient DB connection retry succeeded on attempt 1 in dev environment",
+        "attributes": {
+            "retry_attempt": 1,
+            "status_code": 200
+        },
+        "offset_days": -3
+    },
+    {
+        "service": "api-gateway",
+        "environment": "staging",
+        "severity": "INFO",
+        "message": "Redis rate-limiter memory check nominal at 31% of maxmemory",
+        "attributes": {
+            "component": "redis-ratelimit",
+            "memory_pct": 31.0
+        },
+        "offset_days": -1
+    }
+]

@@ -1,0 +1,636 @@
+[
+  {
+    "query_id": "q-01",
+    "query": "What issue affected payment-gateway on December 18?",
+    "metadata_filters": {
+      "environment": "prod"
+    },
+    "start_time": "2026-12-18T00:00:00Z",
+    "end_time": "2026-12-18T23:59:59Z",
+    "relevant_record_ids": [
+      "inc-001",
+      "inc-002"
+    ],
+    "ground_truth": "On December 18, payment-gateway hit a 5000ms upstream timeout calling stripe_eu (HTTP 504), which succeeded on retry #1 with elevated latency.",
+    "tags": [
+      "temporal_filter",
+      "metadata_filter"
+    ]
+  },
+  {
+    "query_id": "q-02",
+    "query": "ERR_DNS_NXDOMAIN smtp-relay.internal",
+    "metadata_filters": {
+      "environment": "prod"
+    },
+    "start_time": null,
+    "end_time": null,
+    "relevant_record_ids": [
+      "inc-003"
+    ],
+    "ground_truth": "SMTP delivery on notification-svc failed because DNS lookup for smtp-relay.internal returned ERR_DNS_NXDOMAIN.",
+    "tags": [
+      "lexical",
+      "metadata_filter"
+    ]
+  },
+  {
+    "query_id": "q-03",
+    "query": "Why were outbound emails deferred to the retry queue on December 18?",
+    "metadata_filters": {
+      "service": "notification-svc"
+    },
+    "start_time": "2026-12-18T10:00:00Z",
+    "end_time": "2026-12-18T11:00:00Z",
+    "relevant_record_ids": [
+      "inc-003",
+      "inc-004"
+    ],
+    "ground_truth": "185 outbound emails were deferred because notification-svc could not reach smtp-relay.internal due to a DNS lookup failure (ERR_DNS_NXDOMAIN).",
+    "tags": [
+      "semantic",
+      "temporal_filter",
+      "metadata_filter",
+      "multi_hop"
+    ]
+  },
+  {
+    "query_id": "q-04",
+    "query": "ERR_PG_MAX_CONN",
+    "metadata_filters": {
+      "environment": "prod"
+    },
+    "start_time": null,
+    "end_time": null,
+    "relevant_record_ids": [
+      "inc-005"
+    ],
+    "ground_truth": "inventory-db exhausted its max_connections=100 limit, leaving remaining connection slots reserved for non-replication superuser connections.",
+    "tags": [
+      "lexical",
+      "metadata_filter"
+    ]
+  },
+  {
+    "query_id": "q-05",
+    "query": "Why did checkout requests time out waiting for database connections on December 18?",
+    "metadata_filters": {
+      "environment": "prod"
+    },
+    "start_time": "2026-12-18T12:00:00Z",
+    "end_time": "2026-12-18T13:00:00Z",
+    "relevant_record_ids": [
+      "inc-005",
+      "inc-006"
+    ],
+    "ground_truth": "inventory-db ran out of connection slots (max_connections=100), causing orders-svc checkout requests to fail after waiting 3000ms for a free connection in pool_size=20.",
+    "tags": [
+      "semantic",
+      "temporal_filter",
+      "multi_hop"
+    ]
+  },
+  {
+    "query_id": "q-06",
+    "query": "SQLSTATE 40P01 stock_reservations",
+    "metadata_filters": {
+      "service": "inventory-db"
+    },
+    "start_time": null,
+    "end_time": null,
+    "relevant_record_ids": [
+      "inc-007"
+    ],
+    "ground_truth": "A deadlock (SQLSTATE 40P01) was detected on table stock_reservations in inventory-db.",
+    "tags": [
+      "lexical",
+      "metadata_filter"
+    ]
+  },
+  {
+    "query_id": "q-07",
+    "query": "What happened to the concurrent transaction for sku-8821 after the deadlock?",
+    "metadata_filters": {
+      "environment": "prod"
+    },
+    "start_time": "2026-12-18T15:00:00Z",
+    "end_time": "2026-12-18T15:10:00Z",
+    "relevant_record_ids": [
+      "inc-007",
+      "inc-008"
+    ],
+    "ground_truth": "After a deadlock on stock_reservations, the concurrent transaction for sku-8821 on orders-svc was aborted and succeeded automatically on retry attempt 2.",
+    "tags": [
+      "semantic",
+      "temporal_filter",
+      "multi_hop"
+    ]
+  },
+  {
+    "query_id": "q-08",
+    "query": "EMBEDDING_API_KEY ERR_CONFIG_MISSING",
+    "metadata_filters": {
+      "environment": "staging"
+    },
+    "start_time": null,
+    "end_time": null,
+    "relevant_record_ids": [
+      "inc-009"
+    ],
+    "ground_truth": "search-indexer startup aborted in staging because the required environment variable EMBEDDING_API_KEY was missing (ERR_CONFIG_MISSING).",
+    "tags": [
+      "lexical",
+      "metadata_filter"
+    ]
+  },
+  {
+    "query_id": "q-09",
+    "query": "Why did the search-indexer pod enter CrashLoopBackOff in staging?",
+    "metadata_filters": {
+      "environment": "staging"
+    },
+    "start_time": "2026-12-18T16:00:00Z",
+    "end_time": "2026-12-18T17:30:00Z",
+    "relevant_record_ids": [
+      "inc-009",
+      "inc-010"
+    ],
+    "ground_truth": "Pod search-indexer-7d9f entered CrashLoopBackOff after 5 restarts in staging because EMBEDDING_API_KEY was missing at startup.",
+    "tags": [
+      "semantic",
+      "temporal_filter",
+      "metadata_filter",
+      "multi_hop"
+    ]
+  },
+  {
+    "query_id": "q-10",
+    "query": "HTTP 429 Too Many Requests dhl_eu",
+    "metadata_filters": {
+      "environment": "prod"
+    },
+    "start_time": null,
+    "end_time": null,
+    "relevant_record_ids": [
+      "inc-011"
+    ],
+    "ground_truth": "The carrier API dhl_eu returned HTTP 429 Too Many Requests with Retry-After: 60s to shipping-svc.",
+    "tags": [
+      "lexical",
+      "metadata_filter"
+    ]
+  },
+  {
+    "query_id": "q-11",
+    "query": "Why was shipment label generation paused for dhl_eu?",
+    "metadata_filters": {
+      "service": "shipping-svc"
+    },
+    "start_time": "2026-12-18T19:00:00Z",
+    "end_time": "2026-12-18T20:00:00Z",
+    "relevant_record_ids": [
+      "inc-011",
+      "inc-012"
+    ],
+    "ground_truth": "Shipment label generation for dhl_eu was paused because the hourly quota was exhausted, causing HTTP 429 responses.",
+    "tags": [
+      "semantic",
+      "temporal_filter",
+      "metadata_filter",
+      "multi_hop"
+    ]
+  },
+  {
+    "query_id": "q-12",
+    "query": "Connection refused upstream catalog-svc:8080",
+    "metadata_filters": {
+      "environment": "prod"
+    },
+    "start_time": null,
+    "end_time": null,
+    "relevant_record_ids": [
+      "inc-013"
+    ],
+    "ground_truth": "api-gateway failed with HTTP 502 Connection refused (111) while connecting to upstream catalog-svc:8080.",
+    "tags": [
+      "lexical",
+      "metadata_filter"
+    ]
+  },
+  {
+    "query_id": "q-13",
+    "query": "What caused catalog-svc errors during the v2.14.0 rolling deployment?",
+    "metadata_filters": {
+      "environment": "prod"
+    },
+    "start_time": "2026-12-19T08:00:00Z",
+    "end_time": "2026-12-19T09:00:00Z",
+    "relevant_record_ids": [
+      "inc-013",
+      "inc-014"
+    ],
+    "ground_truth": "During rolling deployment v2.14.0, catalog-svc failed its /readyz readiness probe due to incomplete index warm-up, leading to 502 Connection refused errors at api-gateway.",
+    "tags": [
+      "semantic",
+      "temporal_filter",
+      "multi_hop"
+    ]
+  },
+  {
+    "query_id": "q-14",
+    "query": "Why did JWT validations trigger ERR_JWT_KID_401?",
+    "metadata_filters": {
+      "environment": "staging"
+    },
+    "start_time": null,
+    "end_time": null,
+    "relevant_record_ids": [
+      "inc-015"
+    ],
+    "ground_truth": "In staging, the ERR_JWT_KID_401 rejection occurred during a key rotation drill.",
+    "tags": [
+      "lexical",
+      "metadata_filter",
+      "hard_negative"
+    ]
+  },
+  {
+    "query_id": "q-15",
+    "query": "ERR_JWT_KID_401 auth-api",
+    "metadata_filters": {
+      "environment": "prod"
+    },
+    "start_time": null,
+    "end_time": null,
+    "relevant_record_ids": [
+      "inc-016",
+      "inc-017"
+    ],
+    "ground_truth": "In production, auth-api rejected JWTs with ERR_JWT_KID_401 due to an unknown key id (kid-2026-rot2), and JWKS synchronization failed with HTTP 403.",
+    "tags": [
+      "lexical",
+      "metadata_filter"
+    ]
+  },
+  {
+    "query_id": "q-16",
+    "query": "ERR_QUERY_TIMEOUT events_2026_12",
+    "metadata_filters": {
+      "service": "analytics-svc"
+    },
+    "start_time": null,
+    "end_time": null,
+    "relevant_record_ids": [
+      "inc-018"
+    ],
+    "ground_truth": "A query on analytics-svc exceeded statement_timeout of 15000ms scanning events_2026_12 because an index on created_at was missing.",
+    "tags": [
+      "lexical",
+      "metadata_filter"
+    ]
+  },
+  {
+    "query_id": "q-17",
+    "query": "Why was the daily KPI dashboard marked incomplete on December 19?",
+    "metadata_filters": {
+      "environment": "prod"
+    },
+    "start_time": "2026-12-19T11:30:00Z",
+    "end_time": "2026-12-19T12:30:00Z",
+    "relevant_record_ids": [
+      "inc-018",
+      "inc-019"
+    ],
+    "ground_truth": "The daily KPI dashboard failed to complete after a revenue aggregation query timed out at 15000ms scanning events_2026_12 without an index on created_at.",
+    "tags": [
+      "semantic",
+      "temporal_filter",
+      "multi_hop"
+    ]
+  },
+  {
+    "query_id": "q-18",
+    "query": "Database storage ran out of space, what did that block for orders?",
+    "metadata_filters": {
+      "environment": "prod"
+    },
+    "start_time": null,
+    "end_time": null,
+    "relevant_record_ids": [
+      "inc-020",
+      "inc-021"
+    ],
+    "ground_truth": "inventory-db disk reached 100%, preventing WAL writes and putting the database into read-only recovery mode, which aborted stock reservation transactions on orders-svc.",
+    "tags": [
+      "semantic",
+      "multi_hop"
+    ]
+  },
+  {
+    "query_id": "q-19",
+    "query": "How was disk space freed on the database after the critical alert?",
+    "metadata_filters": {
+      "service": "inventory-db"
+    },
+    "start_time": "2026-12-19T14:00:00Z",
+    "end_time": "2026-12-19T15:00:00Z",
+    "relevant_record_ids": [
+      "inc-022"
+    ],
+    "ground_truth": "Old archive logs were pruned manually on inventory-db, bringing disk usage down to 74%.",
+    "tags": [
+      "semantic",
+      "metadata_filter",
+      "temporal_filter"
+    ]
+  },
+  {
+    "query_id": "q-20",
+    "query": "Kafka order.events partition 2 offset 98412",
+    "metadata_filters": {
+      "service": "orders-svc"
+    },
+    "start_time": null,
+    "end_time": null,
+    "relevant_record_ids": [
+      "inc-023"
+    ],
+    "ground_truth": "orders-svc failed to deserialize Kafka message on order.events partition 2 offset 98412 due to an unexpected null customer_id field.",
+    "tags": [
+      "lexical",
+      "metadata_filter"
+    ]
+  },
+  {
+    "query_id": "q-21",
+    "query": "Where did the poison message on order.events end up after retries?",
+    "metadata_filters": {
+      "environment": "prod"
+    },
+    "start_time": "2026-12-19T15:00:00Z",
+    "end_time": "2026-12-19T16:00:00Z",
+    "relevant_record_ids": [
+      "inc-023",
+      "inc-024"
+    ],
+    "ground_truth": "Consumer group orders-cg moved the poison message (null customer_id) to the DLQ order.events.dlq after 3 retries.",
+    "tags": [
+      "semantic",
+      "temporal_filter",
+      "multi_hop"
+    ]
+  },
+  {
+    "query_id": "q-22",
+    "query": "Did search-indexer crash due to running out of memory?",
+    "metadata_filters": {
+      "environment": "staging"
+    },
+    "start_time": null,
+    "end_time": null,
+    "relevant_record_ids": [
+      "inc-025"
+    ],
+    "ground_truth": "Yes, in staging the search-indexer container was terminated by OOMKiller (exit code 137) during a bulk embedding import.",
+    "tags": [
+      "semantic",
+      "metadata_filter"
+    ]
+  },
+  {
+    "query_id": "q-23",
+    "query": "Why did the notification queue spike late on December 19?",
+    "metadata_filters": {
+      "environment": "prod"
+    },
+    "start_time": "2026-12-19T18:00:00Z",
+    "end_time": "2026-12-19T20:00:00Z",
+    "relevant_record_ids": [
+      "inc-026",
+      "inc-027",
+      "inc-028"
+    ],
+    "ground_truth": "The api-gateway Redis rate-limiter hit maxmemory (OOM), triggering fail-open mode and allowing unthrottled traffic that spiked the notification-svc queue backlog to 42,000 items.",
+    "tags": [
+      "semantic",
+      "temporal_filter",
+      "multi_hop"
+    ]
+  },
+  {
+    "query_id": "q-24",
+    "query": "CPU CFS throttling worker-eu1-04",
+    "metadata_filters": {
+      "service": "search-indexer"
+    },
+    "start_time": null,
+    "end_time": null,
+    "relevant_record_ids": [
+      "inc-029"
+    ],
+    "ground_truth": "CPU CFS throttling hit 82% on node worker-eu1-04 during concurrent reindexing in search-indexer.",
+    "tags": [
+      "lexical",
+      "metadata_filter"
+    ]
+  },
+  {
+    "query_id": "q-25",
+    "query": "What caused search query p99 latency to exceed the 500ms SLA on December 19?",
+    "metadata_filters": {
+      "environment": "prod"
+    },
+    "start_time": "2026-12-19T21:00:00Z",
+    "end_time": "2026-12-19T22:00:00Z",
+    "relevant_record_ids": [
+      "inc-029",
+      "inc-030"
+    ],
+    "ground_truth": "Search query p99 latency degraded to 2400ms (above the 500ms SLA) due to 82% CPU CFS throttling on worker-eu1-04 during concurrent reindexing.",
+    "tags": [
+      "semantic",
+      "temporal_filter",
+      "multi_hop"
+    ]
+  },
+  {
+    "query_id": "q-26",
+    "query": "ERR_S3_ACCESS_DENIED backup-writer",
+    "metadata_filters": {
+      "environment": "prod"
+    },
+    "start_time": null,
+    "end_time": null,
+    "relevant_record_ids": [
+      "inc-031"
+    ],
+    "ground_truth": "The scheduled backup upload to s3://prod-db-backups failed with AccessDenied because IAM role backup-writer lacks s3:PutObject.",
+    "tags": [
+      "lexical",
+      "metadata_filter"
+    ]
+  },
+  {
+    "query_id": "q-27",
+    "query": "Why was there no valid nightly backup for db-primary-eu1 on December 20?",
+    "metadata_filters": {
+      "service": "inventory-db"
+    },
+    "start_time": "2026-12-20T02:30:00Z",
+    "end_time": "2026-12-20T03:30:00Z",
+    "relevant_record_ids": [
+      "inc-031",
+      "inc-032"
+    ],
+    "ground_truth": "No valid nightly backup completed within 24h for db-primary-eu1 because the S3 upload failed with AccessDenied (IAM role backup-writer missing s3:PutObject).",
+    "tags": [
+      "semantic",
+      "temporal_filter",
+      "metadata_filter",
+      "multi_hop"
+    ]
+  },
+  {
+    "query_id": "q-28",
+    "query": "NTP clock drift auth-node-03",
+    "metadata_filters": {
+      "service": "auth-api"
+    },
+    "start_time": null,
+    "end_time": null,
+    "relevant_record_ids": [
+      "inc-033"
+    ],
+    "ground_truth": "NTP clock drift was detected on auth-node-03 with the system clock skewed by +142s.",
+    "tags": [
+      "lexical",
+      "metadata_filter"
+    ]
+  },
+  {
+    "query_id": "q-29",
+    "query": "Why did MFA TOTP rejections spike to 28% on auth-node-03?",
+    "metadata_filters": {
+      "environment": "prod"
+    },
+    "start_time": "2026-12-20T07:00:00Z",
+    "end_time": "2026-12-20T07:30:00Z",
+    "relevant_record_ids": [
+      "inc-033",
+      "inc-034"
+    ],
+    "ground_truth": "A +142s NTP clock drift on auth-node-03 caused a 28% MFA TOTP rejection rate.",
+    "tags": [
+      "semantic",
+      "temporal_filter",
+      "multi_hop"
+    ]
+  },
+  {
+    "query_id": "q-30",
+    "query": "ERR_TLS_CERT_EXPIRED",
+    "metadata_filters": null,
+    "start_time": null,
+    "end_time": null,
+    "relevant_record_ids": [
+      "inc-035"
+    ],
+    "ground_truth": "Provider adyen_eu failed the TLS handshake on payment-gateway in production because its certificate expired (ERR_TLS_CERT_EXPIRED).",
+    "tags": [
+      "lexical"
+    ]
+  },
+  {
+    "query_id": "q-31",
+    "query": "What incident hit payment-gateway on December 20?",
+    "metadata_filters": {
+      "environment": "prod"
+    },
+    "start_time": "2026-12-20T00:00:00Z",
+    "end_time": "2026-12-20T23:59:59Z",
+    "relevant_record_ids": [
+      "inc-035",
+      "inc-036"
+    ],
+    "ground_truth": "On December 20, payment-gateway could not reach adyen_eu due to an expired TLS certificate (ERR_TLS_CERT_EXPIRED), making checkout unavailable.",
+    "tags": [
+      "temporal_filter",
+      "metadata_filter",
+      "lexical"
+    ]
+  },
+  {
+    "query_id": "q-32",
+    "query": "Which payment provider did customer checkout fall back to on December 20?",
+    "metadata_filters": {
+      "environment": "prod"
+    },
+    "start_time": "2026-12-20T09:00:00Z",
+    "end_time": "2026-12-20T10:00:00Z",
+    "relevant_record_ids": [
+      "inc-037"
+    ],
+    "ground_truth": "Customer checkout fell back to the secondary payment provider stripe_eu.",
+    "tags": [
+      "semantic",
+      "temporal_filter",
+      "metadata_filter"
+    ]
+  },
+  {
+    "query_id": "q-33",
+    "query": "Why did recommendation-svc switch to cached popular items on December 20?",
+    "metadata_filters": {
+      "environment": "prod"
+    },
+    "start_time": "2026-12-20T12:00:00Z",
+    "end_time": "2026-12-20T13:00:00Z",
+    "relevant_record_ids": [
+      "inc-038",
+      "inc-039"
+    ],
+    "ground_truth": "recommendation-svc opened its circuit breaker for model-server-v2 after a 50% error rate over 60s and fell back to serving cached popular items.",
+    "tags": [
+      "semantic",
+      "temporal_filter",
+      "multi_hop"
+    ]
+  },
+  {
+    "query_id": "q-34",
+    "query": "hmac-partner-alpha expires",
+    "metadata_filters": {
+      "environment": "dev"
+    },
+    "start_time": null,
+    "end_time": null,
+    "relevant_record_ids": [
+      "inc-040"
+    ],
+    "ground_truth": "In dev, signing secret hmac-partner-alpha on webhook-svc expires in 48 hours and requires rotation.",
+    "tags": [
+      "lexical",
+      "metadata_filter"
+    ]
+  },
+  {
+    "query_id": "q-35",
+    "query": "Why were webhook deliveries to partner_alpha rejected with HTTP 401?",
+    "metadata_filters": {
+      "environment": "dev"
+    },
+    "start_time": "2026-12-20T16:00:00Z",
+    "end_time": "2026-12-20T17:00:00Z",
+    "relevant_record_ids": [
+      "inc-040",
+      "inc-041"
+    ],
+    "ground_truth": "In dev, webhook deliveries to partner_alpha were rejected with HTTP 401 Invalid HMAC signature while hmac-partner-alpha was nearing expiration and required rotation.",
+    "tags": [
+      "semantic",
+      "temporal_filter",
+      "metadata_filter",
+      "multi_hop"
+    ]
+  }
+]

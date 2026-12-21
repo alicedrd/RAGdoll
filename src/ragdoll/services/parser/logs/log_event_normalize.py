@@ -31,7 +31,7 @@ SEVERITY_ALIASES: dict[str, LogSeverity] = {
     "fatal": LogSeverity.CRITICAL,
 }
 
-def _normalize_timestamp(raw_timestamp: object) -> datetime:
+def normalize_timestamp(raw_timestamp: object) -> datetime:
     """
     Normalise un time stamp (convertit depuis une str le cas échéant),
     et fixe le fuseau à UTC s'il était manquant.
@@ -97,7 +97,7 @@ def normalize_log_event(raw_log_dict: dict[str, Any]) -> LogEvent:
 
     # on renvoie le LogEvent normalisé
     return LogEvent(
-        timestamp=_normalize_timestamp(raw_timestamp),
+        timestamp=normalize_timestamp(raw_timestamp),
         severity=_normalize_severity(raw_severity),
         service=str(service),
         message=str(message),

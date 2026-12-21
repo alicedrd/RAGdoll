@@ -22,14 +22,19 @@ def serialize_log_metadata(event: LogEvent) -> dict[str, JsonValue]:
     Produit les métadonnées de stockage dans le vector store.
     """
     
-    metadata: dict[str, JsonValue] = {
+    metadata: dict[str, JsonValue] = {}
+
+    if event.timestamp is not None:
         # timestamp float UNIX : sert au filtrage temporel
-        "timestamp": event.timestamp.timestamp(),
+        metadata["timestamp"] = event.timestamp.timestamp()
         # timestamp str ISO : sert au pretty print
-        "timestamp_iso": event.timestamp.isoformat(),
-        "service": event.service,
-        "severity": event.severity.value
-    }
+        metadata["timestamp_iso"] = event.timestamp.isoformat()
+
+    if event.service is not None:
+        metadata["service"] = event.service
+
+    if event.severity is not None:
+        metadata["severity"] = event.severity.value
     
     # on ajoute les métadonnées originales de l'event ("metadata": ...)
     for key, value in event.metadata.items():

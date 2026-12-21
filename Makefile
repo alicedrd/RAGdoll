@@ -7,6 +7,16 @@ run_eval:
 test:
 	uv run pytest -vv tests/
 
+synthetic_logs:
+	uv run python -m evaluation.generate_eval_logs \
+	--incidents evaluation/datasets/synthetic_logs/incidents.jsonl \
+	--golden evaluation/datasets/synthetic_logs/golden_dataset.json \
+	--hard-negatives evaluation/datasets/synthetic_logs/hard_negatives_template.json \
+	--output evaluation/datasets/synthetic_logs/corpus.jsonl \
+	--total 800 \
+	--hard-negative-ratio 0.15 \
+	--seed 42
+
 tree:
 	tree -P "*.py" --prune -I "__pycache__|.venv|venv|.git"
 

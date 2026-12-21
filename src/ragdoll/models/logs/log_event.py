@@ -12,9 +12,9 @@ class LogSeverity(StrEnum):
     CRITICAL = "CRITICAL"
 
 class LogEvent(BaseModel):
-    timestamp: datetime
-    service: str
-    severity: LogSeverity
+    timestamp: datetime | None = None
+    service: str | None = None
+    severity: LogSeverity | None = None
     message: str
     # la default factory renverra dict() = {}
     metadata: dict[str, Any] = Field(default_factory=dict)
