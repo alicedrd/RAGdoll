@@ -1,6 +1,7 @@
 import asyncio
 import logging
 
+from evaluator_llm import get_evaluator_llm
 from ragas.metrics.collections import (
     AnswerRelevancy,
     ContextUtilization,
@@ -9,10 +10,10 @@ from ragas.metrics.collections import (
 
 from ragdoll.core.config import get_settings
 from ragdoll.core.exceptions import MissingSettingsError
-from ragdoll.services.eval.evaluator_embedding import get_evaluator_embedding
-from ragdoll.services.eval.evaluator_llm import get_evaluator_llm
-from ragdoll.models.eval.eval_result import EvalResult
+from ragdoll.models.eval.eval_result import RagasEvalResult
 from ragdoll.models.registry.query_record import QueryRecord
+
+from .evaluator_embedding import get_evaluator_embedding
 
 logger = logging.getLogger(__name__)
 
@@ -54,7 +55,7 @@ class RagasEvaluator:
         # only for the golden dataset evals:
         # the answer the llm is supposed to give
         ground_truth: str | None = None
-    ) -> EvalResult:
+    ) -> RagasEvalResult:
         """
         Evalue une trace et renvoie un objet EvalResult contenant le résultat des métriques.
         """
@@ -76,7 +77,7 @@ class RagasEvaluator:
         
         logger.info("[Ragas query eval] Finished eval for query")
 
-        return EvalResult(
+        return RagasEvalResult(
             faithfulness=faith_result.value,
             answer_relevancy=relevancy_result.value,
             context_utilization=context_prec_result.value,

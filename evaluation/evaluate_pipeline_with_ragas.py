@@ -2,22 +2,14 @@ import asyncio
 import logging
 from collections.abc import Sequence
 
-from ragas.metrics.collections import (
-    AnswerRelevancy,
-    ContextUtilization,
-    Faithfulness,
-)
 from sqlalchemy import func, select, update
 
 from ragdoll.core.config import get_settings
-from ragdoll.core.exceptions import MissingSettingsError
 from ragdoll.core.sqldb import get_sessionmaker
-from ragdoll.models.eval.eval_result import EvalResult
+from ragdoll.models.eval.eval_result import RagasEvalResult
 from ragdoll.models.registry.query_record import QueryRecord
 
-from .ragas_evaluator import RagasEvaluator, evaluate_query
-from .evaluator_embedding import get_evaluator_embedding
-from .evaluator_llm import get_evaluator_llm
+from .ragas.ragas_evaluator import RagasEvaluator
 
 logger = logging.getLogger(__name__)
 
@@ -25,7 +17,7 @@ async def evaluate_query_list(
     queries: Sequence[QueryRecord],
     # nombres d'évaluations parallèles max
     max_concurrency: int = 1
-) -> list[EvalResult]:
+) -> list[RagasEvalResult]:
     """
     Evalue des traces
     et renvoie les résultats des métriques trace par trace.
@@ -49,7 +41,7 @@ async def evaluate_query_list(
     # il n'y aura jamis plus que max_concurrency éval.s concurrentes
     semaphore = asyncio.Semaphore(max_concurrency)
     
-    async def _bounded_concurrent_eval(query: QueryRecord) -> EvalResult:
+    async def _bounded_concurrent_eval(query: QueryRecord) -> RagasEvalResult:
         async with semaphore:
             res = await evaluator.evaluate_query(
                 question=query.question,
@@ -87,7 +79,7 @@ async def run_eval_from_db(max_rows: int = 50) -> None:
             logger.info("[Ragas eval runner] No new query records to evaluate")
             return
 
-        eval_results: list[EvalResult] = await evaluate_query_list(queries)
+        eval_results: list[RagasEvalResult] = await evaluate_query_list(queries)
         for res in eval_results:
             db.execute(
                 update(QueryRecord)

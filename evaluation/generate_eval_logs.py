@@ -33,9 +33,7 @@ HEALTHY_SERVICES: tuple[str, ...] = (
 
 ENVIRONMENTS: tuple[str, ...] = ("prod", "prod", "prod", "staging", "dev")
 
-# ---------------------------------------------------------------------------
-# Configuration & Validation Errors
-# ---------------------------------------------------------------------------
+# Configuration & exceptions
 
 
 class CorpusGenerationError(RuntimeError):
@@ -44,13 +42,13 @@ class CorpusGenerationError(RuntimeError):
 
 @dataclass(frozen=True)
 class CorpusConfig:
-    incidents_path: Path = Path("incidents.jsonl")
-    golden_dataset_path: Path = Path("golden_dataset.json")
-    hard_negatives_path: Path = Path("hard_negatives.json")
-    output_path: Path = Path("corpus.jsonl")
-    total_logs: int = 500
-    hard_negative_ratio: float = 0.15
-    seed: int = 42
+    incidents_path: Path
+    golden_dataset_path: Path 
+    hard_negatives_path: Path 
+    output_path: Path
+    total_logs: int 
+    hard_negative_ratio: float
+    seed: int
     window_start: datetime = datetime(2026, 12, 18, 0, 0, 0, tzinfo=UTC)
     window_end: datetime = datetime(2026, 12, 20, 23, 59, 59, tzinfo=UTC)
 
@@ -69,9 +67,7 @@ class CorpusConfig:
             raise CorpusGenerationError("window_start must be strictly before window_end")
 
 
-# ---------------------------------------------------------------------------
-# Canonical Timestamp & Schema Helpers
-# ---------------------------------------------------------------------------
+# Canonical timestamp & schema helpers
 
 def format_iso_utc(dt: datetime) -> str:
     """Format a datetime as canonical UTC ISO-8601 ending with 'Z'."""
@@ -111,9 +107,7 @@ def build_canonical_event(
     }
 
 
-# ---------------------------------------------------------------------------
-# Input Loading & Anchor Preservation
-# ---------------------------------------------------------------------------
+# Input loading & anchor preservation
 
 
 def load_anchors(path: Path) -> list[dict[str, Any]]:
@@ -182,9 +176,7 @@ def validate_golden_references(
                 )
 
 
-# ---------------------------------------------------------------------------
-# Healthy Traffic Generator
-# ---------------------------------------------------------------------------
+# Healthy traffic generator
 
 
 def generate_healthy_traffic(
@@ -269,9 +261,7 @@ def generate_healthy_traffic(
     return events
 
 
-# ---------------------------------------------------------------------------
-# Hard Negatives Generator & Contamination Guard
-# --------------------------------------------------------------------------
+# Hard negatives generator & contamination guard
 
 def _matches_query_filters(event: dict[str, Any], query: dict[str, Any]) -> bool:
     """Return True if an event falls inside BOTH metadata_filters and time bounds."""
@@ -368,9 +358,7 @@ def generate_hard_negatives(
     return events
 
 
-# ---------------------------------------------------------------------------
-# Assembly, Validation & Export
-# ---------------------------------------------------------------------------
+# Assembly, validation & export
 
 
 def assemble_corpus(
@@ -399,14 +387,14 @@ def write_jsonl(path: Path, events: Iterable[dict[str, Any]]) -> None:
             f.write(json.dumps(event, ensure_ascii=False) + "\n")
 
 
-def run(config: CorpusConfig) -> dict[str, JsonValue]:
+def generate_eval_logs(config: CorpusConfig) -> dict[str, JsonValue]:
     """Execute the full corpus generation pipeline."""
     config.validate()
     rng = random.Random(config.seed)
 
     anchors = load_anchors(config.incidents_path)
     queries = load_json(config.golden_dataset_path)
-    hard_negatives = load_json(config.hard_negatives_path)
+    hard_negative_templates = load_json(config.hard_negatives_path)
     validate_golden_references(anchors, queries)
 
     if config.total_logs < len(anchors):
@@ -426,7 +414,7 @@ def run(config: CorpusConfig) -> dict[str, JsonValue]:
         reserved_ids=reserved_ids,
     )
     hard_negatives = generate_hard_negatives(
-        templates=hard_negatives,
+        templates=hard_negative_templates,
         count=n_hard_negatives,
         rng=rng,
         window_start=config.window_start,
@@ -447,7 +435,7 @@ def run(config: CorpusConfig) -> dict[str, JsonValue]:
     return {
         "anchors": len(anchors),
         "healthy": len(healthy_logs),
-        "hard_negatives": len(hard_negatives),
+        "hard_negatives": len(hard_negative_templates),
         "total": len(corpus),
         "seed": config.seed,
         "window_start": format_iso_utc(config.window_start),
@@ -458,12 +446,12 @@ def run(config: CorpusConfig) -> dict[str, JsonValue]:
 
 def parse_args() -> CorpusConfig:
     parser = argparse.ArgumentParser(
-        description="Generate a reproducible JSONL evaluation corpus for RAGdologist."
+        description="Generates a reproducible JSONL evaluation corpus"
     )
-    parser.add_argument("--incidents", type=Path, default=Path("incidents.jsonl"))
-    parser.add_argument("--golden", type=Path, default=Path("golden_dataset.json"))
-    parser.add_argument("--hard-negatives", type=Path, default=Path("hard_negatives.json"))
-    parser.add_argument("--output", type=Path, default=Path("corpus.jsonl"))
+    parser.add_argument("--incidents", type=Path, required=True)
+    parser.add_argument("--golden", type=Path, required=True)
+    parser.add_argument("--hard-negatives", type=Path, required=True)
+    parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--total", type=int, default=500, dest="total_logs")
     parser.add_argument("--hard-negative-ratio", type=float, default=0.15)
     parser.add_argument("--seed", type=int, default=42)
@@ -480,6 +468,6 @@ def parse_args() -> CorpusConfig:
 
 
 if __name__ == "__main__":
-    stats = run(parse_args())
+    stats = generate_eval_logs(parse_args())
     print("Synthetic corpus generated successfully!")
     print(json.dumps(stats, indent=2))

@@ -3,6 +3,8 @@ from fastapi.responses import JSONResponse
 from sqlalchemy.exc import SQLAlchemyError
 import logging
 
+from sqlalchemy.orm import AppenderQuery
+
 logger = logging.getLogger(__name__)
 
 class AppException(Exception):
@@ -141,6 +143,10 @@ class OtherGeneratorError(AppException):
 
     def __init__(self, msg: str = ""):
         super().__init__(msg)
+        
+## EVAL ERRORS
+class EvaluationError(AppException):
+    pass
 
 
 ## Global exception handler

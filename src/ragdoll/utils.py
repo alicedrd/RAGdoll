@@ -1,3 +1,4 @@
+from dataclasses import asdict
 import re
 
 def clean_name(name: str) -> str:

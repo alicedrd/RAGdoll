@@ -17,6 +17,12 @@ synthetic_logs:
 	--hard-negative-ratio 0.15 \
 	--seed 42
 
+eval_retrieval:
+	uv run python -m evaluation.evaluate_retrieval \
+	--corpus evaluation/datasets/synthetic_logs/corpus.jsonl \
+	--golden evaluation/datasets/synthetic_logs/golden_dataset.json \
+	--output evaluation/results/retrieval.json
+
 tree:
 	tree -P "*.py" --prune -I "__pycache__|.venv|venv|.git"
 
