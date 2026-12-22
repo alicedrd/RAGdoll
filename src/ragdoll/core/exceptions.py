@@ -138,8 +138,8 @@ class ServiceOverloadError(AppException):
 class RemoteFailureError(AppException):
     status_code = status.HTTP_502_BAD_GATEWAY
 
-    def __init__(self):
-        super().__init__("Remote generator failure")
+    def __init__(self, msg: str | None = None):
+        super().__init__(f"Remote generator failure: {msg}")
 
 class RemoteTimeoutError(AppException):
     status_code = status.HTTP_504_GATEWAY_TIMEOUT

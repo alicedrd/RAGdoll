@@ -6,6 +6,7 @@ from fastapi import status
 from google import genai
 from google.genai import errors
 from google.genai.local_tokenizer import LocalTokenizer
+from pydantic import BaseModel, ValidationError
 
 from ragdoll.core.exceptions import (
     AppException,
@@ -17,8 +18,9 @@ from ragdoll.core.exceptions import (
     RemoteTimeoutError,
     ServiceOverloadError,
 )
-from ragdoll.models.llm_config.gemini_config import GeminiConfig
+from ragdoll.models.api.diagnosis import IncidentDiagnosis
 from ragdoll.models.api.llm_context import BuiltContext
+from ragdoll.models.llm_config.gemini_config import GeminiConfig
 from ragdoll.services.generator_llm.base_generator import BaseGenerator
 
 logger = logging.getLogger(__name__)
@@ -70,20 +72,30 @@ class GeminiGenerator(BaseGenerator):
             estimate = ceil(len(text) / fallback_chars_per_token)
             return estimate
 
-    # send a question to Gemini
-    @override
-    def ask(self, context: BuiltContext) -> str:
-        chat = self._client.chats.create(
-            model = self._model,
-            config = genai.types.GenerateContentConfig(
-                system_instruction = context.system_prompt,
-                temperature = self._TEMPERATURE
+    # send a prompt to Gemini
+    def _send(
+        self,
+        context: BuiltContext,
+        response_schema: type[BaseModel] | None = None,
+    ) -> str:
+        config = genai.types.GenerateContentConfig(
+            system_instruction = context.system_prompt,
+            temperature = self._TEMPERATURE,
+            **(
+                # we pass the response schema if applicable
+                {"response_mime_type": "application/json", "response_schema": response_schema}
+                if response_schema is not None
+                else {}
             )
         )
 
         logger.info(f'Sending query to model ${self._model}')
         try:
-            res = chat.send_message(context.user_prompt)
+            res = self._client.models.generate_content(
+                model=self._model,
+                contents=context.user_prompt,
+                config=config
+            )
         except errors.APIError as e:
             if e.code == status.HTTP_429_TOO_MANY_REQUESTS:
                 logger.critical(f"Gemini API resource exhausted : {e.message}", exc_info = True)
@@ -111,6 +123,21 @@ class GeminiGenerator(BaseGenerator):
             return res.text
         except ValueError as e:
             raise self._build_exception_from_response(context.user_prompt, res) from e
+        
+    # basic ask (no response chema)
+    @override
+    def ask(self, context: BuiltContext) -> str:
+        return self._send(context)
+    
+    # asking for diagnosis
+    @override
+    def generate_diagnosis(self, context: BuiltContext) -> IncidentDiagnosis:
+        raw = self._send(context, response_schema=IncidentDiagnosis)
+        try:
+            return IncidentDiagnosis.model_validate_json(raw)
+        except ValidationError as e:
+            logger.warning(f"model returned invalid JSON schema: {raw}", exc_info=True)
+            raise RemoteFailureError("Model returned an invalid diagnosis format") from e
         
     # returns model name
     def get_model_name(self) -> str:
