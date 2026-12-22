@@ -3,6 +3,7 @@
 import io
 import logging
 from collections.abc import Sequence
+from unittest.mock import Base
 from uuid import uuid4
 
 from sqlalchemy import select
@@ -13,6 +14,8 @@ from ragdoll.core.exceptions import (
     DocNotFoundError,
     EmptyFileParsingError,
     NoSearchResult,
+    RagEngineInternalError,
+    RetrieverIngestionError,
     WrongEncodingError,
 )
 from ragdoll.models.api.chat import ChatResponse
@@ -21,21 +24,38 @@ from ragdoll.models.api.logs import AddLogsResponse
 from ragdoll.models.api.search import SearchResElement
 from ragdoll.models.registry.doc_record import DocRecord
 from ragdoll.models.registry.query_record import QueryRecord
-from ragdoll.services.parser.pdf.pdf_chunker import chunk_text
 from ragdoll.services.generator_llm.base_generator import BaseGenerator
 from ragdoll.services.parser.logs.log_parser import parse_log_file
-from ragdoll.services.parser.logs.log_serializer import serialize_log_metadata, serialize_log_to_embedding_text
+from ragdoll.services.parser.logs.log_serializer import (
+    serialize_log_metadata,
+    serialize_log_to_embedding_text,
+)
+from ragdoll.services.parser.pdf.pdf_chunker import chunk_text
 from ragdoll.services.parser.pdf.pdf_parser import parse_doc
 from ragdoll.services.retriever.base_retriever import BaseRetriever
-from ragdoll.types import JsonValue
+from ragdoll.types import DocumentType, JsonValue
 from ragdoll.utils import clean_name
 
 logger = logging.getLogger(__name__)
 
 class RagEngine:
-    def __init__(self, retriever: BaseRetriever, generator: BaseGenerator):
-        self._retriever = retriever
+    def __init__(
+        self, 
+        log_retriever: BaseRetriever, 
+        docs_retriever: BaseRetriever,
+        generator: BaseGenerator
+    ):
+        self._log_retriever = log_retriever
+        self._docs_retriever = docs_retriever
         self._generator = generator
+        
+    def _get_retriever_from_type(self, type: DocumentType) -> BaseRetriever:
+        if type == DocumentType.LOGS:
+            return self._log_retriever
+        elif type == DocumentType.DOCS:
+            return self._docs_retriever
+        else:
+            raise RagEngineInternalError(f"unknown records type {type}")
         
     def _index_records(
         self,
@@ -45,10 +65,13 @@ class RagEngine:
         content_type: str,
         records: list[str],
         metadatas: list[dict[str, JsonValue]],
+        records_type: DocumentType, # "logs" ou "docs"
     ) -> str:
         doc_id = str(uuid4())
         record_ids = [f"{doc_id}_{i}" for i in range(len(records))]
-        self._retriever.add_records(
+        
+        retr = self._get_retriever_from_type(records_type)
+        retr.add_records(
             doc_id=doc_id,
             record_ids=record_ids,
             records=records,
@@ -69,7 +92,7 @@ class RagEngine:
                 session.commit()
             except Exception:
                 logger.error(f"SQL error during insertion of doc {doc_id} to DB, reverting vectorstore insertions")
-                self._retriever.del_doc(doc_id)
+                retr.del_doc(doc_id)
                 raise
         
         return doc_id
@@ -95,7 +118,15 @@ class RagEngine:
 
         texts = [serialize_log_to_embedding_text(event) for event in parsing_result.accepted_events]
         metadatas = [serialize_log_metadata(event) for event in parsing_result.accepted_events]
-        doc_id = self._index_records(session, filename, len(content), "application/json", texts, metadatas)
+        doc_id = self._index_records(
+            session, 
+            filename, 
+            len(content), 
+            "application/json", 
+            texts, 
+            metadatas, 
+            records_type=DocumentType.LOGS
+        )
         
         return AddLogsResponse(
             doc_id=doc_id,
@@ -120,7 +151,15 @@ class RagEngine:
             "filename": doc_name,
             "chunk_index": str(i)
         } for i in range(len(chunks))]
-        doc_id = self._index_records(session, doc_name, len(content), mime, chunks, metadatas)
+        doc_id = self._index_records(
+            session, 
+            doc_name, 
+            len(content), 
+            mime, 
+            chunks, 
+            metadatas, 
+            records_type=DocumentType.DOCS
+        )
 
         return AddDocsResponse(id = doc_id, doc_name = doc_name, chunk_count = len(chunks))
 
@@ -134,8 +173,9 @@ class RagEngine:
         # since exceptions that should trigger a 500 are already handled 
         # in exceptions.py:handle_sql_exception
 
-        self._retriever.del_doc(doc_id)
-        # if the doc can't be deleted by the vector store,
+        retr = self._get_retriever_from_type(doc.doc_type)
+        retr.del_doc(doc_id)
+        # if the doc can't be deleted by the retriever,
         # the following code won't ever be executed
 
         session.delete(doc)
@@ -158,16 +198,17 @@ class RagEngine:
         return doc
 
     # search extracts
-    def search(self, query: str, top_k: int) -> list[SearchResElement]:
-        context = self._retriever.search(query, nb_results = top_k)
+    def search(self, query: str, top_k: int, type: DocumentType) -> list[SearchResElement]:
+        retr = self._get_retriever_from_type(type)
+        context = retr.search(query, nb_results = top_k)
         if len(context) == 0:
             raise NoSearchResult(query)
-
         return context
 
     # ask a question to the RAG
-    def ask_question(self, question: str, top_k: int, session: Session | None) -> ChatResponse:
-        context = [c.extract for c in self._retriever.search(question, nb_results = top_k)]
+    def ask_question(self, question: str, top_k: int, session: Session | None, about_what: DocumentType) -> ChatResponse:
+        retr = self._get_retriever_from_type(about_what)
+        context = [c.extract for c in retr.search(question, nb_results = top_k)]
         answer = self._generator.ask(question, context)
         # trace the request by adding it to the DB
         # mandatory for evaluating our RAG later

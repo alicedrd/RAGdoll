@@ -99,7 +99,7 @@ class BM25Retriever(BaseRetriever):
             return ""
         # on entoure chaque token de guillemets doubles
         tokens = [f'"{token}"' for token in tokens]
-        return " ".join(tokens)
+        return " OR ".join(tokens)
 
     @override
     def search(

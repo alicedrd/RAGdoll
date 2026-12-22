@@ -100,6 +100,7 @@ class RetrieverIngestionError(AppException):
 # Generic search error
 class RetrieverSearchError(AppException):
     status_code = status.HTTP_500_INTERNAL_SERVER_ERROR
+    
 
 ## RAG-RELATED BUT NOT LLM-RELATED EXCEPTIONS
 class NoSearchResult(AppException):
@@ -111,6 +112,9 @@ class NoSearchResult(AppException):
         
     def to_dict(self):
                 return {"message": f"Query {self.query} returned no result"}
+
+class RagEngineInternalError(AppException):
+    status_code = status.HTTP_500_INTERNAL_SERVER_ERROR
 
 ## GENERATOR EXCEPTIONS
 class PolicyViolatedError(AppException):

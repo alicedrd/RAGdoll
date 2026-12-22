@@ -33,14 +33,24 @@ async def lifespan(app: FastAPI):
         app.state.sql_session_maker = get_sessionmaker(
             db_url = get_settings().sql_db_url
         )
-        app.state.retriever = get_retriever(
+        app.state.log_retriever = get_retriever(
+            get_settings().retriever_type,
+            db_path = get_settings().retriever_db_path,
+            collection_name = get_settings().retriever_collection_name,
+            sessionmaker = app.state.sql_session_maker
+        )
+        app.state.docs_retriever = get_retriever(
             get_settings().retriever_type,
             db_path = get_settings().retriever_db_path,
             collection_name = get_settings().retriever_collection_name,
             sessionmaker = app.state.sql_session_maker
         )
         generator = get_generator(get_settings().rag_llm)
-        app.state.rag_engine = RagEngine(app.state.retriever, generator)
+        app.state.rag_engine = RagEngine(
+            log_retriever=app.state.log_retriever, 
+            docs_retriever=app.state.docs_retriever,
+            generator=generator
+        )
 
         
         if get_settings().eval_llm:

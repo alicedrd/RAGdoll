@@ -7,11 +7,12 @@ from ragdoll.services.rag import RagEngine
 
 
 def _make_service_for_ingestion() -> tuple[RagEngine, MagicMock]:
-    mock_retriever = MagicMock()
+    mock_log_retriever = MagicMock()
+    mock_docs_retriever = MagicMock()
     mock_generator = MagicMock()
 
-    service = RagEngine(retriever=mock_retriever, generator=mock_generator)
-    return service, mock_retriever
+    service = RagEngine(log_retriever=mock_log_retriever, docs_retriever=mock_docs_retriever, generator=mock_generator)
+    return service, mock_log_retriever
 
 
 def test_ingest_logs_invalid_utf8_raises_wrong_encoding():
