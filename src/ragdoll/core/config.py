@@ -15,22 +15,31 @@ class RagSettings(BaseSettings):
         env_file_encoding = "utf-8"
     )
 
+    # SQLite settings (used by doc registry and BM25 retrieval)
     sql_db_url: str = Field(default = ...)
     
-    rag_llm: LLMConfig = Field(default = ...)
+    # evaluation settings
     eval_llm: LLMConfig | None = None
     eval_embedding: EmbeddingConfig | None = None
-    
     eval_golden_dataset_path: str = "./eval_data/golden_dataset.json"
-
-    retriever_type: RetrieverType = RetrieverType.CHROMADB
-    retriever_db_path: str = "./storage/chromadb/"
-    retriever_collection_name: str = "docs"
-
-    chat_prompt_limit: int = 2000
-
+    
+    # pdf parsing settings
     chunk_size: int = 800
     chunk_overlap: int = 100
+    
+    # pdf retrieval settings
+    docs_retriever_type: RetrieverType = RetrieverType.HYBRID
+    docs_retriever_db_path: str = "./storage/chromadb/docs"
+    docs_retriever_collection_name: str = "docs"
+    
+    # log retrieval settings
+    log_retriever_type: RetrieverType = RetrieverType.CHROMADB
+    log_retriever_db_path: str = "./storage/chromadb/logs"
+    log_retriever_collection_name: str = "logs"
+
+    # generation settings
+    rag_llm: LLMConfig = Field(default = ...)
+    chat_prompt_limit: int = 2000
 
 # plutot que d'instancier settings à l'import,
 # ce qui forcerait pydantic à lire le .env et ne permettrait

@@ -29,20 +29,24 @@ logging.basicConfig(
 # app startup & close
 @asynccontextmanager
 async def lifespan(app: FastAPI):
+    if get_settings().log_retriever_db_path == get_settings().docs_retriever_db_path:
+        raise ValueError("""Init error : log and docs retriever cannot use the same ChromaDB storage path. 
+                         The ChromaDB clients will be unified later, but in the meantime, please use separate storage paths.""")
+    
     try:
         app.state.sql_session_maker = get_sessionmaker(
             db_url = get_settings().sql_db_url
         )
         app.state.log_retriever = get_retriever(
-            get_settings().retriever_type,
-            db_path = get_settings().retriever_db_path,
-            collection_name = get_settings().retriever_collection_name,
+            get_settings().log_retriever_type,
+            db_path = get_settings().log_retriever_db_path,
+            collection_name = get_settings().log_retriever_collection_name,
             sessionmaker = app.state.sql_session_maker
         )
         app.state.docs_retriever = get_retriever(
-            get_settings().retriever_type,
-            db_path = get_settings().retriever_db_path,
-            collection_name = get_settings().retriever_collection_name,
+            get_settings().docs_retriever_type,
+            db_path = get_settings().docs_retriever_db_path,
+            collection_name = get_settings().docs_retriever_collection_name,
             sessionmaker = app.state.sql_session_maker
         )
         generator = get_generator(get_settings().rag_llm)
@@ -52,7 +56,6 @@ async def lifespan(app: FastAPI):
             generator=generator
         )
 
-        
         if get_settings().eval_llm:
             pass 
     except Exception as err:
