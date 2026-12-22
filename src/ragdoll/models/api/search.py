@@ -1,9 +1,17 @@
-from pydantic import BaseModel, computed_field
 from datetime import UTC, datetime
+
+from pydantic import BaseModel, computed_field, field_validator
+
+from ragdoll.models.timestamp_input import TimestampInput
+from ragdoll.types import JsonValue
+
 
 class SearchRequest(BaseModel):
     query: str
     top_k: int = 3
+    metadata_filters: dict[str, JsonValue | list[JsonValue]] | None = None
+    start_time: TimestampInput = None
+    end_time: TimestampInput = None
 
 class SearchResElement(BaseModel):
     extract: str

@@ -18,7 +18,7 @@ from ragdoll.core.exceptions import (
     RemoteTimeoutError,
     ServiceOverloadError,
 )
-from ragdoll.models.api.diagnosis import IncidentDiagnosis
+from ragdoll.models.api.diagnosis import RawLLMIncidentDiagnosis
 from ragdoll.models.api.llm_context import BuiltContext
 from ragdoll.models.llm_config.gemini_config import GeminiConfig
 from ragdoll.services.generator_llm.base_generator import BaseGenerator
@@ -131,10 +131,10 @@ class GeminiGenerator(BaseGenerator):
     
     # asking for diagnosis
     @override
-    def generate_diagnosis(self, context: BuiltContext) -> IncidentDiagnosis:
-        raw = self._send(context, response_schema=IncidentDiagnosis)
+    def generate_diagnosis(self, context: BuiltContext) -> RawLLMIncidentDiagnosis:
+        raw = self._send(context, response_schema=RawLLMIncidentDiagnosis)
         try:
-            return IncidentDiagnosis.model_validate_json(raw)
+            return RawLLMIncidentDiagnosis.model_validate_json(raw)
         except ValidationError as e:
             logger.warning(f"model returned invalid JSON schema: {raw}", exc_info=True)
             raise RemoteFailureError("Model returned an invalid diagnosis format") from e

@@ -1,12 +1,18 @@
 from datetime import datetime
+from enum import StrEnum
 
-from sqlalchemy import JSON, Boolean, DateTime, Float, Integer, String, Text, func
+from sqlalchemy import JSON, Boolean, DateTime, Enum, Float, Integer, String, Text, func
 from sqlalchemy.orm import Mapped, mapped_column
 
-from ragdoll.models.pipeline_type import PipelineType
+from ragdoll.models.api.diagnosis import RawLLMIncidentDiagnosis
+from ragdoll.types import DocumentType, JsonValue
 
 from .decl_base import AppDeclarativeBase
 
+
+class QueryType(StrEnum):
+    TEXT = "text"
+    DIAGNOSIS = "diagnosis"
 
 class QueryRecord(AppDeclarativeBase):
     """
@@ -19,10 +25,13 @@ class QueryRecord(AppDeclarativeBase):
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)
     model: Mapped[str] = mapped_column(String(50), nullable=False)
-    pipeline_type: Mapped[PipelineType] = mapped_column(String(50), nullable=False)
+    pipeline_type: Mapped[DocumentType] = mapped_column(String(50), nullable=False)
     question: Mapped[str] = mapped_column(Text, nullable=False)
     contexts: Mapped[list[str]] = mapped_column(JSON, nullable=False)
-    answer: Mapped[str] = mapped_column(Text, nullable=False)
+    answer: Mapped[str | None] = mapped_column(Text, nullable=True)
+    diagnosis: Mapped[dict[str, JsonValue] | None] = mapped_column(JSON, nullable=True)
+    query_type: Mapped[QueryType] = mapped_column(String(50), nullable=False)
+    
     timestamp: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
     
     # ragas metrics, null at query insertion

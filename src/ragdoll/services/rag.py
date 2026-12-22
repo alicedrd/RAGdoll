@@ -3,6 +3,7 @@
 import io
 import logging
 from collections.abc import Sequence
+import token
 from unittest.mock import Base
 from uuid import uuid4
 
@@ -19,11 +20,13 @@ from ragdoll.core.exceptions import (
     WrongEncodingError,
 )
 from ragdoll.models.api.chat import ChatResponse
+from ragdoll.models.api.diagnosis import DiagnosisConfidence, IncidentDiagnosis, RawLLMIncidentDiagnosis
 from ragdoll.models.api.documents import AddDocsResponse
 from ragdoll.models.api.logs import AddLogsResponse
 from ragdoll.models.api.search import SearchResElement
 from ragdoll.models.registry.doc_record import DocRecord
-from ragdoll.models.registry.query_record import QueryRecord
+from ragdoll.models.registry.query_record import QueryRecord, QueryType
+from ragdoll.services.context_builder import ContextBuilder
 from ragdoll.services.generator_llm.base_generator import BaseGenerator
 from ragdoll.services.parser.logs.log_parser import parse_log_file
 from ragdoll.services.parser.logs.log_serializer import (
@@ -43,11 +46,16 @@ class RagEngine:
         self, 
         log_retriever: BaseRetriever, 
         docs_retriever: BaseRetriever,
-        generator: BaseGenerator
+        generator: BaseGenerator,
+        context_token_limit: int
     ):
         self._log_retriever = log_retriever
         self._docs_retriever = docs_retriever
         self._generator = generator
+        self._context_builder = ContextBuilder(
+            token_limit=context_token_limit,
+            generator=generator
+        )
         
     def _get_retriever_from_type(self, type: DocumentType) -> BaseRetriever:
         if type == DocumentType.LOGS:
@@ -84,7 +92,8 @@ class RagEngine:
                 doc_name = doc_name,
                 chunk_count = len(records),
                 size_in_bytes = size_in_bytes,
-                content_type = content_type
+                content_type = content_type,
+                doc_type = records_type
             )
             try:
                 session.add(doc_record)
@@ -208,27 +217,135 @@ class RagEngine:
         return retr.get_incident_timeline(metadata_filters, start_time, end_time)
 
     # search extracts
-    def search(self, query: str, top_k: int, type: DocumentType) -> list[SearchResElement]:
+    def search(
+        self, 
+        query: str, 
+        top_k: int, 
+        type: DocumentType,
+        metadata_filters: dict[str, JsonValue | list[JsonValue]] | None = None,
+        start_time: float | None = None,
+        end_time: float | None = None
+    ) -> list[SearchResElement]:
         retr = self._get_retriever_from_type(type)
-        context = retr.search(query, nb_results = top_k)
+        context = retr.search(
+            query,
+            nb_results=top_k,
+            metadata_filters=metadata_filters,
+            start_time=start_time,
+            end_time=end_time 
+        )
         if len(context) == 0:
             raise NoSearchResult(query)
         return context
+    
+    def _resolve_evidence_ids(
+        self,
+        raw_indexes: list[int],
+        used_results: list[SearchResElement],
+    ) -> list[str]:
+        resolved: list[str] = []
+        seen_record_ids: set[str] = set()
 
-    # ask a question to the RAG
-    def ask_question(self, question: str, top_k: int, session: Session | None, about_what: DocumentType) -> ChatResponse:
+        for raw_id in raw_indexes:
+            if not (1 <= raw_id <= len(used_results)):
+                raise RagEngineInternalError(
+                    f"evidence index{raw_id} is out of range (only {len(used_results)} extracts provided)"
+                )
+
+            record_id = used_results[raw_id - 1].extract
+            if record_id not in seen_record_ids:
+                seen_record_ids.add(record_id)
+                resolved.append(record_id)
+
+        return resolved
+
+    # ask for an incident diagnosis to the RAG
+    def generate_diagnosis(
+        self,
+        question: str,
+        top_k: int,
+        session: Session | None,
+        metadata_filters: dict[str, JsonValue | list[JsonValue]] | None = None,
+        start_time: float | None = None,
+        end_time: float | None = None
+    ) -> IncidentDiagnosis:
+        results = self._log_retriever.search(
+            question, 
+            nb_results=top_k,
+            metadata_filters=metadata_filters,
+            start_time=start_time,
+            end_time=end_time 
+        )
+        context = self._context_builder.build(question, results)
+        raw_diagnosis = self._generator.generate_diagnosis(context)
+
+        # translates 1, 2 indexes to real record ids
+        resolved = self._resolve_evidence_ids(
+            raw_diagnosis.evidence_indices,
+            context.used_results,
+        )
+
+        data = raw_diagnosis.model_dump(exclude={"evidence_indices"})
+        data["evidences"] = resolved
+
+        # if insufficient_evidence=True, confidence is necessarily low
+        if raw_diagnosis.insufficient_evidence:
+            data["confidence"] = DiagnosisConfidence.LOW
+
+        diagnosis = IncidentDiagnosis.model_validate(data)
+
+        if session is not None:
+            query_record = QueryRecord(
+                model=self._generator.get_model_name(),
+                pipeline_type=DocumentType.LOGS,
+                question=question,
+                contexts=[r.extract for r in context.used_results],
+                diagnosis=diagnosis.model_dump(mode="json"),
+                query_type=QueryType.DIAGNOSIS,
+            )
+            try:
+                session.add(query_record)
+                logger.info("Diagnosis query record added to DB")
+                session.commit()
+            except Exception:
+                logger.error("SQL error during insertion of diagnosis query record to DB")
+                raise
+
+        return diagnosis
+
+
+    # ask for a simple text answer to the RAG
+    def ask_question(
+        self, 
+        question: str, 
+        top_k: int, 
+        session: Session | None, 
+        about_what: DocumentType,
+        metadata_filters: dict[str, JsonValue | list[JsonValue]] | None = None,
+        start_time: float | None = None,
+        end_time: float | None = None
+    ) -> ChatResponse:
         retr = self._get_retriever_from_type(about_what)
-        context = [c.extract for c in retr.search(question, nb_results = top_k)]
-        answer = self._generator.ask(question, context)
+        results = retr.search(
+            question, 
+            nb_results=top_k,
+            metadata_filters=metadata_filters,
+            start_time=start_time,
+            end_time=end_time 
+        )
+        context = self._context_builder.build(question, results)
+        answer = self._generator.ask(context)
         # trace the request by adding it to the DB
         # mandatory for evaluating our RAG later
         # (we'll use traced requests and pass them to Ragas)
         if session is not None:
             doc_record = QueryRecord(
                 model = self._generator.get_model_name(),
+                pipeline_type = about_what,
                 question = question,
-                contexts = context,
-                answer = answer
+                contexts = [r.extract for r in context.used_results],
+                answer = answer,
+                query_type = QueryType.TEXT
             )
             try:
                 session.add(doc_record)
@@ -237,4 +354,6 @@ class RagEngine:
             except Exception:
                 logger.error("SQL error during insertion of query record to DB")
                 raise
-        return ChatResponse(answer = answer, sources = context)
+        
+        sources_record_ids = [r.record_id for r in context.used_results]
+        return ChatResponse(answer = answer, sources = sources_record_ids)

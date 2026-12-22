@@ -3,7 +3,7 @@ from typing import Annotated
 
 from fastapi import APIRouter, File, UploadFile, status
 
-from ragdoll.api.deps import RagEngineDep
+from ragdoll.api.deps import RagEngineDep, SqlSessionDep
 from ragdoll.core.exceptions import EmptyFilenameError
 from ragdoll.models.api.logs import AddLogsResponse
 
@@ -18,6 +18,7 @@ router = APIRouter()
 )
 async def ingest_logs(
     rag_engine: RagEngineDep,
+    session: SqlSessionDep,
     file: Annotated[
         UploadFile,
         File(description="JSON log file to ingest")
@@ -27,4 +28,4 @@ async def ingest_logs(
     if not file.filename:
         raise EmptyFilenameError()
         
-    return rag_engine.ingest_logs(content, filename=file.filename)
+    return rag_engine.ingest_logs(session, content, filename=file.filename)

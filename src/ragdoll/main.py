@@ -60,7 +60,8 @@ async def lifespan(app: FastAPI):
         app.state.rag_engine = RagEngine(
             log_retriever=app.state.log_retriever, 
             docs_retriever=app.state.docs_retriever,
-            generator=generator
+            generator=generator,
+            context_token_limit=get_settings().context_limit
         )
 
         if get_settings().eval_llm:
@@ -75,9 +76,9 @@ async def lifespan(app: FastAPI):
 
 # app creation
 app = FastAPI(
-    title = "Alice RAG",
-    description = "Modular RAG API",
-    version = "0.0.1",
+    title = "Ragdologist",
+    description = "RAG incident diagnosis project",
+    version = "0.0.2",
     lifespan = lifespan
 )
 

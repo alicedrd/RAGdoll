@@ -33,7 +33,7 @@ class RagSettings(BaseSettings):
     docs_retriever_collection_name: str = "docs"
     
     # log retrieval settings
-    log_retriever_type: RetrieverType = RetrieverType.CHROMADB
+    log_retriever_type: RetrieverType = RetrieverType.HYBRID
     log_retriever_db_path: str = "./storage/chromadb/logs"
     log_retriever_collection_name: str = "logs"
 

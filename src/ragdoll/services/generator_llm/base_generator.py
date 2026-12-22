@@ -1,7 +1,7 @@
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 
-from ragdoll.models.api.diagnosis import IncidentDiagnosis
+from ragdoll.models.api.diagnosis import RawLLMIncidentDiagnosis
 from ragdoll.models.llm_config.llm_config import LLMConfig
 from ragdoll.models.api.llm_context import BuiltContext
 
@@ -25,7 +25,7 @@ class BaseGenerator(ABC):
         pass
     
     @abstractmethod
-    def generate_diagnosis(self, context: BuiltContext) -> IncidentDiagnosis:
+    def generate_diagnosis(self, context: BuiltContext) -> RawLLMIncidentDiagnosis:
         pass
     
     @abstractmethod

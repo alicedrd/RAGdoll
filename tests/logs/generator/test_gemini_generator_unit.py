@@ -14,7 +14,7 @@ from ragdoll.core.exceptions import (
     RemoteTimeoutError,
     ServiceOverloadError,
 )
-from ragdoll.models.api.diagnosis import DiagnosisConfidence, IncidentDiagnosis
+from ragdoll.models.api.diagnosis import DiagnosisConfidence, IncidentDiagnosis, RawLLMIncidentDiagnosis
 from ragdoll.models.api.llm_context import BuiltContext
 from ragdoll.services.generator_llm.gemini_generator import GeminiGenerator
 
@@ -34,7 +34,7 @@ def _make_diagnosis_payload() -> dict:
         "affected_services": ["payment"],
         "observations": ["OOM killed in app.log"],
         "suspected_causes": ["Memory leak"],
-        "evidence_ids": ["1"],
+        "evidence_indices": [1],
         "confidence": DiagnosisConfidence.HIGH.value,
         "insufficient_evidence": False,
     }
@@ -83,14 +83,14 @@ def test_generate_diagnosis_parses_valid_json(generator: GeminiGenerator):
 
     diagnosis = generator.generate_diagnosis(_make_context())
 
-    assert isinstance(diagnosis, IncidentDiagnosis)
+    assert isinstance(diagnosis, RawLLMIncidentDiagnosis)
     assert diagnosis.summary == payload["summary"]
     assert diagnosis.confidence == DiagnosisConfidence.HIGH
-    assert diagnosis.evidence_ids == ["1"]
+    assert diagnosis.evidence_indices == [1]
 
     call_kwargs = generator._client.models.generate_content.call_args.kwargs
     assert call_kwargs["config"].response_mime_type == "application/json"
-    assert call_kwargs["config"].response_schema is IncidentDiagnosis
+    assert call_kwargs["config"].response_schema is RawLLMIncidentDiagnosis
 
 
 def test_generate_diagnosis_raises_on_invalid_json(generator: GeminiGenerator):

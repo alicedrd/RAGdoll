@@ -9,7 +9,7 @@ class ChatRequest(BaseModel):
         min_length = 3,
         max_length = get_settings().chat_query_max_length,
         description = "The question you want to ask the RAG",
-        examples = ["What do the articles say about ML use in radiology ?"]
+        examples = ["What do the docs say about payment ?"]
     )
     top_k: int = Field(
         default = 3,

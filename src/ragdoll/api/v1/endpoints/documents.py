@@ -47,7 +47,7 @@ async def add_docs(
 
 # delete doc from DB
 @router.delete(
-    "{doc_id}", 
+    "/{doc_id}", 
     status_code=status.HTTP_204_NO_CONTENT
     )
 async def del_doc(db_session: SqlSessionDep, rag_engine: RagEngineDep, doc_id: str):

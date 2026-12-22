@@ -11,7 +11,12 @@ def _make_service_for_ingestion() -> tuple[RagEngine, MagicMock]:
     mock_docs_retriever = MagicMock()
     mock_generator = MagicMock()
 
-    service = RagEngine(log_retriever=mock_log_retriever, docs_retriever=mock_docs_retriever, generator=mock_generator)
+    service = RagEngine(
+        log_retriever=mock_log_retriever, 
+        docs_retriever=mock_docs_retriever, 
+        generator=mock_generator,
+        context_token_limit=5000
+    )
     return service, mock_log_retriever
 
 

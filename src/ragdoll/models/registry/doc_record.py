@@ -16,12 +16,5 @@ class DocRecord(AppDeclarativeBase):
     size_in_bytes: Mapped[int] = mapped_column(Integer, nullable=False)
     chunk_count: Mapped[int] = mapped_column(Integer, default=0)
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
-    doc_type: Mapped[DocumentType] = mapped_column(
-        Enum(
-            DocumentType,
-            name="doc_type",
-            values_callable=lambda obj: [str(m.value) for m in obj],
-        ),
-        nullable=False
-    )
+    doc_type: Mapped[DocumentType] = mapped_column(String(50), nullable=False)
 
