@@ -5,7 +5,7 @@ import logging
 import re
 from typing import Any, cast, override
 
-from sqlalchemy import CursorResult, delete, func, insert, select, text
+from sqlalchemy import CursorResult, Select, delete, func, insert, select, text
 from sqlalchemy.orm import Session, sessionmaker
 
 from ragdoll.core.exceptions import DocNotFoundError, RetrieverIngestionError, RetrieverSearchError
@@ -85,6 +85,77 @@ class BM25Retriever(BaseRetriever):
             session.commit()
         if result.rowcount == 0:
             raise DocNotFoundError(doc_id, store="BM25 SQL table")
+    
+    def _apply_filters[*Ts](
+        self,
+        stmt: Select[*Ts],
+        metadata_filters: dict[str, JsonValue | list[JsonValue]] | None = None,
+        start_time: float | None = None,
+        end_time: float | None = None,
+    ) -> Select[*Ts]:
+        """
+        Applies metadata and temporal filters to a SQLAlchemy request on the logs/docs FTS table.
+        """
+        
+        if start_time is not None and end_time is not None and start_time > end_time:
+            raise RetrieverSearchError("start_time cannot be greater than end_time")
+
+        if metadata_filters:
+            self._check_metadata_filters_integrity(metadata_filters)
+            for key, value in metadata_filters.items():
+                field = func.json_extract(self._fts_table.c.metadata_json, f"$.{key}")
+                # cas d'un filtre {"level": ["ERROR", "WARN"]}
+                if isinstance(value, list):
+                    stmt = stmt.where(field.in_(value))
+                # cas d'un filtre {"level": "ERROR"}
+                else:
+                    stmt = stmt.where(field == value)
+
+        timestamp_col = func.json_extract(
+            self._fts_table.c.metadata_json, "$.timestamp"
+        )
+        if start_time is not None:
+            stmt = stmt.where(timestamp_col >= start_time)
+        if end_time is not None:
+            stmt = stmt.where(timestamp_col <= end_time)
+
+        return stmt
+    
+    
+    def get_incident_timeline(
+        self,
+        metadata_filters: dict[str, JsonValue | list[JsonValue]] | None = None,
+        start_time: float | None = None,
+        end_time: float | None = None,
+    ) -> list[SearchResElement]:
+        """
+        Returns all records matching metadata and temporal filters,
+        ordered by ascending timestamp.
+        """
+        
+        timestamp_col = func.json_extract(
+            self._fts_table.c.metadata_json, "$.timestamp"
+        )
+        stmt = select(
+            self._fts_table.c.doc_id,
+            self._fts_table.c.record_id,
+            self._fts_table.c.raw_text,
+        ).where(timestamp_col.is_not(None))
+        stmt = self._apply_filters(stmt, metadata_filters, start_time, end_time)
+        stmt = stmt.order_by(timestamp_col.asc())
+
+        with self._sessionmaker() as session:
+            rows = session.execute(stmt).mappings().all()
+
+        return [
+            SearchResElement(
+                extract=row["raw_text"],
+                doc_id=row["doc_id"],
+                record_id=row["record_id"],
+            )
+            for row in rows
+        ]
+        
         
     def _build_fts_query(self, query: str) -> str:
         """
@@ -100,6 +171,7 @@ class BM25Retriever(BaseRetriever):
         # on entoure chaque token de guillemets doubles
         tokens = [f'"{token}"' for token in tokens]
         return " OR ".join(tokens)
+
 
     @override
     def search(
@@ -137,34 +209,7 @@ class BM25Retriever(BaseRetriever):
                 # c'est l'équivalent de LIKE, mais qui utilise l'indexation
                 .where(text(f"{table_name} MATCH :query"))
             )
-
-            if metadata_filters:
-                self._check_metadata_filters_integrity(metadata_filters)
-                for key, value in metadata_filters.items():
-                    # cas d'un filtre {"level": ["ERROR", "WARN"]}
-                    if isinstance(value, list):
-                        stmt = stmt.where(
-                            func.json_extract(
-                                self._fts_table.c.metadata_json, f"$.{key}"
-                            ).in_(value)
-                        )
-                    # cas d'un filtre {"level": "ERROR"}
-                    else:
-                        stmt = stmt.where(
-                            func.json_extract(
-                                self._fts_table.c.metadata_json, f"$.{key}"
-                            )
-                            == value
-                        )
-
-            timestamp_col = func.json_extract(
-                self._fts_table.c.metadata_json, "$.timestamp"
-            )
-            if start_time is not None:
-                stmt = stmt.where(timestamp_col >= start_time)
-            if end_time is not None:
-                stmt = stmt.where(timestamp_col <= end_time)
-
+            stmt = self._apply_filters(stmt, metadata_filters, start_time, end_time)
             # le score BM25 SQLite est négatif et inversé
             # (plus petit = plus proche de la query)
             stmt = stmt.order_by(score.asc()).limit(nb_results)

@@ -120,3 +120,47 @@ def test_rrf_filters_by_metadata_and_time_range(rrf_integration_retriever: RRFRe
 
     assert [r.record_id for r in results] == ["rec-mid-prod"]
 
+@pytest.mark.integration
+@pytest.mark.parametrize("reverse_order", [False, True])
+def test_rrf_get_incident_timeline_end_to_end(
+    tmp_path: Path,
+    reverse_order: bool,
+) -> None:
+    engine = create_engine("sqlite:///:memory:")
+    SessionLocal = sessionmaker(bind=engine, class_=Session)
+
+    bm25 = BM25Retriever(sessionmaker=SessionLocal, table_name=FTSTableName.LOGS)
+    chroma = ChromaDBRetriever(
+        db_path=str(tmp_path / f"chroma_timeline_{reverse_order}"),
+        collection_name="timeline_records",
+    )
+    retrievers = [chroma, bm25] if reverse_order else [bm25, chroma]
+    rrf = RRFRetriever(retrievers=retrievers, k=60, timeline_retriever=bm25)
+
+    rrf.add_records(
+        doc_id="doc-incident",
+        record_ids=["rec-late", "rec-no-ts", "rec-early", "rec-staging", "rec-mid"],
+        records=[
+            "INFO service recovered",
+            "INFO unrelated log without timestamp",
+            "ERROR db latency spike",
+            "ERROR staging timeout",
+            "ERROR gateway timeout",
+        ],
+        metadatas=[
+            {"timestamp": 3000.0, "env": "prod", "doc_name": "incident.log"},
+            {"env": "prod", "doc_name": "incident.log"},
+            {"timestamp": 1000.0, "env": "prod", "doc_name": "incident.log"},
+            {"timestamp": 2000.0, "env": "staging", "doc_name": "incident.log"},
+            {"timestamp": 2000.0, "env": "prod", "doc_name": "incident.log"},
+        ],
+    )
+
+    timeline = rrf.get_incident_timeline(
+        metadata_filters={"env": "prod"},
+        start_time=1000.0,
+        end_time=3000.0,
+    )
+
+    assert [r.record_id for r in timeline] == ["rec-early", "rec-mid", "rec-late"]
+

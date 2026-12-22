@@ -14,13 +14,20 @@ class RRFRetriever(BaseRetriever):
     pour un résulat q, score(q) = somme des 1/(k + rang(q)) pour chaque retriever
     """
     
-    def __init__(self, retrievers: list[BaseRetriever], k: int = 60, fetch_k_factor: int = 5):
+    def __init__(
+        self, 
+        retrievers: list[BaseRetriever], 
+        k: int = 60, 
+        fetch_k_factor: int = 5,
+        timeline_retriever: BaseRetriever | None = None
+    ):
         if not retrievers:
-            raise ValueError("RRFRetriever needs at least one retriever to rely on")
+            raise ValueError("RRFRetriever needs at least one retriever to work")
         
         self._retrievers = retrievers
         self.k = k
         self.fetch_k_factor = fetch_k_factor
+        self.timeline_retriever = timeline_retriever
 
     @override
     def add_records(
@@ -37,6 +44,16 @@ class RRFRetriever(BaseRetriever):
     def del_doc(self, doc_id: str):
         for retriever in self._retrievers:
             retriever.del_doc(doc_id)
+    
+    @override
+    def get_incident_timeline(
+        self, 
+        metadata_filters: dict[str, JsonValue | list[JsonValue]] | None = None,
+        start_time: float | None = None,
+        end_time: float | None = None
+    ) -> list[SearchResElement]:
+        retr = self.timeline_retriever if self.timeline_retriever else self._retrievers[0]
+        return retr.get_incident_timeline(metadata_filters, start_time, end_time)
         
     @override
     def search(

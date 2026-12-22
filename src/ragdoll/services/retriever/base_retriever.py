@@ -44,7 +44,16 @@ class BaseRetriever(ABC):
                 else:
                     if not isinstance(value, JSON_VALUE_TYPES):
                         raise RetrieverSearchError(f"invalid metadata filter value type : {type(value)!s}")
-
+                    
+    @abstractmethod
+    def get_incident_timeline(
+        self,
+        metadata_filters: dict[str, JsonValue | list[JsonValue]] | None = None,
+        start_time: float | None = None,
+        end_time: float | None = None
+    ) -> list[SearchResElement]:
+        pass
+    
     @abstractmethod
     def search(
         self, 

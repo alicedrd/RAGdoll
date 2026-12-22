@@ -196,6 +196,16 @@ class RagEngine:
             raise DocNotFoundError(doc_id, "SQL DB") from e
 
         return doc
+    
+    # incident timeline
+    def get_incident_timeline(
+        self,
+        metadata_filters: dict[str, JsonValue | list[JsonValue]] | None = None,
+        start_time: float | None = None,
+        end_time: float | None = None
+    ) -> list[SearchResElement]:
+        retr = self._get_retriever_from_type(DocumentType.LOGS)
+        return retr.get_incident_timeline(metadata_filters, start_time, end_time)
 
     # search extracts
     def search(self, query: str, top_k: int, type: DocumentType) -> list[SearchResElement]:

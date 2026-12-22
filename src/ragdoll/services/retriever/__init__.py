@@ -39,7 +39,8 @@ def get_retriever(
             raise ValueError("fts table name is required for BM25Retriever")
         bm25 = BM25Retriever(sessionmaker=sessionmaker, table_name=fts_table_name)
         chroma = ChromaDBRetriever(db_path=db_path, collection_name=collection_name)
-        return RRFRetriever([bm25, chroma])
+        # SQLite is faster and more reliable for simple SELECTs by timestamp than Chroma
+        return RRFRetriever([bm25, chroma], timeline_retriever=bm25)
 
     raise ValueError(f"Unknown retriever type: {retriever_type}")
 

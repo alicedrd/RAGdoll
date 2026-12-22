@@ -20,6 +20,11 @@ class FakeRetriever(BaseRetriever):
             float | None,
             float | None,
         ] | None = None
+        self.last_timeline_args: tuple[
+            dict[str, JsonValue | list[JsonValue]] | None,
+            float | None,
+            float | None,
+        ] | None = None
 
     @override
     def add_records(
@@ -46,6 +51,16 @@ class FakeRetriever(BaseRetriever):
     ) -> list[SearchResElement]:
         self.last_search_args = (query, nb_results, metadata_filters, start_time, end_time)
         return self.results[:nb_results]
+    
+    @override
+    def get_incident_timeline(
+        self,
+        metadata_filters: dict[str, JsonValue | list[JsonValue]] | None = None,
+        start_time: float | None = None,
+        end_time: float | None = None,
+    ) -> list[SearchResElement]:
+        self.last_timeline_args = (metadata_filters, start_time, end_time)
+        return self.results
 
 
 def _make_elem(record_id: str, doc_id: str = "doc-1") -> SearchResElement:
@@ -189,3 +204,44 @@ def test_search_forwards_time_range_to_all_retrievers() -> None:
 
     assert r1.last_search_args == ("timeout", 30, filters, 1000.0, 2000.0)
     assert r2.last_search_args == ("timeout", 30, filters, 1000.0, 2000.0)
+
+## Tests de get_incident_timeline()
+
+def test_get_incident_timeline_delegates_to_first_retriever_and_forwards_args() -> None:
+    expected = [_make_elem("rec-1"), _make_elem("rec-2")]
+    r1 = FakeRetriever(expected)
+    r2 = FakeRetriever([_make_elem("rec-other")])
+    rrf = RRFRetriever(retrievers=[r1, r2])
+
+    filters: dict[str, JsonValue | list[JsonValue]] = {
+        "env": "prod",
+        "level": ["ERROR", "CRITICAL"],
+    }
+    res = rrf.get_incident_timeline(
+        metadata_filters=filters,
+        start_time=1000.0,
+        end_time=2000.0,
+    )
+
+    assert res == expected
+    assert r1.last_timeline_args == (filters, 1000.0, 2000.0)
+    assert r2.last_timeline_args is None
+
+
+def test_get_incident_timeline_forwards_none_by_default() -> None:
+    r1 = FakeRetriever([_make_elem("rec-1")])
+    r2 = FakeRetriever()
+    rrf = RRFRetriever(retrievers=[r1, r2])
+
+    rrf.get_incident_timeline()
+
+    assert r1.last_timeline_args == (None, None, None)
+    assert r2.last_timeline_args is None
+
+
+def test_get_incident_timeline_returns_empty_when_retriever_has_no_results() -> None:
+    r1 = FakeRetriever([])
+    r2 = FakeRetriever([_make_elem("ignored")])
+    rrf = RRFRetriever(retrievers=[r1, r2])
+
+    assert rrf.get_incident_timeline() == []

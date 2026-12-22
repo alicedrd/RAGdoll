@@ -3,7 +3,6 @@
 import logging
 import uuid
 from collections.abc import Mapping
-from curses import meta
 from typing import Any, cast, override
 
 import chromadb
@@ -114,6 +113,50 @@ class ChromaDBRetriever(BaseRetriever):
         if len(conditions) == 1:
             return conditions[0]
         return {"$and": conditions}
+    
+    @override
+    def get_incident_timeline(
+        self, 
+        metadata_filters: dict[str, JsonValue | list[JsonValue]] | None = None,
+        start_time: float | None = None,
+        end_time: float | None = None
+    ) -> list[SearchResElement]:
+        metadata_filter_clause = self._build_metadata_filter_clause(metadata_filters, start_time, end_time)
+        results = self._collection.get(
+            include=["documents", "metadatas"],
+            where=metadata_filter_clause
+        )
+        ids = results.get("ids") or []
+        documents = results.get("documents") or []
+        metadatas = results.get("metadatas") or []
+
+        entries: list[tuple[float, SearchResElement]] = []
+        for record_id, doc, meta in zip(ids, documents, metadatas):
+            if meta is None:
+                continue
+
+            ts = meta.get("timestamp")
+            # double check because bool inheritates from int
+            if not isinstance(ts, (int, float)) or isinstance(ts, bool):
+                continue
+
+            doc_id = self._get_str_metadata_or_raise(record_id, meta, "doc_id")
+            doc_name = meta.get("doc_name")
+            entries.append(
+                (
+                    # timestamp will be used as key for sorting entries
+                    float(ts),
+                    SearchResElement(
+                        record_id=record_id,
+                        doc_id=doc_id,
+                        doc_name=doc_name if isinstance(doc_name, str) else None,
+                        extract=doc,
+                    ),
+                )
+            )
+
+        entries.sort(key=lambda item: item[0])
+        return [elem for _, elem in entries]
 
     @override
     def search(

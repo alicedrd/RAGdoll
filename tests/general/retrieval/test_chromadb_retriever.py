@@ -371,3 +371,114 @@ def test_search_raises_on_reserved_timestamp_key_in_metadata_filters(
 ) -> None:
     with pytest.raises(RetrieverSearchError):
         chroma_retriever.search("timeout", metadata_filters={"timestamp": 2000.0})
+
+## Tests de ChromaDBRetriever.get_incident_timeline()
+
+def test_get_incident_timeline_returns_ordered_by_timestamp_asc(
+    chroma_retriever: ChromaDBRetriever,
+) -> None:
+    chroma_retriever.add_records(
+        doc_id="doc-incident",
+        record_ids=["rec-3", "rec-1", "rec-2"],
+        records=[
+            "service recovered",
+            "db latency spike",
+            "gateway timeout",
+        ],
+        metadatas=[
+            {"timestamp": 3000.0, "doc_name": "incident.log"},
+            {"timestamp": 1000.0, "doc_name": "incident.log"},
+            {"timestamp": 2000.0, "doc_name": "incident.log"},
+        ],
+    )
+
+    res = chroma_retriever.get_incident_timeline()
+
+    assert [r.record_id for r in res] == ["rec-1", "rec-2", "rec-3"]
+    assert res[0].extract == "db latency spike"
+    assert res[0].doc_id == "doc-incident"
+    assert res[0].doc_name == "incident.log"
+
+
+def test_get_incident_timeline_excludes_records_without_timestamp(
+    chroma_retriever: ChromaDBRetriever,
+) -> None:
+    chroma_retriever.add_records(
+        doc_id="doc-mixed",
+        record_ids=["rec-no-ts", "rec-ts-2", "rec-ts-1"],
+        records=[
+            "unrelated record without timestamp",
+            "second event",
+            "first event",
+        ],
+        metadatas=[
+            {"env": "prod"},
+            {"timestamp": 2000.0, "env": "prod"},
+            {"timestamp": 1000.0, "env": "prod"},
+        ],
+    )
+
+    res = chroma_retriever.get_incident_timeline()
+
+    assert [r.record_id for r in res] == ["rec-ts-1", "rec-ts-2"]
+
+
+def test_get_incident_timeline_filters_by_time_range_and_metadata(
+    chroma_retriever: ChromaDBRetriever,
+) -> None:
+    chroma_retriever.add_records(
+        doc_id="doc-incident",
+        record_ids=["rec-1", "rec-2", "rec-3", "rec-4"],
+        records=[
+            "prod early",
+            "staging mid",
+            "prod mid error",
+            "prod late",
+        ],
+        metadatas=[
+            {"timestamp": 1000.0, "env": "prod", "level": "ERROR"},
+            {"timestamp": 2000.0, "env": "staging", "level": "ERROR"},
+            {"timestamp": 2000.0, "env": "prod", "level": "ERROR"},
+            {"timestamp": 3000.0, "env": "prod", "level": "INFO"},
+        ],
+    )
+
+    res = chroma_retriever.get_incident_timeline(
+        metadata_filters={"env": "prod", "level": ["ERROR", "CRITICAL"]},
+        start_time=1500.0,
+        end_time=2500.0,
+    )
+
+    assert [r.record_id for r in res] == ["rec-3"]
+
+
+def test_get_incident_timeline_no_match_returns_empty(
+    chroma_retriever: ChromaDBRetriever,
+) -> None:
+    chroma_retriever.add_records(
+        doc_id="doc-incident",
+        record_ids=["rec-1"],
+        records=["error log"],
+        metadatas=[{"timestamp": 1000.0, "env": "dev"}],
+    )
+
+    assert (
+        chroma_retriever.get_incident_timeline(metadata_filters={"env": "prod"}) == []
+    )
+    assert (
+        chroma_retriever.get_incident_timeline(start_time=2000.0, end_time=3000.0) == []
+    )
+
+
+def test_get_incident_timeline_raises_when_start_time_after_end_time(
+    chroma_retriever: ChromaDBRetriever,
+) -> None:
+    with pytest.raises(RetrieverSearchError):
+        chroma_retriever.get_incident_timeline(start_time=3000.0, end_time=2000.0)
+
+
+def test_get_incident_timeline_raises_on_reserved_timestamp_key(
+    chroma_retriever: ChromaDBRetriever,
+) -> None:
+    with pytest.raises(RetrieverSearchError):
+        chroma_retriever.get_incident_timeline(metadata_filters={"timestamp": 2000.0})
