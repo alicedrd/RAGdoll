@@ -1,11 +1,11 @@
+import re
 from abc import ABC, abstractmethod
 from datetime import datetime
-import re
 
 from ragdoll.core.exceptions import RetrieverSearchError
 from ragdoll.models.api.documents import AddDocsResponse
 from ragdoll.models.api.search import SearchResElement
-from ragdoll.types import JsonValue, JSON_VALUE_TYPES
+from ragdoll.types import JSON_VALUE_TYPES, JsonValue
 
 
 class BaseRetriever(ABC):

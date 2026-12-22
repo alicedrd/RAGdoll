@@ -2,6 +2,7 @@ from abc import ABC, abstractmethod
 from dataclasses import dataclass
 
 from ragdoll.models.llm_config.llm_config import LLMConfig
+from ragdoll.models.api.llm_context import BuiltContext
 
 
 class BaseGenerator(ABC):
@@ -19,7 +20,7 @@ class BaseGenerator(ABC):
         pass
 
     @abstractmethod
-    def ask(self, question: str, context: list[str]) -> str:
+    def ask(self, context: BuiltContext) -> str:
         pass
     
     @abstractmethod

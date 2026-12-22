@@ -18,6 +18,7 @@ from ragdoll.core.exceptions import (
     ServiceOverloadError,
 )
 from ragdoll.models.llm_config.gemini_config import GeminiConfig
+from ragdoll.models.api.llm_context import BuiltContext
 from ragdoll.services.generator_llm.base_generator import BaseGenerator
 
 logger = logging.getLogger(__name__)
@@ -25,7 +26,6 @@ logger = logging.getLogger(__name__)
 class GeminiGenerator(BaseGenerator):
     def __init__(self, config: GeminiConfig):
         logger.info('Initializing Gemini API client')
-        logger.debug(f'Using system prompt : ${self._SYSTEM_PROMPT}')
         self._client = genai.Client(api_key = config.api_key.get_secret_value())
         self._model = config.model
         self.tokenizer = LocalTokenizer(model_name=config.model)
@@ -72,23 +72,18 @@ class GeminiGenerator(BaseGenerator):
 
     # send a question to Gemini
     @override
-    def ask(self, question: str, context: list[str]) -> str:
-        user_prompt = f"""
-            Context : {'\n'.join(context)}
-            Question : {question}
-        """
-
+    def ask(self, context: BuiltContext) -> str:
         chat = self._client.chats.create(
             model = self._model,
             config = genai.types.GenerateContentConfig(
-                system_instruction = self._SYSTEM_PROMPT,
+                system_instruction = context.system_prompt,
                 temperature = self._TEMPERATURE
             )
         )
 
         logger.info(f'Sending query to model ${self._model}')
         try:
-            res = chat.send_message(user_prompt)
+            res = chat.send_message(context.user_prompt)
         except errors.APIError as e:
             if e.code == status.HTTP_429_TOO_MANY_REQUESTS:
                 logger.critical(f"Gemini API resource exhausted : {e.message}", exc_info = True)
@@ -112,10 +107,10 @@ class GeminiGenerator(BaseGenerator):
 
         try:
             if not res.text:
-                raise self._build_exception_from_response(user_prompt, res)
+                raise self._build_exception_from_response(context.user_prompt, res)
             return res.text
         except ValueError as e:
-            raise self._build_exception_from_response(user_prompt, res) from e
+            raise self._build_exception_from_response(context.user_prompt, res) from e
         
     # returns model name
     def get_model_name(self) -> str:

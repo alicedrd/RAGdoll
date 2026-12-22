@@ -2,17 +2,11 @@ import logging
 from dataclasses import dataclass
 
 from ragdoll.core.exceptions import ContextBuildError, TokenBudgetExceeded
+from ragdoll.models.api.llm_context import BuiltContext
 from ragdoll.models.api.search import SearchResElement
 from ragdoll.services.generator_llm.base_generator import BaseGenerator
 
 logger = logging.getLogger(__name__)
-
-@dataclass
-class BuiltContext:
-    system_prompt: str
-    user_prompt: str
-    used_results: list[SearchResElement]
-    token_count: int
 
 class ContextBuilder:
     _SYSTEM_PROMPT = """
