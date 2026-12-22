@@ -11,7 +11,7 @@ from sqlalchemy.orm import Session, sessionmaker
 from ragdoll.core.exceptions import DocNotFoundError, RetrieverIngestionError, RetrieverSearchError
 from ragdoll.models.api.documents import AddDocsResponse
 from ragdoll.models.api.search import SearchResElement
-from ragdoll.models.registry.fts_record import create_records_fts_table, records_fts
+from ragdoll.models.registry.fts_record import create_records_fts_table, FTSTableName
 from ragdoll.services.retriever.base_retriever import BaseRetriever
 from ragdoll.types import JsonValue, JSON_VALUE_TYPES
 
@@ -27,10 +27,10 @@ class BM25Retriever(BaseRetriever):
     la recherche lexicale dans les logs.
     """
     
-    def __init__(self, sessionmaker: sessionmaker[Session]):
+    def __init__(self, sessionmaker: sessionmaker[Session], table_name: FTSTableName):
         self._sessionmaker = sessionmaker
         with self._sessionmaker() as session:
-            create_records_fts_table(session)
+            self._fts_table = create_records_fts_table(session, table_name=table_name)
 
     @staticmethod
     def tokenize(text: str) -> str:
@@ -67,20 +67,20 @@ class BM25Retriever(BaseRetriever):
         
         metadata_list = metadatas if metadatas else [{}] * len(records)
         rows = [{
-            records_fts.c.record_id.name: record_id,
-            records_fts.c.doc_id.name: doc_id,
-            records_fts.c.raw_text.name: record,
-            records_fts.c.tokenized_text.name: self.tokenize(record),
-            records_fts.c.metadata_json.name: json.dumps(meta) if meta else "{}" 
+            self._fts_table.c.record_id.name: record_id,
+            self._fts_table.c.doc_id.name: doc_id,
+            self._fts_table.c.raw_text.name: record,
+            self._fts_table.c.tokenized_text.name: self.tokenize(record),
+            self._fts_table.c.metadata_json.name: json.dumps(meta) if meta else "{}" 
         } for record_id, record, meta in zip(record_ids, records, metadata_list)]
         with self._sessionmaker() as session:
-            session.execute(insert(records_fts), rows)
+            session.execute(insert(self._fts_table), rows)
             session.commit()
 
     @override
     def del_doc(self, doc_id: str):
         with self._sessionmaker() as session:
-            statement = delete(records_fts).where(records_fts.c.doc_id == doc_id)
+            statement = delete(self._fts_table).where(self._fts_table.c.doc_id == doc_id)
             result = cast(CursorResult[Any], session.execute(statement))
             session.commit()
         if result.rowcount == 0:
@@ -123,43 +123,60 @@ class BM25Retriever(BaseRetriever):
         if start_time is not None and end_time is not None and start_time > end_time:
             raise RetrieverSearchError("start_time cannot be greater than end_time")
         
+        table_name = self._fts_table.name
         with self._sessionmaker() as session:
-            score = func.bm25(text("records_fts")).label("score")
+            score = func.bm25(text(table_name)).label("score")
             stmt = (
-                select(records_fts.c.doc_id, records_fts.c.record_id, records_fts.c.raw_text, score)
+                select(
+                    self._fts_table.c.doc_id,
+                    self._fts_table.c.record_id,
+                    self._fts_table.c.raw_text,
+                    score,
+                )
                 # MATCH est réservé aux tables FTS
                 # c'est l'équivalent de LIKE, mais qui utilise l'indexation
-                .where(text("records_fts MATCH :query"))
+                .where(text(f"{table_name} MATCH :query"))
             )
-            
+
             if metadata_filters:
                 self._check_metadata_filters_integrity(metadata_filters)
                 for key, value in metadata_filters.items():
                     # cas d'un filtre {"level": ["ERROR", "WARN"]}
                     if isinstance(value, list):
                         stmt = stmt.where(
-                            func.json_extract(records_fts.c.metadata_json, f"$.{key}").in_(value)
+                            func.json_extract(
+                                self._fts_table.c.metadata_json, f"$.{key}"
+                            ).in_(value)
                         )
                     # cas d'un filtre {"level": "ERROR"}
                     else:
                         stmt = stmt.where(
-                            func.json_extract(records_fts.c.metadata_json, f"$.{key}") == value
+                            func.json_extract(
+                                self._fts_table.c.metadata_json, f"$.{key}"
+                            )
+                            == value
                         )
-            
-            timestamp_col = func.json_extract(records_fts.c.metadata_json, "$.timestamp")
+
+            timestamp_col = func.json_extract(
+                self._fts_table.c.metadata_json, "$.timestamp"
+            )
             if start_time is not None:
                 stmt = stmt.where(timestamp_col >= start_time)
             if end_time is not None:
                 stmt = stmt.where(timestamp_col <= end_time)
-                        
-            # le score BM25 SQLite est négatif et inversé 
+
+            # le score BM25 SQLite est négatif et inversé
             # (plus petit = plus proche de la query)
             stmt = stmt.order_by(score.asc()).limit(nb_results)
             rows = session.execute(stmt, {"query": fts_query}).mappings().all()
-            
-        
+
         return [
-            SearchResElement(extract=row["raw_text"], doc_id=row["doc_id"], record_id=row["record_id"])
+            SearchResElement(
+                extract=row["raw_text"],
+                doc_id=row["doc_id"],
+                record_id=row["record_id"],
+            )
             for row in rows
         ]
+
                     

@@ -3,7 +3,7 @@ from sqlalchemy import create_engine, select
 from sqlalchemy.orm import Session, sessionmaker
 
 from ragdoll.core.exceptions import DocNotFoundError, RetrieverIngestionError, RetrieverSearchError
-from ragdoll.models.registry.fts_record import records_fts
+from ragdoll.models.registry.fts_record import FTSTableName, get_records_fts_table
 from ragdoll.services.retriever.bm25_retriever import BM25Retriever
 
 
@@ -15,7 +15,7 @@ def bm25_retriever() -> BM25Retriever:
     
     engine = create_engine("sqlite:///:memory:")
     SessionLocal = sessionmaker(bind=engine, class_=Session)
-    return BM25Retriever(sessionmaker=SessionLocal)
+    return BM25Retriever(sessionmaker=SessionLocal, table_name=FTSTableName.LOGS)
 
 ## Tests de BM25Retriever.tokenize()
 
@@ -57,7 +57,8 @@ def test_add_records_stores_raw_and_tokenized(bm25_retriever: BM25Retriever) -> 
         records=["ERROR: Connection_Failed!"],
     )
     with bm25_retriever._sessionmaker() as session:
-        row = session.execute(select(records_fts)).mappings().one()
+        table = get_records_fts_table(FTSTableName.LOGS)
+        row = session.execute(select(table)).mappings().one()
 
     assert row["doc_id"] == "doc-1"
     assert row["record_id"] == "r1"

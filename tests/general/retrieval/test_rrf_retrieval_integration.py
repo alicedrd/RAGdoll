@@ -5,6 +5,7 @@ from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
 
 from ragdoll.core.exceptions import DocNotFoundError
+from ragdoll.models.registry.fts_record import FTSTableName
 from ragdoll.services.retriever.bm25_retriever import BM25Retriever
 from ragdoll.services.retriever.chromadb_retriever import ChromaDBRetriever
 from ragdoll.services.retriever.rrf_retriever import RRFRetriever
@@ -15,7 +16,7 @@ def rrf_integration_retriever(tmp_path: Path) -> RRFRetriever:
     engine = create_engine("sqlite:///:memory:")
     SessionLocal = sessionmaker(bind=engine, class_=Session)
 
-    bm25 = BM25Retriever(sessionmaker=SessionLocal)
+    bm25 = BM25Retriever(sessionmaker=SessionLocal, table_name=FTSTableName.LOGS)
     chroma = ChromaDBRetriever(
         db_path=str(tmp_path / "chroma_integration"),
         collection_name="integration_records",
