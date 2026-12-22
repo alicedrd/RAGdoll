@@ -140,6 +140,7 @@ class BM25Retriever(BaseRetriever):
             self._fts_table.c.doc_id,
             self._fts_table.c.record_id,
             self._fts_table.c.raw_text,
+            timestamp_col.label("timestamp"),
         ).where(timestamp_col.is_not(None))
         stmt = self._apply_filters(stmt, metadata_filters, start_time, end_time)
         stmt = stmt.order_by(timestamp_col.asc())
@@ -152,6 +153,7 @@ class BM25Retriever(BaseRetriever):
                 extract=row["raw_text"],
                 doc_id=row["doc_id"],
                 record_id=row["record_id"],
+                timestamp=row["timestamp"],
             )
             for row in rows
         ]
@@ -198,11 +200,13 @@ class BM25Retriever(BaseRetriever):
         table_name = self._fts_table.name
         with self._sessionmaker() as session:
             score = func.bm25(text(table_name)).label("score")
+            timestamp_col = func.json_extract(self._fts_table.c.metadata_json, "$.timestamp")
             stmt = (
                 select(
                     self._fts_table.c.doc_id,
                     self._fts_table.c.record_id,
                     self._fts_table.c.raw_text,
+                    timestamp_col.label("timestamp"),
                     score,
                 )
                 # MATCH est réservé aux tables FTS
@@ -220,6 +224,7 @@ class BM25Retriever(BaseRetriever):
                 extract=row["raw_text"],
                 doc_id=row["doc_id"],
                 record_id=row["record_id"],
+                timestamp=row["timestamp"],
             )
             for row in rows
         ]

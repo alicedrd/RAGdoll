@@ -115,6 +115,14 @@ class NoSearchResult(AppException):
 
 class RagEngineInternalError(AppException):
     status_code = status.HTTP_500_INTERNAL_SERVER_ERROR
+    
+## CONTEXT BUILDER ERRORS
+class TokenBudgetExceeded(AppException):
+    # the user query is too long
+    status_code = status.HTTP_400_BAD_REQUEST
+    
+class ContextBuildError(AppException):
+    status_code = status.HTTP_500_INTERNAL_SERVER_ERROR
 
 ## GENERATOR EXCEPTIONS
 class PolicyViolatedError(AppException):

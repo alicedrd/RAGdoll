@@ -1,8 +1,11 @@
 import logging
+from math import ceil
+from typing import override
 
 from fastapi import status
 from google import genai
 from google.genai import errors
+from google.genai.local_tokenizer import LocalTokenizer
 
 from ragdoll.core.exceptions import (
     AppException,
@@ -25,6 +28,7 @@ class GeminiGenerator(BaseGenerator):
         logger.debug(f'Using system prompt : ${self._SYSTEM_PROMPT}')
         self._client = genai.Client(api_key = config.api_key.get_secret_value())
         self._model = config.model
+        self.tokenizer = LocalTokenizer(model_name=config.model)
         self._TEMPERATURE = config.temperature
 
     # build exception from a blocked prompt/halted generation response
@@ -50,8 +54,24 @@ class GeminiGenerator(BaseGenerator):
         else:
             logger.warning("Generation halted for unknown reasons")
             return RemoteFailureError()
+    
+    # count Gemini tokens
+    @override
+    def count_tokens(
+        self, 
+        text: str,
+        fallback_chars_per_token: float
+    ) -> int:
+        try:
+            result = self.tokenizer.count_tokens(text)
+            return int(result.total_tokens)
+        except Exception as e:
+            logger.warning(f"local tokenizer raised {e!s}\nusing fallback naive token count({fallback_chars_per_token} chars per token)")
+            estimate = ceil(len(text) / fallback_chars_per_token)
+            return estimate
 
     # send a question to Gemini
+    @override
     def ask(self, question: str, context: list[str]) -> str:
         user_prompt = f"""
             Context : {'\n'.join(context)}

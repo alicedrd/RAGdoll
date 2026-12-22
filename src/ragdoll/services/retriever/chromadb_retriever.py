@@ -80,6 +80,15 @@ class ChromaDBRetriever(BaseRetriever):
             raise RetrieverSearchError(f"metadata {key} in record {record_id} has type {type(val)} instead of str")
         return val
     
+    def _extract_timestamp(self, meta: Mapping[str, object] | None) -> float | None:
+        """Extracts timestamp from metadata."""
+        if meta is None:
+            return None
+        ts = meta.get("timestamp")
+        if isinstance(ts, (int, float)) and not isinstance(ts, bool):
+            return float(ts)
+        return None
+    
     def _build_metadata_filter_clause(
         self, 
         metadata_filters: dict[str, JsonValue | list[JsonValue]] | None,
@@ -151,6 +160,7 @@ class ChromaDBRetriever(BaseRetriever):
                         doc_id=doc_id,
                         doc_name=doc_name if isinstance(doc_name, str) else None,
                         extract=doc,
+                        timestamp=self._extract_timestamp(meta),
                     ),
                 )
             )
@@ -188,7 +198,8 @@ class ChromaDBRetriever(BaseRetriever):
                 extract=record,
                 doc_id=self._get_str_metadata_or_raise(record_id, meta, "doc_id"),
                 record_id=record_id,
-                doc_name=self._get_str_metadata_or_none(meta, "doc_name")
+                doc_name=self._get_str_metadata_or_none(meta, "doc_name"),
+                timestamp=self._extract_timestamp(meta) if meta else None,
             )
             for record, meta, record_id in zip(
                 records[0],

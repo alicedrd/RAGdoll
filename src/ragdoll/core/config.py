@@ -39,7 +39,10 @@ class RagSettings(BaseSettings):
 
     # generation settings
     rag_llm: LLMConfig = Field(default = ...)
-    chat_prompt_limit: int = 2000
+    context_limit: int = 4000
+    
+    # query settings
+    chat_query_max_length: int = 2000
 
 # plutot que d'instancier settings à l'import,
 # ce qui forcerait pydantic à lire le .env et ne permettrait

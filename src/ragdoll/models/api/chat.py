@@ -7,7 +7,7 @@ class ChatRequest(BaseModel):
     question: str = Field(
         ...,
         min_length = 3,
-        max_length = get_settings().chat_prompt_limit,
+        max_length = get_settings().chat_query_max_length,
         description = "The question you want to ask the RAG",
         examples = ["What do the articles say about ML use in radiology ?"]
     )
