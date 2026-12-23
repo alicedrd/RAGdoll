@@ -1,0 +1,155 @@
+[
+  {
+    "query_id": "q-01",
+    "query": "What issue affected payment-gateway on December 18?",
+    "metadata_filters": {
+      "environment": "prod"
+    },
+    "start_time": "2026-12-18T00:00:00Z",
+    "end_time": "2026-12-18T23:59:59Z",
+    "relevant_record_ids": [
+      "inc-001",
+      "inc-002"
+    ],
+    "ground_truth": "On December 18, payment-gateway hit a 5000ms upstream timeout calling stripe_eu (HTTP 504), which succeeded on retry #1 with elevated latency.",
+    "tags": [
+      "temporal_filter",
+      "metadata_filter"
+    ]
+  },
+  {
+    "query_id": "q-03",
+    "query": "Why were outbound emails deferred to the retry queue on December 18?",
+    "metadata_filters": {
+      "service": "notification-svc"
+    },
+    "start_time": "2026-12-18T10:00:00Z",
+    "end_time": "2026-12-18T11:00:00Z",
+    "relevant_record_ids": [
+      "inc-003",
+      "inc-004"
+    ],
+    "ground_truth": "185 outbound emails were deferred because notification-svc could not reach smtp-relay.internal due to a DNS lookup failure (ERR_DNS_NXDOMAIN).",
+    "tags": [
+      "semantic",
+      "temporal_filter",
+      "metadata_filter",
+      "multi_hop"
+    ]
+  },
+  {
+    "query_id": "q-05",
+    "query": "Why did checkout requests time out waiting for database connections on December 18?",
+    "metadata_filters": {
+      "environment": "prod"
+    },
+    "start_time": "2026-12-18T12:00:00Z",
+    "end_time": "2026-12-18T13:00:00Z",
+    "relevant_record_ids": [
+      "inc-005",
+      "inc-006"
+    ],
+    "ground_truth": "inventory-db ran out of connection slots (max_connections=100), causing orders-svc checkout requests to fail after waiting 3000ms for a free connection in pool_size=20.",
+    "tags": [
+      "semantic",
+      "temporal_filter",
+      "multi_hop"
+    ]
+  },
+  {
+    "query_id": "q-07",
+    "query": "What happened to the concurrent transaction for sku-8821 after the deadlock?",
+    "metadata_filters": {
+      "environment": "prod"
+    },
+    "start_time": "2026-12-18T15:00:00Z",
+    "end_time": "2026-12-18T15:10:00Z",
+    "relevant_record_ids": [
+      "inc-007",
+      "inc-008"
+    ],
+    "ground_truth": "After a deadlock on stock_reservations, the concurrent transaction for sku-8821 on orders-svc was aborted and succeeded automatically on retry attempt 2.",
+    "tags": [
+      "semantic",
+      "temporal_filter",
+      "multi_hop"
+    ]
+  },
+  {
+    "query_id": "q-09",
+    "query": "Why did the search-indexer pod enter CrashLoopBackOff in staging?",
+    "metadata_filters": {
+      "environment": "staging"
+    },
+    "start_time": "2026-12-18T16:00:00Z",
+    "end_time": "2026-12-18T17:30:00Z",
+    "relevant_record_ids": [
+      "inc-009",
+      "inc-010"
+    ],
+    "ground_truth": "Pod search-indexer-7d9f entered CrashLoopBackOff after 5 restarts in staging because EMBEDDING_API_KEY was missing at startup.",
+    "tags": [
+      "semantic",
+      "temporal_filter",
+      "metadata_filter",
+      "multi_hop"
+    ]
+  },
+  {
+    "query_id": "q-11",
+    "query": "Why was shipment label generation paused for dhl_eu?",
+    "metadata_filters": {
+      "service": "shipping-svc"
+    },
+    "start_time": "2026-12-18T19:00:00Z",
+    "end_time": "2026-12-18T20:00:00Z",
+    "relevant_record_ids": [
+      "inc-011",
+      "inc-012"
+    ],
+    "ground_truth": "Shipment label generation for dhl_eu was paused because the hourly quota was exhausted, causing HTTP 429 responses.",
+    "tags": [
+      "semantic",
+      "temporal_filter",
+      "metadata_filter",
+      "multi_hop"
+    ]
+  },
+  {
+    "query_id": "q-13",
+    "query": "What caused catalog-svc errors during the v2.14.0 rolling deployment?",
+    "metadata_filters": {
+      "environment": "prod"
+    },
+    "start_time": "2026-12-19T08:00:00Z",
+    "end_time": "2026-12-19T09:00:00Z",
+    "relevant_record_ids": [
+      "inc-013",
+      "inc-014"
+    ],
+    "ground_truth": "During rolling deployment v2.14.0, catalog-svc failed its /readyz readiness probe due to incomplete index warm-up, leading to 502 Connection refused errors at api-gateway.",
+    "tags": [
+      "semantic",
+      "temporal_filter",
+      "multi_hop"
+    ]
+  },
+  {
+    "query_id": "q-14",
+    "query": "Why did JWT validations trigger ERR_JWT_KID_401?",
+    "metadata_filters": {
+      "environment": "staging"
+    },
+    "start_time": null,
+    "end_time": null,
+    "relevant_record_ids": [
+      "inc-015"
+    ],
+    "ground_truth": "In staging, the ERR_JWT_KID_401 rejection occurred during a key rotation drill.",
+    "tags": [
+      "lexical",
+      "metadata_filter",
+      "hard_negative"
+    ]
+  }
+]

@@ -109,8 +109,8 @@ def test_generate_diagnosis_resolves_and_deduplicates_indices():
     diagnosis = engine.generate_diagnosis("Que s'est-il passé ?", top_k=5, session=None)
 
     assert isinstance(diagnosis, IncidentDiagnosis)
-    assert diagnosis.evidence_ids == ["doc1_1", "doc1_0"]
-    assert diagnosis.confidence == DiagnosisConfidence.HIGH
+    assert diagnosis.diagnosis.evidence_ids == ["doc1_1", "doc1_0"]
+    assert diagnosis.diagnosis.confidence == DiagnosisConfidence.HIGH
     assert log_retr.calls == [("Que s'est-il passé ?", 5)]
 
 
@@ -163,7 +163,7 @@ def test_generate_diagnosis_persists_query_record():
     assert record.question == "Analyse l'incident"
     assert record.contexts == [r.extract for r in results]
     assert record.answer is None
-    assert record.diagnosis == diagnosis.model_dump(mode="json")
+    assert record.diagnosis == diagnosis.diagnosis.model_dump(mode="json")
 
 
 def test_ask_question_persists_query_record_and_returns_sources():

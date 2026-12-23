@@ -18,4 +18,4 @@ def diagnosis(request: DiagnosisRequest, rag_engine: RagEngineDep, sql_session: 
         start_time=request.start_time,
         end_time=request.end_time
     )
-    return res
+    return res.diagnosis

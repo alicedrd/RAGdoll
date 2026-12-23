@@ -1,5 +1,6 @@
 # -- RAG engine main service class
 
+from dataclasses import dataclass
 import io
 import logging
 from collections.abc import Sequence
@@ -40,6 +41,18 @@ from ragdoll.types import DocumentType, JsonValue
 from ragdoll.utils import clean_name
 
 logger = logging.getLogger(__name__)
+
+@dataclass(frozen=True)
+class DiagnosisPipelineOutput:
+    """
+    We need the full pipeline output,
+    including contexts retrieved and those really sent,
+    for evaluating.
+    """
+    
+    diagnosis: IncidentDiagnosis
+    used_results: list[SearchResElement]
+    retrieved_results: list[SearchResElement]
 
 class RagEngine:
     def __init__(
@@ -259,7 +272,7 @@ class RagEngine:
 
         return resolved
 
-    # ask for an incident diagnosis to the RAG
+    # runs the diagnosis pipeline
     def generate_diagnosis(
         self,
         question: str,
@@ -268,7 +281,7 @@ class RagEngine:
         metadata_filters: dict[str, JsonValue | list[JsonValue]] | None = None,
         start_time: float | None = None,
         end_time: float | None = None
-    ) -> IncidentDiagnosis:
+    ) -> DiagnosisPipelineOutput:
         results = self._log_retriever.search(
             question, 
             nb_results=top_k,
@@ -311,8 +324,11 @@ class RagEngine:
                 logger.error("SQL error during insertion of diagnosis query record to DB")
                 raise
 
-        return diagnosis
-
+        return DiagnosisPipelineOutput(
+            diagnosis=diagnosis,
+            used_results=context.used_results,
+            retrieved_results=results
+        )
 
     # ask for a simple text answer to the RAG
     def ask_question(

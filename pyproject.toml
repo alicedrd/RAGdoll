@@ -21,6 +21,7 @@ dependencies = [
     "sentence-transformers>=6.3.0",
     "sentencepiece>=0.2.3",
     "sqlalchemy>=2.1.2",
+    "tenacity>=9.1.4",
     "torch>=2.15.0",
     "uvicorn>=0.54.0",
 ]

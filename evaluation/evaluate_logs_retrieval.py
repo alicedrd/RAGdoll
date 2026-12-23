@@ -1,0 +1,181 @@
+import argparse
+from collections.abc import Sequence
+from dataclasses import asdict, dataclass
+from pathlib import Path
+from statistics import mean
+
+from evaluation.eval_utils import (
+    aggregate_by_tag,
+    load_golden_dataset,
+    ram_retrievers_with_corpus,
+    save_json_report,
+)
+from ragdoll.models.eval.eval_result import RetrievalEvalResult
+from ragdoll.models.eval.golden_query import GoldenLogsQuery
+from ragdoll.services.retriever.base_retriever import BaseRetriever
+
+TOP_K_FOR_EVAL = (2, 3, 5, 10)
+
+
+@dataclass(frozen=True)
+class AggregatedRetrievalMetrics:
+    count: int
+    mean_recalls_at_k: dict[int, float]
+    mrr: float
+
+
+@dataclass(frozen=True)
+class RetrieverSummary:
+    overall: AggregatedRetrievalMetrics
+    by_tag: dict[str, AggregatedRetrievalMetrics]
+
+
+@dataclass(frozen=True)
+class EvaluationSummary:
+    top_k_values: tuple[int, ...]
+    retrievers: dict[str, RetrieverSummary]
+
+
+def compute_recall(
+    relevant: Sequence[str],
+    retrieved: Sequence[str],
+) -> float:
+    if not relevant:
+        return 0.0
+    relevant_set = set(relevant)
+    hits = relevant_set.intersection(retrieved)
+    return len(hits) / len(relevant_set)
+
+
+def compute_reciprocal_rank(
+    relevant: Sequence[str],
+    retrieved: Sequence[str],
+) -> float:
+    relevant_set = set(relevant)
+    for rank, record_id in enumerate(retrieved, start=1):
+        if record_id in relevant_set:
+            return 1.0 / rank
+    return 0.0
+
+
+def evaluate_query(
+    retriever: BaseRetriever,
+    query: GoldenLogsQuery,
+) -> RetrievalEvalResult:
+    search_results = retriever.search(
+        query.query,
+        nb_results=max(TOP_K_FOR_EVAL),
+        metadata_filters=query.metadata_filters,
+        start_time=query.start_time.timestamp() if query.start_time else None,
+        end_time=query.end_time.timestamp() if query.end_time else None,
+    )
+    retrieved_ids = [r.record_id for r in search_results]
+
+    recalls = {
+        top_k: compute_recall(
+            relevant=query.relevant_record_ids,
+            retrieved=retrieved_ids[:top_k],
+        )
+        for top_k in TOP_K_FOR_EVAL
+    }
+    rr = compute_reciprocal_rank(
+        relevant=query.relevant_record_ids,
+        retrieved=retrieved_ids,
+    )
+
+    return RetrievalEvalResult(
+        query_id=query.query_id,
+        tags=query.tags,
+        recalls_at_K=recalls,
+        reciprocal_rank=rr,
+    )
+
+
+def aggregate_results(results: list[RetrievalEvalResult]) -> AggregatedRetrievalMetrics:
+    return AggregatedRetrievalMetrics(
+        count=len(results),
+        mean_recalls_at_k={
+            top_k: mean(r.recalls_at_K[top_k] for r in results)
+            for top_k in TOP_K_FOR_EVAL
+        },
+        mrr=mean(r.reciprocal_rank for r in results),
+    )
+
+
+def evaluate_retrieval(corpus_path: Path, golden_dataset_path: Path) -> EvaluationSummary:
+    golden_queries = load_golden_dataset(golden_dataset_path, GoldenLogsQuery)
+    results_by_retriever: dict[str, list[RetrievalEvalResult]] = {}
+
+    with ram_retrievers_with_corpus(corpus_path) as services:
+        for retr_name, retr in zip(
+            ["bm25", "chromadb", "rrf"],
+            [services.bm25, services.chroma, services.rrf],
+        ):
+            results_by_retriever[retr_name] = [
+                evaluate_query(retr, q)
+                for q in golden_queries
+            ]
+
+    return EvaluationSummary(
+        top_k_values=TOP_K_FOR_EVAL,
+        retrievers={
+            name: RetrieverSummary(
+                overall=aggregate_results(results),
+                by_tag=aggregate_by_tag(results, aggregate_results),
+            )
+            for name, results in results_by_retriever.items()
+        },
+    )
+
+
+def _format_row(
+    name: str,
+    metrics: AggregatedRetrievalMetrics,
+    top_k_values: tuple[int, ...],
+) -> str:
+    recalls = " | ".join(
+        f"R@{k}={metrics.mean_recalls_at_k[k]:.3f}"
+        for k in top_k_values
+    )
+    return f"  {name:<10} (n={metrics.count:<2}) | MRR={metrics.mrr:.3f} | {recalls}"
+
+
+def print_summary(summary: EvaluationSummary) -> None:
+    print("\n=== Overall results ===")
+    for name, retr_summary in summary.retrievers.items():
+        print(_format_row(name, retr_summary.overall, summary.top_k_values))
+
+    all_tags = sorted({
+        tag
+        for retr_summary in summary.retrievers.values()
+        for tag in retr_summary.by_tag
+    })
+
+    print("\n=== Results by tag ===")
+    for tag in all_tags:
+        print(f"\n[{tag}]")
+        for name, retr_summary in summary.retrievers.items():
+            tag_metrics = retr_summary.by_tag.get(tag)
+            if tag_metrics is not None:
+                print(_format_row(name, tag_metrics, summary.top_k_values))
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(
+        description="Evaluates all implemented retrieval methods on the corpus and golden dataset provided."
+    )
+    parser.add_argument("--corpus", type=Path, required=True)
+    parser.add_argument("--golden", type=Path, required=True)
+    parser.add_argument("--output", type=Path)
+    args = parser.parse_args()
+    summary = evaluate_retrieval(
+        corpus_path=args.corpus,
+        golden_dataset_path=args.golden,
+    )
+    print_summary(summary)
+    if args.output:
+        save_json_report(asdict(summary), args.output)
+
+
+if __name__ == "__main__":
+    main()

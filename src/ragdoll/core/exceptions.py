@@ -157,7 +157,13 @@ class OtherGeneratorError(AppException):
         super().__init__(msg)
         
 ## EVAL ERRORS
-class EvaluationError(AppException):
+class RetrievalEvalError(AppException):
+    pass
+
+class TextQueryEvalError(AppException):
+    pass
+
+class DiagnosisEvalError(AppException):
     pass
 
 
