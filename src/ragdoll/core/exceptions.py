@@ -103,16 +103,6 @@ class RetrieverSearchError(AppException):
     
 
 ## RAG-RELATED BUT NOT LLM-RELATED EXCEPTIONS
-class NoSearchResult(AppException):
-    status_code = status.HTTP_404_NOT_FOUND
-
-    def __init__(self, query: str):
-                super().__init__(f"query {query} returned no result")
-                self.query = query
-        
-    def to_dict(self):
-                return {"message": f"Query {self.query} returned no result"}
-
 class RagEngineInternalError(AppException):
     status_code = status.HTTP_500_INTERNAL_SERVER_ERROR
     

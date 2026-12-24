@@ -9,7 +9,7 @@ class BaseTool(ABC):
     """
     Abstract class representing a tool the agent can call.
     It can also retrieve information about it (especially the arguments schema).
-    Tools are exposed to the agent through the ToolRegistry.
+    Tools are exposed to the agent through the ToolRunner.
     """
     
 

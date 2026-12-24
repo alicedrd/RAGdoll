@@ -1,10 +1,10 @@
 # -- RAG engine main service class
 
-from dataclasses import dataclass
 import io
 import logging
-from collections.abc import Sequence
 import token
+from collections.abc import Sequence
+from dataclasses import dataclass
 from unittest.mock import Base
 from uuid import uuid4
 
@@ -15,13 +15,16 @@ from sqlalchemy.orm import Session
 from ragdoll.core.exceptions import (
     DocNotFoundError,
     EmptyFileParsingError,
-    NoSearchResult,
     RagEngineInternalError,
     RetrieverIngestionError,
     WrongEncodingError,
 )
 from ragdoll.models.api.chat import ChatResponse
-from ragdoll.models.api.diagnosis import DiagnosisConfidence, IncidentDiagnosis, RawLLMIncidentDiagnosis
+from ragdoll.models.api.diagnosis import (
+    DiagnosisConfidence,
+    IncidentDiagnosis,
+    RawLLMIncidentDiagnosis,
+)
 from ragdoll.models.api.documents import AddDocsResponse
 from ragdoll.models.api.logs import AddLogsResponse
 from ragdoll.models.api.search import SearchResElement
@@ -247,8 +250,6 @@ class RagEngine:
             start_time=start_time,
             end_time=end_time 
         )
-        if len(context) == 0:
-            raise NoSearchResult(query)
         return context
     
     def _resolve_evidence_ids(
