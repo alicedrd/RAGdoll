@@ -1,6 +1,6 @@
+import logging
 from abc import ABC, abstractmethod
 from datetime import datetime
-import logging
 from typing import Any, override
 
 from pydantic import BaseModel
@@ -34,8 +34,9 @@ class SearchLogsTool(BaseTool):
     @property
     def description(self) -> str:
         return (
-            f"Search application logs using {get_settings().log_retriever_type.value} retrieval. "
-            "Supports service, severity and temporal filters."
+            "Search application logs using hybrid retrieval. "
+            "Supports service, severity and other metadata filters."
+            "Also supports temporal filters."
         )
 
     @property
@@ -46,7 +47,7 @@ class SearchLogsTool(BaseTool):
         if not isinstance(args, SearchLogsArgs):
             raise ToolCallingError("search_logs args cannot be anything else than SearchLogsArgs")
         
-        metadata_filters: dict[str, Any] = args.metadata_filters if args.metadata_filters else {}
+        metadata_filters: dict[str, Any] = dict(args.metadata_filters) if args.metadata_filters else {}
         if args.service:
             metadata_filters["service"] = args.service
         if args.severity:
@@ -58,6 +59,7 @@ class SearchLogsTool(BaseTool):
                 top_k=args.top_k,
                 start_time=args.start_time.timestamp() if args.start_time else None,
                 end_time=args.end_time.timestamp() if args.end_time else None,
+                metadata_filters=metadata_filters,
                 type=DocumentType.LOGS
             )
             
