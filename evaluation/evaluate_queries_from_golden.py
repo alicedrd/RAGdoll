@@ -1,5 +1,6 @@
 import argparse
 import asyncio
+from calendar import c
 import logging
 from dataclasses import asdict, dataclass
 from datetime import datetime
@@ -33,6 +34,7 @@ from ragdoll.core.exceptions import (
     ServiceOverloadError,
 )
 from ragdoll.models.api.diagnosis import DiagnosisConfidence
+from ragdoll.models.api.search import SearchResElement
 from ragdoll.models.eval.eval_result import DiagnosisEvalResult
 from ragdoll.models.registry.fts_record import FTSTableName
 from ragdoll.services.generator_llm import get_generator
@@ -66,6 +68,8 @@ class GoldenDatasetCase(BaseModel):
 @dataclass(frozen=True)
 class DiagnosisCaseResult:
     query_id: str
+    case: GoldenDatasetCase
+    used_extracts: list[str]
     tags: list[str]
     result: DiagnosisEvalResult
 
@@ -143,6 +147,8 @@ async def evaluate_golden_diagnoses(
             await asyncio.sleep(delay_seconds)
             return DiagnosisCaseResult(
                 query_id=case.query_id,
+                case=case,
+                used_extracts=[r.extract for r in output.used_results],
                 tags=case.tags,
                 result=result,
             )
@@ -218,8 +224,9 @@ def serialize_diagnosis_summary(summary: DiagnosisEvaluationSummary) -> dict[str
         "cases": [
             {
                 "query_id": item.query_id,
-                "tags": item.tags,
-                **item.result.model_dump(),
+                "case": item.case.model_dump(mode="json"),
+                "used_extracts": item.used_extracts,
+                "result": item.result.model_dump(mode="json"),
             }
             for item in summary.cases
         ],

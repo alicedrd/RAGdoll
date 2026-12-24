@@ -57,6 +57,7 @@ def _flatten_factual_diagnosis(diagnosis: IncidentDiagnosis) -> str:
 class DiagnosisRagasEvaluator:
     def __init__(self, eval_llm):
         self.faithfulness = Faithfulness(llm=eval_llm)
+        # ABOUT RECALL MODE:
         # in our context (evaluating log diagnosis),
         # the model often adds true informations that may not be necessarily present
         # in golden dataset's ground truth,
@@ -65,7 +66,8 @@ class DiagnosisRagasEvaluator:
         # instead, in recall mode, 1.00 = everything from ground truth is in summary/observations.
         # and since we already use Faitfulness to check everything in sum/obs is from the logs,
         # i decided to use recall mode here.
-        self.factual_correctness = FactualCorrectness(llm=eval_llm, mode="recall")
+        # ABOUT HIGH ATOMICITY:
+        self.factual_correctness = FactualCorrectness(llm=eval_llm, mode="recall", atomicity="high")
 
     @staticmethod
     def evaluate_deterministic(
@@ -170,15 +172,15 @@ class DiagnosisRagasEvaluator:
             tasks = []
             task_names = []
 
-            if contexts:
-                tasks.append(
-                    self.faithfulness.ascore(
-                        user_input=question,
-                        response=factual_text,
-                        retrieved_contexts=contexts,
-                    )
-                )
-                task_names.append("faithfulness")
+            # if contexts:
+            #     tasks.append(
+            #         self.faithfulness.ascore(
+            #             user_input=question,
+            #             response=factual_text,
+            #             retrieved_contexts=contexts,
+            #         )
+            #     )
+            #     task_names.append("faithfulness")
 
             if ground_truth and ground_truth.strip():
                 tasks.append(

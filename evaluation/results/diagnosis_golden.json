@@ -1,8 +1,8 @@
 {
   "overall": {
-    "count": 8,
-    "mean_faithfulness": 0.668,
-    "mean_factual_correctness": 0.514,
+    "count": 1,
+    "mean_faithfulness": null,
+    "mean_factual_correctness": 1.0,
     "mean_affected_services_precision": null,
     "mean_affected_services_recall": null,
     "confidence_coherent_rate": 1.0,
@@ -13,8 +13,8 @@
   "by_tag": {
     "hard_negative": {
       "count": 1,
-      "mean_faithfulness": 1.0,
-      "mean_factual_correctness": 0.0,
+      "mean_faithfulness": null,
+      "mean_factual_correctness": 1.0,
       "mean_affected_services_precision": null,
       "mean_affected_services_recall": null,
       "confidence_coherent_rate": 1.0,
@@ -24,8 +24,8 @@
     },
     "lexical": {
       "count": 1,
-      "mean_faithfulness": 1.0,
-      "mean_factual_correctness": 0.0,
+      "mean_faithfulness": null,
+      "mean_factual_correctness": 1.0,
       "mean_affected_services_precision": null,
       "mean_affected_services_recall": null,
       "confidence_coherent_rate": 1.0,
@@ -34,42 +34,9 @@
       "confidence_match_rate": null
     },
     "metadata_filter": {
-      "count": 5,
-      "mean_faithfulness": 0.7,
-      "mean_factual_correctness": 0.512,
-      "mean_affected_services_precision": null,
-      "mean_affected_services_recall": null,
-      "confidence_coherent_rate": 1.0,
-      "evidences_in_context_rate": 1.0,
-      "insufficient_evidence_match_rate": null,
-      "confidence_match_rate": null
-    },
-    "multi_hop": {
-      "count": 6,
-      "mean_faithfulness": 0.641,
-      "mean_factual_correctness": 0.618,
-      "mean_affected_services_precision": null,
-      "mean_affected_services_recall": null,
-      "confidence_coherent_rate": 1.0,
-      "evidences_in_context_rate": 1.0,
-      "insufficient_evidence_match_rate": null,
-      "confidence_match_rate": null
-    },
-    "semantic": {
-      "count": 6,
-      "mean_faithfulness": 0.641,
-      "mean_factual_correctness": 0.618,
-      "mean_affected_services_precision": null,
-      "mean_affected_services_recall": null,
-      "confidence_coherent_rate": 1.0,
-      "evidences_in_context_rate": 1.0,
-      "insufficient_evidence_match_rate": null,
-      "confidence_match_rate": null
-    },
-    "temporal_filter": {
-      "count": 7,
-      "mean_faithfulness": 0.621,
-      "mean_factual_correctness": 0.587,
+      "count": 1,
+      "mean_faithfulness": null,
+      "mean_factual_correctness": 1.0,
       "mean_affected_services_precision": null,
       "mean_affected_services_recall": null,
       "confidence_coherent_rate": 1.0,
@@ -80,128 +47,14 @@
   },
   "cases": [
     {
-      "query_id": "q-01",
-      "tags": [
-        "temporal_filter",
-        "metadata_filter"
-      ],
-      "faithfulness": 0.5,
-      "factual_correctness": 0.4,
-      "confidence_coherent": true,
-      "evidences_in_context": true,
-      "insufficient_evidence_match": null,
-      "confidence_match": null,
-      "affected_services_precision": null,
-      "affected_services_recall": null
-    },
-    {
-      "query_id": "q-03",
-      "tags": [
-        "semantic",
-        "temporal_filter",
-        "metadata_filter",
-        "multi_hop"
-      ],
-      "faithfulness": 1.0,
-      "factual_correctness": 0.8,
-      "confidence_coherent": true,
-      "evidences_in_context": true,
-      "insufficient_evidence_match": null,
-      "confidence_match": null,
-      "affected_services_precision": null,
-      "affected_services_recall": null
-    },
-    {
-      "query_id": "q-05",
-      "tags": [
-        "semantic",
-        "temporal_filter",
-        "multi_hop"
-      ],
-      "faithfulness": 0.667,
-      "factual_correctness": 0.8,
-      "confidence_coherent": true,
-      "evidences_in_context": true,
-      "insufficient_evidence_match": null,
-      "confidence_match": null,
-      "affected_services_precision": null,
-      "affected_services_recall": null
-    },
-    {
-      "query_id": "q-07",
-      "tags": [
-        "semantic",
-        "temporal_filter",
-        "multi_hop"
-      ],
-      "faithfulness": 0.429,
-      "factual_correctness": 0.0,
-      "confidence_coherent": true,
-      "evidences_in_context": true,
-      "insufficient_evidence_match": null,
-      "confidence_match": null,
-      "affected_services_precision": null,
-      "affected_services_recall": null
-    },
-    {
-      "query_id": "q-09",
-      "tags": [
-        "semantic",
-        "temporal_filter",
-        "metadata_filter",
-        "multi_hop"
-      ],
-      "faithfulness": 0.667,
-      "factual_correctness": 0.86,
-      "confidence_coherent": true,
-      "evidences_in_context": true,
-      "insufficient_evidence_match": null,
-      "confidence_match": null,
-      "affected_services_precision": null,
-      "affected_services_recall": null
-    },
-    {
-      "query_id": "q-11",
-      "tags": [
-        "semantic",
-        "temporal_filter",
-        "metadata_filter",
-        "multi_hop"
-      ],
-      "faithfulness": 0.333,
-      "factual_correctness": 0.5,
-      "confidence_coherent": true,
-      "evidences_in_context": true,
-      "insufficient_evidence_match": null,
-      "confidence_match": null,
-      "affected_services_precision": null,
-      "affected_services_recall": null
-    },
-    {
-      "query_id": "q-13",
-      "tags": [
-        "semantic",
-        "temporal_filter",
-        "multi_hop"
-      ],
-      "faithfulness": 0.75,
-      "factual_correctness": 0.75,
-      "confidence_coherent": true,
-      "evidences_in_context": true,
-      "insufficient_evidence_match": null,
-      "confidence_match": null,
-      "affected_services_precision": null,
-      "affected_services_recall": null
-    },
-    {
       "query_id": "q-14",
       "tags": [
         "lexical",
         "metadata_filter",
         "hard_negative"
       ],
-      "faithfulness": 1.0,
-      "factual_correctness": 0.0,
+      "faithfulness": null,
+      "factual_correctness": 1.0,
       "confidence_coherent": true,
       "evidences_in_context": true,
       "insufficient_evidence_match": null,

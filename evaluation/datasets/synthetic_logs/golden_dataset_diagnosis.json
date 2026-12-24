@@ -116,6 +116,23 @@
     ]
   },
   {
+    "query_id": "q-12",
+    "query": "Connection refused upstream catalog-svc:8080",
+    "metadata_filters": {
+      "environment": "prod"
+    },
+    "start_time": null,
+    "end_time": null,
+    "relevant_record_ids": [
+      "inc-013"
+    ],
+    "ground_truth": "api-gateway failed with HTTP 502 Connection refused (111) while connecting to upstream catalog-svc:8080.",
+    "tags": [
+      "lexical",
+      "metadata_filter"
+    ]
+  },
+  {
     "query_id": "q-13",
     "query": "What caused catalog-svc errors during the v2.14.0 rolling deployment?",
     "metadata_filters": {
@@ -150,6 +167,251 @@
       "lexical",
       "metadata_filter",
       "hard_negative"
+    ]
+  },
+  {
+    "query_id": "q-17",
+    "query": "Why was the daily KPI dashboard marked incomplete on December 19?",
+    "metadata_filters": {
+      "environment": "prod"
+    },
+    "start_time": "2026-12-19T11:30:00Z",
+    "end_time": "2026-12-19T12:30:00Z",
+    "relevant_record_ids": [
+      "inc-018",
+      "inc-019"
+    ],
+    "ground_truth": "The daily KPI dashboard failed to complete after a revenue aggregation query timed out at 15000ms scanning events_2026_12 without an index on created_at.",
+    "tags": [
+      "semantic",
+      "temporal_filter",
+      "multi_hop"
+    ]
+  },
+  {
+    "query_id": "q-18",
+    "query": "Database storage ran out of space, what did that block for orders?",
+    "metadata_filters": {
+      "environment": "prod"
+    },
+    "start_time": null,
+    "end_time": null,
+    "relevant_record_ids": [
+      "inc-020",
+      "inc-021"
+    ],
+    "ground_truth": "inventory-db disk reached 100%, preventing WAL writes and putting the database into read-only recovery mode, which aborted stock reservation transactions on orders-svc.",
+    "tags": [
+      "semantic",
+      "multi_hop"
+    ]
+  },
+  {
+    "query_id": "q-19",
+    "query": "How was disk space freed on the database after the critical alert?",
+    "metadata_filters": {
+      "service": "inventory-db"
+    },
+    "start_time": "2026-12-19T14:00:00Z",
+    "end_time": "2026-12-19T15:00:00Z",
+    "relevant_record_ids": [
+      "inc-022"
+    ],
+    "ground_truth": "Old archive logs were pruned manually on inventory-db, bringing disk usage down to 74%.",
+    "tags": [
+      "semantic",
+      "metadata_filter",
+      "temporal_filter"
+    ]
+  },
+  {
+    "query_id": "q-21",
+    "query": "Where did the poison message on order.events end up after retries?",
+    "metadata_filters": {
+      "environment": "prod"
+    },
+    "start_time": "2026-12-19T15:00:00Z",
+    "end_time": "2026-12-19T16:00:00Z",
+    "relevant_record_ids": [
+      "inc-023",
+      "inc-024"
+    ],
+    "ground_truth": "Consumer group orders-cg moved the poison message (null customer_id) to the DLQ order.events.dlq after 3 retries.",
+    "tags": [
+      "semantic",
+      "temporal_filter",
+      "multi_hop"
+    ]
+  },
+  {
+    "query_id": "q-22",
+    "query": "Did search-indexer crash due to running out of memory?",
+    "metadata_filters": {
+      "environment": "staging"
+    },
+    "start_time": null,
+    "end_time": null,
+    "relevant_record_ids": [
+      "inc-025"
+    ],
+    "ground_truth": "Yes, in staging the search-indexer container was terminated by OOMKiller (exit code 137) during a bulk embedding import.",
+    "tags": [
+      "semantic",
+      "metadata_filter"
+    ]
+  },
+  {
+    "query_id": "q-23",
+    "query": "Why did the notification queue spike late on December 19?",
+    "metadata_filters": {
+      "environment": "prod"
+    },
+    "start_time": "2026-12-19T18:00:00Z",
+    "end_time": "2026-12-19T20:00:00Z",
+    "relevant_record_ids": [
+      "inc-026",
+      "inc-027",
+      "inc-028"
+    ],
+    "ground_truth": "The api-gateway Redis rate-limiter hit maxmemory (OOM), triggering fail-open mode and allowing unthrottled traffic that spiked the notification-svc queue backlog to 42,000 items.",
+    "tags": [
+      "semantic",
+      "temporal_filter",
+      "multi_hop"
+    ]
+  },
+  {
+    "query_id": "q-25",
+    "query": "What caused search query p99 latency to exceed the 500ms SLA on December 19?",
+    "metadata_filters": {
+      "environment": "prod"
+    },
+    "start_time": "2026-12-19T21:00:00Z",
+    "end_time": "2026-12-19T22:00:00Z",
+    "relevant_record_ids": [
+      "inc-029",
+      "inc-030"
+    ],
+    "ground_truth": "Search query p99 latency degraded to 2400ms (above the 500ms SLA) due to 82% CPU CFS throttling on worker-eu1-04 during concurrent reindexing.",
+    "tags": [
+      "semantic",
+      "temporal_filter",
+      "multi_hop"
+    ]
+  },
+  {
+    "query_id": "q-27",
+    "query": "Why was there no valid nightly backup for db-primary-eu1 on December 20?",
+    "metadata_filters": {
+      "service": "inventory-db"
+    },
+    "start_time": "2026-12-20T02:30:00Z",
+    "end_time": "2026-12-20T03:30:00Z",
+    "relevant_record_ids": [
+      "inc-031",
+      "inc-032"
+    ],
+    "ground_truth": "No valid nightly backup completed within 24h for db-primary-eu1 because the S3 upload failed with AccessDenied (IAM role backup-writer missing s3:PutObject).",
+    "tags": [
+      "semantic",
+      "temporal_filter",
+      "metadata_filter",
+      "multi_hop"
+    ]
+  },
+  {
+    "query_id": "q-29",
+    "query": "Why did MFA TOTP rejections spike to 28% on auth-node-03?",
+    "metadata_filters": {
+      "environment": "prod"
+    },
+    "start_time": "2026-12-20T07:00:00Z",
+    "end_time": "2026-12-20T07:30:00Z",
+    "relevant_record_ids": [
+      "inc-033",
+      "inc-034"
+    ],
+    "ground_truth": "A +142s NTP clock drift on auth-node-03 caused a 28% MFA TOTP rejection rate.",
+    "tags": [
+      "semantic",
+      "temporal_filter",
+      "multi_hop"
+    ]
+  },
+  {
+    "query_id": "q-31",
+    "query": "What incident hit payment-gateway on December 20?",
+    "metadata_filters": {
+      "environment": "prod"
+    },
+    "start_time": "2026-12-20T00:00:00Z",
+    "end_time": "2026-12-20T23:59:59Z",
+    "relevant_record_ids": [
+      "inc-035",
+      "inc-036"
+    ],
+    "ground_truth": "On December 20, payment-gateway could not reach adyen_eu due to an expired TLS certificate (ERR_TLS_CERT_EXPIRED), making checkout unavailable.",
+    "tags": [
+      "temporal_filter",
+      "metadata_filter",
+      "lexical"
+    ]
+  },
+  {
+    "query_id": "q-32",
+    "query": "Which payment provider did customer checkout fall back to on December 20?",
+    "metadata_filters": {
+      "environment": "prod"
+    },
+    "start_time": "2026-12-20T09:00:00Z",
+    "end_time": "2026-12-20T10:00:00Z",
+    "relevant_record_ids": [
+      "inc-037"
+    ],
+    "ground_truth": "Customer checkout fell back to the secondary payment provider stripe_eu.",
+    "tags": [
+      "semantic",
+      "temporal_filter",
+      "metadata_filter"
+    ]
+  },
+  {
+    "query_id": "q-33",
+    "query": "Why did recommendation-svc switch to cached popular items on December 20?",
+    "metadata_filters": {
+      "environment": "prod"
+    },
+    "start_time": "2026-12-20T12:00:00Z",
+    "end_time": "2026-12-20T13:00:00Z",
+    "relevant_record_ids": [
+      "inc-038",
+      "inc-039"
+    ],
+    "ground_truth": "recommendation-svc opened its circuit breaker for model-server-v2 after a 50% error rate over 60s and fell back to serving cached popular items.",
+    "tags": [
+      "semantic",
+      "temporal_filter",
+      "multi_hop"
+    ]
+  },
+  {
+    "query_id": "q-35",
+    "query": "Why were webhook deliveries to partner_alpha rejected with HTTP 401?",
+    "metadata_filters": {
+      "environment": "dev"
+    },
+    "start_time": "2026-12-20T16:00:00Z",
+    "end_time": "2026-12-20T17:00:00Z",
+    "relevant_record_ids": [
+      "inc-040",
+      "inc-041"
+    ],
+    "ground_truth": "In dev, webhook deliveries to partner_alpha were rejected with HTTP 401 Invalid HMAC signature while hmac-partner-alpha was nearing expiration and required rotation.",
+    "tags": [
+      "semantic",
+      "temporal_filter",
+      "metadata_filter",
+      "multi_hop"
     ]
   }
 ]

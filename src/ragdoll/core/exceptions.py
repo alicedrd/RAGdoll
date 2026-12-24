@@ -156,6 +156,10 @@ class OtherGeneratorError(AppException):
     def __init__(self, msg: str = ""):
         super().__init__(msg)
         
+## AGENT EXCEPTIONS
+class ToolCallingError(AppException):
+    status_code = status.HTTP_500_INTERNAL_SERVER_ERROR
+        
 ## EVAL ERRORS
 class RetrievalEvalError(AppException):
     pass
