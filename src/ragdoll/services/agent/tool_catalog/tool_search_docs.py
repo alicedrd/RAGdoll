@@ -4,7 +4,7 @@ from typing import Any, override
 from pydantic import BaseModel
 
 from ragdoll.core.exceptions import ToolCallingError
-from ragdoll.models.agent.tool_result import ToolResult
+from ragdoll.models.agent.tools import ToolResult
 from ragdoll.services.agent.tool_catalog.base_tool import BaseTool
 from ragdoll.services.rag import RagEngine
 from ragdoll.types import DocumentType
@@ -50,6 +50,7 @@ class SearchDocsTool(BaseTool):
             
             return ToolResult(
                 success=True,
+                name=self.name,
                 data=results,
                 error=None
             )
@@ -58,6 +59,7 @@ class SearchDocsTool(BaseTool):
             
             return ToolResult(
                 success=False,
+                name=self.name,
                 data=None,
                 error="An error occurred while searching application docs"
             )

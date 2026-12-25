@@ -1,4 +1,5 @@
 from ragdoll.core.exceptions import ToolCallingError
+from ragdoll.models.agent.tools import ToolDefinition
 from ragdoll.services.agent.tool_catalog.base_tool import BaseTool
 
 
@@ -21,3 +22,6 @@ class ToolRegistry:
 
     def get_all(self) -> list[BaseTool]:
         return list(self._tools.values())
+    
+    def get_definitions(self) -> list[ToolDefinition]:
+        return [t.to_definition() for t in self._tools.values()]

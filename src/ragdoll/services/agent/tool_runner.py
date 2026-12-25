@@ -4,7 +4,7 @@ from typing import Any
 from pydantic import ValidationError
 
 from ragdoll.core.exceptions import ToolCallingError
-from ragdoll.models.agent.tool_result import ToolResult
+from ragdoll.models.agent.tools import ToolResult
 from ragdoll.services.agent.tool_registry import ToolRegistry
 
 logger = logging.getLogger(__name__)
@@ -30,12 +30,14 @@ class ToolRunner:
         except ValidationError as exc:
             result = ToolResult(
                 success=False,
+                name=name,
                 error=f"Invalid tool arguments: {exc}",
             )
 
         except ToolCallingError as e:
             result = ToolResult(
                 success=False,
+                name=name,
                 error=str(e)
             )
 

@@ -2,7 +2,7 @@ from abc import ABC, abstractmethod
 
 from pydantic import BaseModel
 
-from ragdoll.models.agent.tool_result import ToolResult
+from ragdoll.models.agent.tools import ToolDefinition, ToolResult
 
 
 class BaseTool(ABC):
@@ -27,6 +27,13 @@ class BaseTool(ABC):
     @abstractmethod
     def args_schema(self) -> type[BaseModel]:
         pass
+    
+    def to_definition(self) -> ToolDefinition:
+        return ToolDefinition(
+            name=self.name,
+            description=self.description,
+            args_schema=self.args_schema.model_json_schema()
+        )
 
     @abstractmethod
     def execute(self, args: BaseModel) -> ToolResult:
