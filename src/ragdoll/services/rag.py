@@ -2,12 +2,15 @@
 
 import io
 import logging
+from re import S
+import time
 import token
 from collections.abc import Sequence
 from dataclasses import dataclass
 from unittest.mock import Base
 from uuid import uuid4
 
+import durationpy
 from sqlalchemy import select
 from sqlalchemy.exc import NoResultFound
 from sqlalchemy.orm import Session
@@ -88,7 +91,6 @@ class RagEngine:
             self._tool_registry = ToolRegistry()
             self._register_tools()
             self._tool_runner = ToolRunner(registry=self._tool_registry)
-            self._agent_tracer = AgentTracer()
             
     def _register_tools(self) -> None:
         self._tool_registry.register(SearchDocsTool(self))
@@ -305,45 +307,67 @@ class RagEngine:
         start_time: float | None = None,
         end_time: float | None = None
     ) -> DiagnosisPipelineOutput:
-        if self.agent_enabled:
-            if metadata_filters or start_time or end_time:
-                logger.warning("filters applied to generate_diagnosis even though agent mode is enabled : ignoring them")
+        evidence_logs: list[SearchResElement] = []
+        evidence_docs: list[SearchResElement] = []
+        tracer = AgentTracer()
+        
+        try:
+            if self.agent_enabled:
+                if metadata_filters or start_time or end_time:
+                    logger.warning("filters applied to generate_diagnosis even though agent mode is enabled : ignoring them")
+                
+                loop = AgentLoop(
+                    generator=self._generator,
+                    tracer=tracer,
+                    tool_registry=self._tool_registry,
+                    tool_runner=self._tool_runner,
+                    max_loop_iterations=self.max_agent_loop_iterations
+                )
+                final_state = loop.run(question, system_prompt="")
+                evidence_logs = final_state.evidence_logs
+                evidence_docs = final_state.evidence_docs
+            else:
+                evidence_logs = self._log_retriever.search(
+                    question, 
+                    nb_results=top_k,
+                    metadata_filters=metadata_filters,
+                    start_time=start_time,
+                    end_time=end_time 
+                )
             
-            # loop = AgentLoop(
-            #     generator=self._generator,
-            #     tracer=self._agent_tracer,
-            #     tool_registry=self._tool_registry,
-            #     tool_runner=self._tool_runner,
-            #     max_loop_iterations=self.max_agent_loop_iterations
-            # )
-            # final_state = loop.run(question, system_prompt="")
-        
-        results = self._log_retriever.search(
-            question, 
-            nb_results=top_k,
-            metadata_filters=metadata_filters,
-            start_time=start_time,
-            end_time=end_time 
-        )
-        
-        
-        context = self._context_builder.build(question, results)
-        raw_diagnosis = self._generator.generate_diagnosis(context)
+            context = self._context_builder.build(question, evidence_logs=evidence_logs, evidence_docs=evidence_docs)
+            t0 = time.perf_counter()
+            raw_diagnosis = self._generator.generate_diagnosis(context)
+            llm_call_duration = time.perf_counter() - t0
+            if tracer:
+                tracer.record(
+                    "llm_called", 
+                    model=self._generator.get_model_name(),
+                    tokens=context.token_count, 
+                    duration=llm_call_duration
+                )
 
-        # translates 1, 2 indexes to real record ids
-        resolved = self._resolve_evidence_ids(
-            raw_diagnosis.evidence_indices,
-            context.used_results,
-        )
+            # translates 1, 2 indexes to real record ids
+            resolved = self._resolve_evidence_ids(
+                raw_diagnosis.evidence_indices,
+                context.used_results,
+            )
 
-        data = raw_diagnosis.model_dump(exclude={"evidence_indices"})
-        data["evidences"] = resolved
+            data = raw_diagnosis.model_dump(exclude={"evidence_indices"})
+            data["evidences"] = resolved
 
-        # if insufficient_evidence=True, confidence is necessarily low
-        if raw_diagnosis.insufficient_evidence:
-            data["confidence"] = DiagnosisConfidence.LOW
+            # if insufficient_evidence=True, confidence is necessarily low
+            if raw_diagnosis.insufficient_evidence:
+                data["confidence"] = DiagnosisConfidence.LOW
 
-        diagnosis = IncidentDiagnosis.model_validate(data)
+            diagnosis = IncidentDiagnosis.model_validate(data)
+        except Exception as e:
+            if tracer:
+                tracer.record("agent_failed", error=str(e))
+            raise
+
+        if tracer:
+            tracer.record("agent_completed", diagnosis=diagnosis)
 
         if session is not None:
             query_record = QueryRecord(
@@ -365,7 +389,7 @@ class RagEngine:
         return DiagnosisPipelineOutput(
             diagnosis=diagnosis,
             used_results=context.used_results,
-            retrieved_results=results
+            retrieved_results=[*evidence_logs, *evidence_docs]
         )
 
     # ask for a simple text answer to the RAG
