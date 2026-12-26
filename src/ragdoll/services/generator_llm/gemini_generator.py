@@ -129,6 +129,7 @@ class GeminiGenerator(BaseGenerator):
         config = genai.types.GenerateContentConfig(
             system_instruction=context.system_prompt,
             temperature=self._TEMPERATURE,
+            automatic_function_calling=genai.types.AutomaticFunctionCallingConfig(disable=True),
             **(
                 {"response_mime_type": "application/json", "response_schema": response_schema}
                 if response_schema is not None
@@ -297,6 +298,7 @@ class GeminiGenerator(BaseGenerator):
         config = genai.types.GenerateContentConfig(
             system_instruction=system_prompt,
             temperature=self._TEMPERATURE,
+            automatic_function_calling=genai.types.AutomaticFunctionCallingConfig(disable=True),
             **({"tools": gemini_tools} if gemini_tools else {})
         )
         contents = self._message_history_to_gemini_contents(message_history)
