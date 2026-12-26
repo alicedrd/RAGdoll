@@ -6,6 +6,7 @@ from ragdoll.core.exceptions import ContextBuildError, TokenBudgetExceeded
 from ragdoll.models.api.llm_context import BuiltContext
 from ragdoll.models.api.search import SearchResElement
 from ragdoll.services.generator_llm.base_generator import BaseGenerator
+from ragdoll.utils import current_timestamp_str
 
 logger = logging.getLogger(__name__)
 
@@ -70,7 +71,14 @@ class ContextBuilder:
 
     def _build_user_prompt(self, query: str, formatted_extracts: list[str]) -> str:
         evidence_block = "\n\n---\n\n".join(formatted_extracts)
-        return f"Extracts:\n{evidence_block}\n\nQuestion:\n{query}"
+        return (
+            f"Extracts:\n{evidence_block}\n\n"
+            # for queries like "what happened with payment yesterday",
+            # the LLM needs to know which log events timestamps "yesterday"
+            # is related to
+            f"Current date (UTC):\n{current_timestamp_str()}\n\n"
+            f"Question:\n{query}"
+        )
         
     def build(
         self,

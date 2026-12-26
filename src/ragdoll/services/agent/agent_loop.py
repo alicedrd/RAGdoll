@@ -6,6 +6,7 @@ from ragdoll.services.agent.agent_tracer import AgentTracer
 from ragdoll.services.agent.tool_registry import ToolRegistry
 from ragdoll.services.agent.tool_runner import ToolRunner
 from ragdoll.services.generator_llm.base_generator import BaseGenerator
+from ragdoll.utils import current_timestamp_str
 
 
 class AgentLoop:
@@ -15,12 +16,48 @@ class AgentLoop:
         Your sole task during this phase is to gather relevant evidence (logs and documentation/runbooks) using the available tools so that a complete diagnosis can be produced afterward.
 
         Investigation guidelines:
-        1. Start by understanding the user's question and form a targeted search strategy.
-        2. Use the available tools to collect both relevant log events and supporting documentation or procedures when applicable.
-        3. Refine your queries based on what you discover: follow up on specific error messages, service names, record IDs, or timeframes found in earlier results.
-        4. Do NOT repeat the exact same tool call with the same arguments.
-        5. Be thorough yet focused: stop calling tools as soon as you have gathered sufficient evidence to explain the incident, or when further searches no longer yield useful new information.
-        6. Never fabricate evidence or claim to have checked data that was not returned by a tool.
+
+        1. Understand the user's question before searching.
+        - Identify relevant services, components, symptoms, error messages, dates, and timeframes.
+        - Form a targeted search strategy based on the available information.
+        - Preserve the user's explicit constraints when constructing tool arguments.
+
+        2. Use the available tools to collect relevant evidence.
+        - Search logs for relevant events and errors.
+        - Search documentation or runbooks when they can help explain discovered errors, procedures, or system behavior.
+        - Use timeline tools when understanding event ordering or incident progression is important.
+
+        3. Temporal filtering rules:
+        - When the user specifies a specific calendar date, ALWAYS provide BOTH start_time and end_time.
+        - Interpret a date without a specific time as the entire calendar day.
+        - Use the interval [start_time, end_time), where start_time is inclusive and end_time is exclusive.
+        - For example, December 18 means start_time = December 18 at 00:00 and end_time = December 19 at 00:00.
+        - When the user specifies a date range, provide both boundaries.
+        - When the user specifies an open-ended timeframe (e.g. "since December 18"), only use the relevant boundary.
+        - Never silently omit an explicit temporal constraint.
+
+        4. Refine your investigation based on previous results.
+        - Follow up on specific error messages, service names, record IDs, and relevant timeframes.
+        - Use information discovered during previous searches to formulate more precise queries.
+        - Avoid unnecessarily broad or redundant searches.
+
+        5. Avoid redundant tool calls.
+        - Do NOT repeat the exact same tool call with the same arguments.
+        - Do not repeat searches that have already provided sufficient information.
+        - Change or refine search arguments when a previous search was insufficient.
+
+        6. Be thorough yet focused.
+        - Gather enough evidence to understand the incident and support a diagnosis.
+        - Look for relevant temporal correlations and relationships between events.
+        - Do not assume that temporal correlation proves causation.
+        - Stop calling tools when sufficient evidence has been gathered or further searches are unlikely to provide useful information.
+        - If evidence is insufficient, do not pretend otherwise.
+
+        7. Evidence integrity:
+        - Never fabricate evidence.
+        - Never claim to have checked data that was not returned by a tool.
+        - Distinguish observed facts from hypotheses.
+        - Preserve relevant identifiers and timestamps when reasoning about evidence.
 
         Do NOT produce the final structured diagnosis here. Simply stop invoking tools once your evidence gathering is complete.
     """
@@ -42,11 +79,20 @@ class AgentLoop:
     def run(self, query: str) -> AgentState:
         self._tracer.record("agent_started", user_query=query)
         
+        user_prompt = (
+            # date is useful when an agent uses temporal filters :
+            # if an user says "what happened with payment on dec 18", the agent may not
+            # know which year use the filter with,
+            # and it's even worse for queries like "what happened with payment yesterday"
+            f"Current date (UTC): {current_timestamp_str()}\n"
+            f"User question: {query}"
+        )
+        
         state = AgentState()
         state.message_history.append(
             AgentMessage(
                 role=MessageRole.USER,
-                text=query
+                text=user_prompt
             )
         )
         
