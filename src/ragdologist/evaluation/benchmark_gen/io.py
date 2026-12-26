@@ -2,7 +2,12 @@ import json
 import re
 from pathlib import Path
 
-from ragdologist.evaluation.benchmark_gen.models import Scenario, StackContext
+from ragdologist.evaluation.benchmark_gen.models import (
+    Scenario,
+    ScenarioIncidentLogs,
+    ScenarioSchedule,
+    StackContext,
+)
 
 _SCENARIO_ID_RE = re.compile(r"^scn-(\d+)$")
 
@@ -70,6 +75,70 @@ def save_scenario(scenario: Scenario, scenarios_dir: Path, *, overwrite: bool = 
     payload = scenario.model_dump(mode="json")
     target.write_text(
         json.dumps(payload, indent=2, ensure_ascii=False) + "\n",
+        encoding="utf-8",
+    )
+    return target
+
+
+def format_incident_record_id(scenario_id: str, seq: int) -> str:
+    if seq < 1:
+        raise ValueError(f"Record sequence number must be >= 1, got {seq}")
+    return f"inc-{scenario_id}-{seq:03d}"
+
+
+def load_schedule(path: Path) -> ScenarioSchedule:
+    raw = path.read_text(encoding="utf-8")
+    return ScenarioSchedule.model_validate_json(raw)
+
+
+def save_schedule(schedule: ScenarioSchedule, path: Path) -> Path:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(
+        json.dumps(schedule.model_dump(mode="json"), indent=2, ensure_ascii=False) + "\n",
+        encoding="utf-8",
+    )
+    return path
+
+
+def incident_logs_path(incident_logs_dir: Path, scenario_id: str) -> Path:
+    return incident_logs_dir / f"{scenario_id}.json"
+
+
+def load_incident_logs(path: Path) -> ScenarioIncidentLogs:
+    raw = path.read_text(encoding="utf-8")
+    return ScenarioIncidentLogs.model_validate_json(raw)
+
+
+def load_all_incident_logs(incident_logs_dir: Path) -> list[ScenarioIncidentLogs]:
+    if not incident_logs_dir.exists():
+        return []
+    items: list[ScenarioIncidentLogs] = []
+    seen_ids: set[str] = set()
+    for path in sorted(incident_logs_dir.glob("*.json")):
+        item = load_incident_logs(path)
+        if item.scenario_id in seen_ids:
+            raise BenchmarkIOError(
+                f"Duplicate scenario_id '{item.scenario_id}' found in {path}"
+            )
+        seen_ids.add(item.scenario_id)
+        items.append(item)
+    return items
+
+
+def save_incident_logs(
+    logs: ScenarioIncidentLogs,
+    incident_logs_dir: Path,
+    *,
+    overwrite: bool = False,
+) -> Path:
+    incident_logs_dir.mkdir(parents=True, exist_ok=True)
+    target = incident_logs_path(incident_logs_dir, logs.scenario_id)
+    if target.exists() and not overwrite:
+        raise BenchmarkIOError(
+            f"Incident logs file already exists: {target}. Pass overwrite=True to replace it."
+        )
+    target.write_text(
+        json.dumps(logs.model_dump(mode="json"), indent=2, ensure_ascii=False) + "\n",
         encoding="utf-8",
     )
     return target

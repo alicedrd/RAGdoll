@@ -1,28 +1,29 @@
 {
-  "title": "Routine Scheduled Product Catalog Sync and Search Index Incremental Refresh",
-  "description": "A scheduled routine maintenance job where search-indexer pulls incremental inventory and metadata changes from catalog-svc to update its vector and full-text search indexes in the staging environment.",
   "category": "normal_operation",
   "complexity": "moderate",
   "environment": "staging",
   "services": [
-    "api-gateway",
     "catalog-svc",
-    "search-indexer"
+    "search-indexer",
+    "recommendation-svc",
+    "inventory-db"
   ],
-  "incident_context": "Staging cron trigger fires the nightly incremental indexing task. search-indexer connects to catalog-svc to fetch modified SKUs and prices, updating local search caches without any error or performance degradation.",
-  "expected_behavior": "search-indexer successfully retrieves catalog updates via catalog-svc, processes vector embeddings, and commits index updates while api-gateway continues routing regular shopper traffic smoothly.",
-  "temporal_pattern": "Occurs nightly at 02:00 UTC with a duration of approximately 15 minutes, showing predictable CPU usage ticks and normal cache access patterns.",
+  "incident_context": "Routine background indexing job triggered in the staging environment where search-indexer polls catalog-svc for incremental updates, subsequently updating the vector and full-text indices while recommendation-svc refreshes its personalized cache. All operations execute within normal thresholds without impacting user-facing API gateway routing or database connection pool limits.",
+  "description": "A scheduled background synchronization job runs in the staging environment. The search-indexer service requests updated product metadata from catalog-svc using pagination. Once fetched, it computes batch embeddings and commits updates to its local vector index. Concurrently, recommendation-svc queries catalog-svc for recent price changes to reconcile cached recommendations against inventory-db. CPU usage on catalog-svc rises moderately by fifteen percent for a short duration, but response latency remains well below SLAs.",
+  "expected_behavior": "Background synchronization completes successfully within the standard execution window. Catalog-svc processes the incremental read requests without connection pool exhaustion, search-indexer successfully updates the search indices, and recommendation-svc safely refreshes cache keys. No client-facing errors or timeouts occur across any gateway or dependent service.",
+  "temporal_pattern": "Routine scheduled cron execution starting on the hour, sustained moderate CPU utilization for approximately ten minutes, followed by a clean return to baseline idle metrics.",
   "has_recovery": true,
   "is_incident": false,
+  "title": "catalog-svc routine incremental metadata synchronization and search-indexer batch vector indexing routine in staging",
   "schema_version": "1.0",
   "scenario_id": "scn-020",
-  "review_status": "pending",
-  "review_notes": null,
+  "review_status": "rejected",
+  "review_notes": "Duplicate of scn-005/scn-025 (catalog-svc -> search-indexer sync).",
   "generation_metadata": {
     "model": "gemini-2.5-flash",
-    "prompt_version": "v1.1",
-    "generated_at": "2026-12-26T18:14:24.340202Z",
-    "temperature": 0.2,
+    "prompt_version": "v1.2",
+    "generated_at": "2026-12-26T19:07:00.936898Z",
+    "temperature": 0.8,
     "stack_name": "acme-commerce",
     "stack_version": "1.0.67"
   }

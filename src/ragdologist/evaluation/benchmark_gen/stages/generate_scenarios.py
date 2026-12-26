@@ -44,6 +44,10 @@ def _validate_draft_consistency(draft: ScenarioDraft, stack: StackContext) -> No
         raise ValueError(
             "Scenario with category 'normal_operation' must have is_incident=False"
         )
+    if draft.category == ScenarioCategory.NORMAL_OPERATION and draft.has_recovery:
+        raise ValueError(
+            "Scenario with category 'normal_operation' must have has_recovery=False"
+        )
     if draft.category != ScenarioCategory.NORMAL_OPERATION and not draft.is_incident:
         raise ValueError(
             f"Scenario with category '{draft.category.value}' must have is_incident=True"

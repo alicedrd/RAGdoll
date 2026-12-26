@@ -1,27 +1,28 @@
 {
-  "title": "Routine Scheduled Product Catalog Metadata Refresh and Search Index Synchronization",
-  "description": "A scheduled background cron job executes an incremental product catalog metadata and stock availability sync between catalog-svc and search-indexer, updating semantic search vectors without affecting user-facing traffic.",
   "category": "normal_operation",
   "complexity": "simple",
   "environment": "prod",
   "services": [
     "catalog-svc",
-    "search-indexer"
+    "search-indexer",
+    "inventory-db"
   ],
-  "incident_context": "Routine cron job triggered at 03:00 UTC reads modified product records from catalog-svc and pushes batch upserts to search-indexer to keep full-text and vector embeddings aligned with current inventory and pricing.",
-  "expected_behavior": "catalog-svc processes batch queries efficiently against inventory-db while search-indexer ingests records incrementally, logging successful chunk commits without raising error rates or increasing end-user API latency at the api-gateway.",
-  "temporal_pattern": "Occurs daily at 03:00 UTC lasting approximately 8 minutes.",
-  "has_recovery": true,
+  "incident_context": "Routine background synchronization task running during off-peak hours where catalog-svc emits incremental product metadata updates consumed by search-indexer to maintain search index freshness.",
+  "description": "During scheduled low-traffic hours, catalog-svc executes its normal incremental sync cron job, querying inventory-db for recent product modifications and publishing delta payloads to search-indexer over HTTP. search-indexer successfully ingests the batches and updates local full-text search indexes with zero error rates or latency anomalies.",
+  "expected_behavior": "catalog-svc completes the incremental batch query against inventory-db within standard query thresholds, and search-indexer ingests and commits the document updates smoothly without triggering api-gateway rate limits, client errors, or resource exhaustion.",
+  "temporal_pattern": "Short-duration periodic execution lasting approximately four minutes, occurring reliably once every hour with steady resource utilization and immediate completion.",
+  "has_recovery": false,
   "is_incident": false,
+  "title": "catalog-svc routine incremental metadata synchronization and search-indexer batch vector indexing routine in prod",
   "schema_version": "1.0",
   "scenario_id": "scn-025",
-  "review_status": "pending",
-  "review_notes": null,
+  "review_status": "approved",
+  "review_notes": "Edited: set has_recovery=False and added inventory-db to services.",
   "generation_metadata": {
     "model": "gemini-2.5-flash",
-    "prompt_version": "v1.1",
-    "generated_at": "2026-12-26T18:15:02.017357Z",
-    "temperature": 0.2,
+    "prompt_version": "v1.2",
+    "generated_at": "2026-12-26T19:07:10.663606Z",
+    "temperature": 0.8,
     "stack_name": "acme-commerce",
     "stack_version": "1.0.67"
   }

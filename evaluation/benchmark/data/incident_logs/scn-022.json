@@ -1,0 +1,150 @@
+{
+  "schema_version": "1.0",
+  "scenario_id": "scn-022",
+  "environment": "prod",
+  "window_start": "2026-12-10T22:48:00Z",
+  "window_end": "2026-12-10T23:03:00Z",
+  "review_status": "approved",
+  "review_notes": null,
+  "generation_metadata": {
+    "model": "gemini-2.5-flash",
+    "prompt_version": "v1.0",
+    "generated_at": "2026-12-26T19:21:59.088495Z",
+    "temperature": 0.4,
+    "stack_name": "acme-commerce",
+    "stack_version": "1.0.67"
+  },
+  "records": [
+    {
+      "record_id": "inc-scn-022-001",
+      "scenario_id": "scn-022",
+      "environment": "prod",
+      "phase": "symptom",
+      "event": {
+        "timestamp": "2026-12-10T22:48:15Z",
+        "service": "api-gateway",
+        "severity": "INFO",
+        "message": "Incoming mobile traffic surge detected from EU storefront, active connections exceed 15000/s",
+        "metadata": {
+          "active_conns": 15420,
+          "region": "eu-west-1"
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-022-002",
+      "scenario_id": "scn-022",
+      "environment": "prod",
+      "phase": "symptom",
+      "event": {
+        "timestamp": "2026-12-10T22:50:30Z",
+        "service": "catalog-svc",
+        "severity": "WARNING",
+        "message": "High query latency detected for product inventory listing endpoint /api/v2/catalog/availability",
+        "metadata": {
+          "latency_ms": 1450.5,
+          "endpoint": "/api/v2/catalog/availability"
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-022-003",
+      "scenario_id": "scn-022",
+      "environment": "prod",
+      "phase": "error",
+      "event": {
+        "timestamp": "2026-12-10T22:53:12Z",
+        "service": "inventory-db",
+        "severity": "ERROR",
+        "message": "Sequential scan execution on inventory table due to unindexed relational filters in query",
+        "metadata": {
+          "query_duration_ms": 3800,
+          "sql_state": "57014",
+          "table_name": "inventory"
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-022-004",
+      "scenario_id": "scn-022",
+      "environment": "prod",
+      "phase": "error",
+      "event": {
+        "timestamp": "2026-12-10T22:55:40Z",
+        "service": "catalog-svc",
+        "severity": "ERROR",
+        "message": "Worker thread pool saturated, request queue length exceeded limit waiting for inventory-db",
+        "metadata": {
+          "queue_length": 250,
+          "active_threads": 64,
+          "error_code": "POOL_SATURATED"
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-022-005",
+      "scenario_id": "scn-022",
+      "environment": "prod",
+      "phase": "consequence",
+      "event": {
+        "timestamp": "2026-12-10T22:57:05Z",
+        "service": "api-gateway",
+        "severity": "ERROR",
+        "message": "Upstream timeout reached while proxying request to catalog-svc, returning HTTP 504",
+        "metadata": {
+          "status_code": 504,
+          "upstream_latency_ms": 5002,
+          "request_id": "req-eu-99281a"
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-022-006",
+      "scenario_id": "scn-022",
+      "environment": "prod",
+      "phase": "retry",
+      "event": {
+        "timestamp": "2026-12-10T22:59:15Z",
+        "service": "catalog-svc",
+        "severity": "WARNING",
+        "message": "Retrying database connection pool acquisition after transient backend delay",
+        "metadata": {
+          "retry_attempt": 2,
+          "max_retries": 3
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-022-007",
+      "scenario_id": "scn-022",
+      "environment": "prod",
+      "phase": "recovery",
+      "event": {
+        "timestamp": "2026-12-10T23:01:20Z",
+        "service": "inventory-db",
+        "severity": "INFO",
+        "message": "Dynamic query hint applied and heavy analytical filters dropped, query performance restored",
+        "metadata": {
+          "query_duration_ms": 22,
+          "action": "optimize_filters"
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-022-008",
+      "scenario_id": "scn-022",
+      "environment": "prod",
+      "phase": "recovery",
+      "event": {
+        "timestamp": "2026-12-10T23:02:45Z",
+        "service": "api-gateway",
+        "severity": "INFO",
+        "message": "Upstream latency normalizes, HTTP 504 gateway timeout rate drops back to 0.0%",
+        "metadata": {
+          "status_code": 200,
+          "upstream_latency_ms": 35.4
+        }
+      }
+    }
+  ]
+}

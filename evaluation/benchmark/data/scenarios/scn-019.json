@@ -1,6 +1,4 @@
 {
-  "title": "Database Connection Pool Saturation and Cascading Timeout Across orders-svc and inventory-db in Production",
-  "description": "An unexpected surge in checkout requests exhausts the PostgreSQL connection pool in inventory-db, causing synchronous request thread blocking in orders-svc and resulting in cascading HTTP 504 Gateway Timeouts at the api-gateway layer.",
   "category": "multi_service_failure",
   "complexity": "simple",
   "environment": "prod",
@@ -9,20 +7,22 @@
     "orders-svc",
     "inventory-db"
   ],
-  "incident_context": "At 14:22 UTC, marketing pushed a flash sale notification causing a 300 percent spike in traffic to the checkout flow. The orders-svc rapidly consumed all available connections in the inventory-db connection pool. Subsequent incoming requests from api-gateway queued up waiting for database connections, exceeding the gateway read timeout and triggering widespread customer-facing errors.",
-  "expected_behavior": "orders-svc should gracefully shed load or return immediate rate-limit/busy responses when the inventory-db connection pool is exhausted, and inventory-db should handle peak concurrent connections without locking up the transaction queue.",
-  "temporal_pattern": "Sudden onset starting at 14:22 UTC following the flash sale notification, sustaining high error rates for 18 minutes until database connection limits were temporarily increased and traffic was throttled at the api-gateway.",
+  "incident_context": "An unexpected spike in checkout traffic caused inventory-db connection pool saturation, which immediately blocked transaction coordination threads in orders-svc and led to HTTP 504 gateway timeouts at the api-gateway layer.",
+  "description": "During a flash sale event, orders-svc experienced severe thread blocking as database connection acquisition requests queued up behind exhausted connection limits on inventory-db. As orders-svc workers stalled waiting for query execution, upstream requests from api-gateway breached configured timeout thresholds, resulting in widespread user-facing checkout failures and cascading error logs across all three connected components.",
+  "expected_behavior": "orders-svc should maintain a bounded connection queue with fast-fail circuit breakers, and inventory-db should handle peak concurrent connections gracefully without stalling inbound checkout transactions.",
+  "temporal_pattern": "Sudden onset right after promotional notification dispatch, sustained request queuing and gateway timeouts for approximately 12 minutes, followed by rapid recovery once traffic subsided and connection pools drained.",
   "has_recovery": true,
   "is_incident": true,
+  "title": "inventory-db connection pool exhaustion cascading into orders-svc checkout stalls and api-gateway gateway timeouts in prod",
   "schema_version": "1.0",
   "scenario_id": "scn-019",
-  "review_status": "pending",
-  "review_notes": null,
+  "review_status": "rejected",
+  "review_notes": "Duplicate of scn-004 (inventory-db connection pool exhaustion cascading to orders-svc in prod).",
   "generation_metadata": {
     "model": "gemini-2.5-flash",
-    "prompt_version": "v1.1",
-    "generated_at": "2026-12-26T18:14:19.835542Z",
-    "temperature": 0.2,
+    "prompt_version": "v1.2",
+    "generated_at": "2026-12-26T19:06:59.219982Z",
+    "temperature": 0.8,
     "stack_name": "acme-commerce",
     "stack_version": "1.0.67"
   }

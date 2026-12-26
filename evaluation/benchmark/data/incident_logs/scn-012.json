@@ -1,0 +1,228 @@
+{
+  "schema_version": "1.0",
+  "scenario_id": "scn-012",
+  "environment": "dev",
+  "window_start": "2026-12-04T22:57:00Z",
+  "window_end": "2026-12-04T23:57:00Z",
+  "review_status": "approved",
+  "review_notes": null,
+  "generation_metadata": {
+    "model": "gemini-2.5-flash",
+    "prompt_version": "v1.0",
+    "generated_at": "2026-12-26T19:21:41.067390Z",
+    "temperature": 0.4,
+    "stack_name": "acme-commerce",
+    "stack_version": "1.0.67"
+  },
+  "records": [
+    {
+      "record_id": "inc-scn-012-001",
+      "scenario_id": "scn-012",
+      "environment": "dev",
+      "phase": "symptom",
+      "event": {
+        "timestamp": "2026-12-04T22:57:15Z",
+        "service": "analytics-svc",
+        "severity": "INFO",
+        "message": "Initiating scheduled bulk analytics ingestion and KPI aggregation batch job",
+        "metadata": {
+          "job_id": "batch_analytics_9912",
+          "batch_size": 50000
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-012-002",
+      "scenario_id": "scn-012",
+      "environment": "dev",
+      "phase": "symptom",
+      "event": {
+        "timestamp": "2026-12-04T22:58:30Z",
+        "service": "inventory-db",
+        "severity": "WARNING",
+        "message": "Active PostgreSQL connection pool utilization reached 92 percent capacity",
+        "metadata": {
+          "active_connections": 184,
+          "max_connections": 200
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-012-003",
+      "scenario_id": "scn-012",
+      "environment": "dev",
+      "phase": "error",
+      "event": {
+        "timestamp": "2026-12-04T23:00:12Z",
+        "service": "analytics-svc",
+        "severity": "ERROR",
+        "message": "Database connection acquisition timeout while running bulk inventory aggregation query against inventory-db",
+        "metadata": {
+          "error_code": "CONN_TIMEOUT",
+          "pool_timeout_ms": 5000
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-012-004",
+      "scenario_id": "scn-012",
+      "environment": "dev",
+      "phase": "symptom",
+      "event": {
+        "timestamp": "2026-12-04T23:02:45Z",
+        "service": "recommendation-svc",
+        "severity": "WARNING",
+        "message": "Worker thread pool queue depth spike detected due to slow upstream dependency responses",
+        "metadata": {
+          "queue_depth": 142,
+          "thread_pool_active": 50
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-012-005",
+      "scenario_id": "scn-012",
+      "environment": "dev",
+      "phase": "error",
+      "event": {
+        "timestamp": "2026-12-04T23:05:20Z",
+        "service": "recommendation-svc",
+        "severity": "ERROR",
+        "message": "Synchronous cache miss fallback query blocked on inventory-db locks, thread blocking limit exceeded",
+        "metadata": {
+          "error_code": "THREAD_BLOCK",
+          "latency_ms": 8450
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-012-006",
+      "scenario_id": "scn-012",
+      "environment": "dev",
+      "phase": "consequence",
+      "event": {
+        "timestamp": "2026-12-04T23:08:10Z",
+        "service": "orders-svc",
+        "severity": "WARNING",
+        "message": "HTTP client connection pool exhausted while attempting synchronization with inventory-db and recommendation-svc",
+        "metadata": {
+          "available_pool_slots": 0,
+          "pending_requests": 78
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-012-007",
+      "scenario_id": "scn-012",
+      "environment": "dev",
+      "phase": "consequence",
+      "event": {
+        "timestamp": "2026-12-04T23:10:00Z",
+        "service": "api-gateway",
+        "severity": "ERROR",
+        "message": "Upstream service timeout while routing request for orders checkout flow to orders-svc",
+        "metadata": {
+          "status_code": 504,
+          "latency_ms": 15002,
+          "request_id": "req-uuid-8832-1101"
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-012-008",
+      "scenario_id": "scn-012",
+      "environment": "dev",
+      "phase": "consequence",
+      "event": {
+        "timestamp": "2026-12-04T23:12:33Z",
+        "service": "api-gateway",
+        "severity": "ERROR",
+        "message": "Widespread 504 Gateway Timeouts recorded across multiple route endpoints during peak dev load test",
+        "metadata": {
+          "error_rate_pct": 34.5,
+          "total_failed_requests": 1420
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-012-009",
+      "scenario_id": "scn-012",
+      "environment": "dev",
+      "phase": "retry",
+      "event": {
+        "timestamp": "2026-12-04T23:16:40Z",
+        "service": "analytics-svc",
+        "severity": "WARNING",
+        "message": "Retrying failed bulk ingestion batch after exponential backoff delay",
+        "metadata": {
+          "retry_attempt": 3,
+          "backoff_ms": 10000
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-012-010",
+      "scenario_id": "scn-012",
+      "environment": "dev",
+      "phase": "recovery",
+      "event": {
+        "timestamp": "2026-12-04T23:20:15Z",
+        "service": "inventory-db",
+        "severity": "INFO",
+        "message": "Idle connection reaper terminated 45 stale connections held by analytics-svc",
+        "metadata": {
+          "reaped_connections": 45,
+          "active_connections": 110
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-012-011",
+      "scenario_id": "scn-012",
+      "environment": "dev",
+      "phase": "recovery",
+      "event": {
+        "timestamp": "2026-12-04T23:25:00Z",
+        "service": "recommendation-svc",
+        "severity": "INFO",
+        "message": "Thread pool queue depth returning to normal levels as database lock contention clears",
+        "metadata": {
+          "queue_depth": 4,
+          "avg_latency_ms": 140
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-012-012",
+      "scenario_id": "scn-012",
+      "environment": "dev",
+      "phase": "recovery",
+      "event": {
+        "timestamp": "2026-12-04T23:30:45Z",
+        "service": "orders-svc",
+        "severity": "INFO",
+        "message": "HTTP client connection pool successfully refreshed and downstream response times stabilizing",
+        "metadata": {
+          "available_pool_slots": 50,
+          "latency_ms": 180
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-012-013",
+      "scenario_id": "scn-012",
+      "environment": "dev",
+      "phase": "recovery",
+      "event": {
+        "timestamp": "2026-12-04T23:45:10Z",
+        "service": "api-gateway",
+        "severity": "INFO",
+        "message": "Edge request routing error rates dropped to baseline levels following test suite completion",
+        "metadata": {
+          "status_code": 200,
+          "error_rate_pct": 0.01
+        }
+      }
+    }
+  ]
+}

@@ -1,0 +1,150 @@
+{
+  "schema_version": "1.0",
+  "scenario_id": "scn-007",
+  "environment": "prod",
+  "window_start": "2026-12-07T08:24:00Z",
+  "window_end": "2026-12-07T08:39:00Z",
+  "review_status": "approved",
+  "review_notes": null,
+  "generation_metadata": {
+    "model": "gemini-2.5-flash",
+    "prompt_version": "v1.0",
+    "generated_at": "2026-12-26T19:21:27.549585Z",
+    "temperature": 0.4,
+    "stack_name": "acme-commerce",
+    "stack_version": "1.0.67"
+  },
+  "records": [
+    {
+      "record_id": "inc-scn-007-001",
+      "scenario_id": "scn-007",
+      "environment": "prod",
+      "phase": "symptom",
+      "event": {
+        "timestamp": "2026-12-07T08:24:15Z",
+        "service": "search-indexer",
+        "severity": "INFO",
+        "message": "Initiated bulk document ingestion and semantic vector refresh batch with 150 concurrent threads",
+        "metadata": {
+          "batch_size": 15000,
+          "concurrent_workers": 150
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-007-002",
+      "scenario_id": "scn-007",
+      "environment": "prod",
+      "phase": "error",
+      "event": {
+        "timestamp": "2026-12-07T08:25:02Z",
+        "service": "catalog-svc",
+        "severity": "WARNING",
+        "message": "Connection pool worker slot saturation detected: 50/50 active connections occupied by search-indexer requests",
+        "metadata": {
+          "active_connections": 50,
+          "max_connections": 50,
+          "saturation_pct": 100.0
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-007-003",
+      "scenario_id": "scn-007",
+      "environment": "prod",
+      "phase": "consequence",
+      "event": {
+        "timestamp": "2026-12-07T08:26:10Z",
+        "service": "api-gateway",
+        "severity": "WARNING",
+        "message": "Upstream response latency degradation observed for catalog-svc requests, response time increased to 2850ms",
+        "metadata": {
+          "latency_ms": 2850,
+          "upstream_service": "catalog-svc",
+          "route": "/api/v1/catalog/products"
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-007-004",
+      "scenario_id": "scn-007",
+      "environment": "prod",
+      "phase": "consequence",
+      "event": {
+        "timestamp": "2026-12-07T08:27:45Z",
+        "service": "api-gateway",
+        "severity": "ERROR",
+        "message": "HTTP 504 Gateway Timeout encountered while waiting for upstream response from catalog-svc",
+        "metadata": {
+          "status_code": 504,
+          "client_ip": "203.0.113.42",
+          "request_id": "req-gw-991204"
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-007-005",
+      "scenario_id": "scn-007",
+      "environment": "prod",
+      "phase": "retry",
+      "event": {
+        "timestamp": "2026-12-07T08:31:20Z",
+        "service": "search-indexer",
+        "severity": "WARNING",
+        "message": "High request retry rate detected due to upstream connection resets and timeout errors from catalog-svc",
+        "metadata": {
+          "retry_attempt": 3,
+          "error_code": "ECONNRESET"
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-007-006",
+      "scenario_id": "scn-007",
+      "environment": "prod",
+      "phase": "recovery",
+      "event": {
+        "timestamp": "2026-12-07T08:35:10Z",
+        "service": "search-indexer",
+        "severity": "INFO",
+        "message": "Applying dynamic rate limiter to background worker thread pool to alleviate catalog-svc connection pressure",
+        "metadata": {
+          "new_concurrent_workers": 15,
+          "throttle_applied": true
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-007-007",
+      "scenario_id": "scn-007",
+      "environment": "prod",
+      "phase": "recovery",
+      "event": {
+        "timestamp": "2026-12-07T08:37:30Z",
+        "service": "catalog-svc",
+        "severity": "INFO",
+        "message": "Connection pool utilization returned to normal levels; available slots: 42/50",
+        "metadata": {
+          "active_connections": 8,
+          "max_connections": 50
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-007-008",
+      "scenario_id": "scn-007",
+      "environment": "prod",
+      "phase": "recovery",
+      "event": {
+        "timestamp": "2026-12-07T08:38:45Z",
+        "service": "api-gateway",
+        "severity": "INFO",
+        "message": "Upstream catalog-svc latency normalized to sub-50ms thresholds; HTTP 504 errors cleared",
+        "metadata": {
+          "latency_ms": 42,
+          "status_code": 200
+        }
+      }
+    }
+  ]
+}

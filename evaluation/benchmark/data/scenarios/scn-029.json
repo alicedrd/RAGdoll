@@ -1,30 +1,30 @@
 {
-  "title": "Cascading Timeout and Queue Saturation Across orders-svc and inventory-db in Staging Environment",
-  "description": "A staging load test triggers slow queries in inventory-db, exhausting connection pools in orders-svc and causing cascading downstream failures across webhook-svc and notification-svc.",
   "category": "multi_service_failure",
   "complexity": "moderate",
   "environment": "staging",
   "services": [
     "api-gateway",
+    "auth-api",
+    "catalog-svc",
     "orders-svc",
-    "inventory-db",
-    "notification-svc",
-    "webhook-svc"
+    "inventory-db"
   ],
-  "incident_context": "During a staging load test simulating peak checkout traffic, orders-svc initiated a high volume of concurrent stock reservation transactions. Unindexed inventory lookups on inventory-db led to high query latency. As database connections backed up, orders-svc exhausted its connection pool, causing checkout requests to time out at the api-gateway and triggering retry storms that saturated notification-svc and webhook-svc queues.",
-  "expected_behavior": "Checkout transactions should complete within 500ms under standard staging load, utilizing indexed inventory queries and maintaining available connection headroom in inventory-db without cascading HTTP 504 errors.",
-  "temporal_pattern": "Sudden onset following staging load test execution, escalating over a 15-minute window before stabilizing after traffic throttling.",
+  "incident_context": "During a staging validation test, auth-api encountered a sudden cache invalidation loop causing widespread JWT validation failures. The resulting unauthorized requests cascaded to catalog-svc and orders-svc, eventually saturating the inventory-db connection pool and causing gateway timeouts at the api-gateway layer.",
+  "description": "A cache eviction storm in auth-api triggered massive redundant calls to inventory-db for user credential validation. As auth-api workers blocked on database queries, incoming checkout and browsing traffic backed up across catalog-svc and orders-svc. The contention exhausted the shared inventory-db connection pool, leading to widespread HTTP 504 errors on the api-gateway.",
+  "expected_behavior": "Auth-api should efficiently validate JWTs using local cache or fast Redis lookups with circuit breakers, preventing DB saturation and maintaining healthy request routing through api-gateway.",
+  "temporal_pattern": "Sudden onset following a cache flush event, sustained connection saturation and error spikes for ~20 minutes, followed by gradual recovery after scaling up database connections and restarting auth-api pods.",
   "has_recovery": true,
   "is_incident": true,
+  "title": "auth-api cache eviction storm cascading into inventory-db connection exhaustion and api-gateway timeout spikes in staging",
   "schema_version": "1.0",
   "scenario_id": "scn-029",
-  "review_status": "pending",
+  "review_status": "approved",
   "review_notes": null,
   "generation_metadata": {
     "model": "gemini-2.5-flash",
-    "prompt_version": "v1.1",
-    "generated_at": "2026-12-26T18:15:08.270725Z",
-    "temperature": 0.2,
+    "prompt_version": "v1.2",
+    "generated_at": "2026-12-26T19:07:49.678776Z",
+    "temperature": 0.8,
     "stack_name": "acme-commerce",
     "stack_version": "1.0.67"
   }

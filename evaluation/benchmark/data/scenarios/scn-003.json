@@ -1,6 +1,4 @@
 {
-  "title": "Invalid Redis JWKS TTL configuration causing widespread auth failures across catalog-svc and orders-svc in dev environment",
-  "description": "A misconfigured environment variable for Redis JWKS cache TTL in auth-api resulted in immediate cache expiration loops, flooding inventory-db with redundant key lookups and causing downstream request rejections across catalog-svc and orders-svc during development feature testing.",
   "category": "configuration_issue",
   "complexity": "complex",
   "environment": "dev",
@@ -11,20 +9,22 @@
     "orders-svc",
     "inventory-db"
   ],
-  "incident_context": "During a deployment of auth-api in the dev environment, a configuration error set the JWT public key cache TTL to 0 seconds instead of 3600 seconds. This caused auth-api to re-fetch and validate JWKS signatures from inventory-db on every incoming request. The resulting spike in database queries saturated the inventory-db connection pool, leading to cascading timeouts and HTTP 503 errors when catalog-svc and orders-svc attempted token verification and stock checks.",
-  "expected_behavior": "auth-api should cache JWKS public keys in Redis according to the configured TTL of 3600 seconds, maintaining minimal database read overhead and servicing authenticated requests to catalog-svc and orders-svc with sub-50ms latency.",
-  "temporal_pattern": "Sudden onset immediately following the auth-api deployment in dev, persisting continuously for 45 minutes until the configuration variable was corrected and services were restarted.",
+  "incident_context": "A developer updated the shared environment variable manifest for the development environment, incorrectly pointing auth-api JWKS validation endpoints and catalog-svc database connection parameters to stale container aliases following an infrastructure subnet migration. This introduced sudden widespread authentication failures and intermittent database connection timeouts across downstream dependent services.",
+  "description": "Due to a bad configuration push in the dev environment, auth-api attempted to fetch JWKS signing keys from an obsolete internal DNS name, causing token validation failures for all incoming requests through api-gateway. Simultaneously, catalog-svc inherited a truncated database connection string missing required SSL mode parameters, causing connection pool establishment timeouts.",
+  "expected_behavior": "Services should successfully resolve all upstream dependencies via current internal service discovery aliases, validate JSON Web Tokens without cryptographic failures, and establish persistent connection pools to inventory-db with proper SSL termination parameters.",
+  "temporal_pattern": "Sudden onset immediately following the developer environment configuration sync, sustained 401 Unauthorized and 500 Internal Server Error spikes across api-gateway and backend services for ~30 minutes until configuration rollback and cache flush.",
   "has_recovery": true,
   "is_incident": true,
+  "title": "auth-api stale JWKS endpoint alias mismatch and catalog-svc SSL connection string corruption",
   "schema_version": "1.0",
   "scenario_id": "scn-003",
   "review_status": "approved",
   "review_notes": null,
   "generation_metadata": {
     "model": "gemini-2.5-flash",
-    "prompt_version": "v1.1",
-    "generated_at": "2026-12-26T18:12:02.721722Z",
-    "temperature": 0.2,
+    "prompt_version": "v1.2",
+    "generated_at": "2026-12-26T19:06:32.765494Z",
+    "temperature": 0.8,
     "stack_name": "acme-commerce",
     "stack_version": "1.0.67"
   }

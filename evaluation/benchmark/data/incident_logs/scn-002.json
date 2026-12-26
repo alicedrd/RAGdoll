@@ -1,0 +1,180 @@
+{
+  "schema_version": "1.0",
+  "scenario_id": "scn-002",
+  "environment": "staging",
+  "window_start": "2026-12-06T01:36:00Z",
+  "window_end": "2026-12-06T02:06:00Z",
+  "review_status": "approved",
+  "review_notes": null,
+  "generation_metadata": {
+    "model": "gemini-2.5-flash",
+    "prompt_version": "v1.0",
+    "generated_at": "2026-12-26T19:17:02.742775Z",
+    "temperature": 0.4,
+    "stack_name": "acme-commerce",
+    "stack_version": "1.0.67"
+  },
+  "records": [
+    {
+      "record_id": "inc-scn-002-001",
+      "scenario_id": "scn-002",
+      "environment": "staging",
+      "phase": "symptom",
+      "event": {
+        "timestamp": "2026-12-06T01:36:12Z",
+        "service": "search-indexer",
+        "severity": "ERROR",
+        "message": "Failed to parse delta event payload version v3.1: ValidationError schema mismatch at field 'attributes.specs'",
+        "metadata": {
+          "error_code": "SCHEMA_MISMATCH",
+          "payload_version": "v3.1"
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-002-002",
+      "scenario_id": "scn-002",
+      "environment": "staging",
+      "phase": "error",
+      "event": {
+        "timestamp": "2026-12-06T01:37:45Z",
+        "service": "search-indexer",
+        "severity": "ERROR",
+        "message": "Batch indexing task failed for 142 records due to parse errors, initiating automatic retry sequence",
+        "metadata": {
+          "failed_records": 142,
+          "retry_attempt": 1
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-002-003",
+      "scenario_id": "scn-002",
+      "environment": "staging",
+      "phase": "retry",
+      "event": {
+        "timestamp": "2026-12-06T01:40:02Z",
+        "service": "search-indexer",
+        "severity": "WARNING",
+        "message": "High retry frequency detected for queue delta-sync-queue, attempting fallback full-text queries against catalog-svc",
+        "metadata": {
+          "queue_name": "delta-sync-queue",
+          "retry_count": 4
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-002-004",
+      "scenario_id": "scn-002",
+      "environment": "staging",
+      "phase": "consequence",
+      "event": {
+        "timestamp": "2026-12-06T01:43:15Z",
+        "service": "catalog-svc",
+        "severity": "WARNING",
+        "message": "Thread pool worker utilization reached 95% threshold due to incoming heavy search fallback requests",
+        "metadata": {
+          "active_threads": 128,
+          "max_threads": 130
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-002-005",
+      "scenario_id": "scn-002",
+      "environment": "staging",
+      "phase": "error",
+      "event": {
+        "timestamp": "2026-12-06T01:46:22Z",
+        "service": "catalog-svc",
+        "severity": "ERROR",
+        "message": "Connection pool exhausted for inventory-db backend while servicing catalog retrieval queries",
+        "metadata": {
+          "active_connections": 50,
+          "error_code": "POOL_EXHAUSTION"
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-002-006",
+      "scenario_id": "scn-002",
+      "environment": "staging",
+      "phase": "consequence",
+      "event": {
+        "timestamp": "2026-12-06T01:50:10Z",
+        "service": "api-gateway",
+        "severity": "ERROR",
+        "message": "Upstream timeout reached while waiting for response from catalog-svc for GET /api/v1/catalog/products",
+        "metadata": {
+          "status_code": 504,
+          "latency_ms": 15002,
+          "request_id": "req-cat-99120"
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-002-007",
+      "scenario_id": "scn-002",
+      "environment": "staging",
+      "phase": "consequence",
+      "event": {
+        "timestamp": "2026-12-06T01:53:40Z",
+        "service": "api-gateway",
+        "severity": "WARNING",
+        "message": "High rate of 504 Gateway Timeout errors recorded across catalog endpoints",
+        "metadata": {
+          "error_rate_pct": 28.5,
+          "status_code": 504
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-002-008",
+      "scenario_id": "scn-002",
+      "environment": "staging",
+      "phase": "recovery",
+      "event": {
+        "timestamp": "2026-12-06T01:57:12Z",
+        "service": "search-indexer",
+        "severity": "INFO",
+        "message": "Manual operator intervention initiated: purging malformed queue backlog and applying schema hotfix v3.2",
+        "metadata": {
+          "action": "queue_purge",
+          "target_version": "v3.2"
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-002-009",
+      "scenario_id": "scn-002",
+      "environment": "staging",
+      "phase": "recovery",
+      "event": {
+        "timestamp": "2026-12-06T02:00:30Z",
+        "service": "catalog-svc",
+        "severity": "INFO",
+        "message": "Thread pool utilization stabilized following reduction in downstream retry load",
+        "metadata": {
+          "active_threads": 32,
+          "max_threads": 130
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-002-010",
+      "scenario_id": "scn-002",
+      "environment": "staging",
+      "phase": "recovery",
+      "event": {
+        "timestamp": "2026-12-06T02:03:15Z",
+        "service": "api-gateway",
+        "severity": "INFO",
+        "message": "Gateway error rate returned to normal thresholds, 504 responses cleared",
+        "metadata": {
+          "status_code": 200,
+          "error_rate_pct": 0.0
+        }
+      }
+    }
+  ]
+}

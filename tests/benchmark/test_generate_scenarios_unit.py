@@ -134,6 +134,25 @@ def test_generate_scenario_rejects_inconsistent_normal_operation(stack: StackCon
         )
 
 
+def test_generate_scenario_rejects_normal_operation_with_recovery(stack: StackContext):
+    bad_draft = _make_draft(
+        category=ScenarioCategory.NORMAL_OPERATION,
+        is_incident=False,
+        has_recovery=True,
+    )
+    gen = _make_generator([bad_draft])
+
+    with pytest.raises(ValueError, match="has_recovery=False"):
+        generate_scenario(
+            gen,
+            stack=stack,
+            scenario_id="scn-001",
+            category=ScenarioCategory.NORMAL_OPERATION,
+            complexity=ScenarioComplexity.SIMPLE,
+            environment="prod",
+        )
+
+
 def test_generate_scenario_rejects_single_service_multi_failure(stack: StackContext):
     bad_draft = _make_draft(
         category=ScenarioCategory.MULTI_SERVICE_FAILURE,
@@ -166,6 +185,7 @@ def test_generate_scenarios_persists_sequential_files_and_continues_numbering(
         category=ScenarioCategory.NORMAL_OPERATION,
         services=["api-gateway"],
         is_incident=False,
+        has_recovery=False,
     )
     gen_1 = _make_generator([draft_1, draft_2])
 

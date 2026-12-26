@@ -1,29 +1,28 @@
 {
-  "title": "Cascading Timeout and Queue Saturation Across orders-svc and inventory-db During Staging Load Test",
-  "description": "During a staging environment load test simulating peak EU checkout traffic, inventory-db experienced connection saturation due to unoptimized lock contention in orders-svc transactions, leading to cascading HTTP timeouts at the api-gateway and failed notification dispatches.",
   "category": "multi_service_failure",
   "complexity": "moderate",
   "environment": "staging",
   "services": [
     "api-gateway",
-    "orders-svc",
-    "inventory-db",
-    "notification-svc"
+    "auth-api",
+    "inventory-db"
   ],
-  "incident_context": "The staging load testing tool initiated 500 concurrent virtual shoppers checking out carts simultaneously. Because orders-svc held row-level inventory locks in inventory-db for extended durations during payment-gateway callbacks, connection pool limits were quickly exhausted. Incoming requests backed up at api-gateway, returning 543 Gateway Timeout errors, while asynchronous workers in notification-svc stalled waiting for order confirmation records.",
-  "expected_behavior": "Checkout transactions should complete within 500ms even under high concurrency, with connection pools releasing locks promptly and api-gateway routing traffic smoothly without dropping upstream connection pools.",
-  "temporal_pattern": "Rapid degradation over 10 minutes following load test ramp-up, persisting until the test load was terminated and database connection pools were manually recycled.",
+  "incident_context": "Staging environment exhibited widespread authentication failures and edge gateway drops shortly after an automated secrets rotation cycle, leading to client connection resets.",
+  "description": "During a routine secrets rotation in the staging environment, the auth-api service received an updated database password variable that desynchronized from the actual inventory-db user credentials. As authentication requests hit auth-api, validation workers failed with invalid password errors while maintaining high retry rates, exhausting the underlying connection pool on inventory-db and triggering cascading 502 Bad Gateway errors at the api-gateway edge proxy.",
+  "expected_behavior": "auth-api should gracefully validate credentials during startup or handle connection failures without exhausting the inventory-db connection limit, and api-gateway should return standardized 401 Unauthorized errors instead of upstream gateway timeouts.",
+  "temporal_pattern": "Sudden onset immediately following the secret rotation deployment; sustained auth failures and connection saturation for ~20 minutes; full recovery achieved ~5 minutes after rolling back the environment variable to the correct credential.",
   "has_recovery": true,
   "is_incident": true,
+  "title": "auth-api secret mismatch credential rotation failure cascading into inventory-db connection saturation and api-gateway gateway timeouts",
   "schema_version": "1.0",
   "scenario_id": "scn-014",
-  "review_status": "pending",
+  "review_status": "approved",
   "review_notes": null,
   "generation_metadata": {
     "model": "gemini-2.5-flash",
-    "prompt_version": "v1.1",
-    "generated_at": "2026-12-26T18:14:04.475266Z",
-    "temperature": 0.2,
+    "prompt_version": "v1.2",
+    "generated_at": "2026-12-26T19:06:51.309488Z",
+    "temperature": 0.8,
     "stack_name": "acme-commerce",
     "stack_version": "1.0.67"
   }

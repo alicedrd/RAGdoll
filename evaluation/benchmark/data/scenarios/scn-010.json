@@ -1,27 +1,27 @@
 {
-  "title": "Routine Scheduled Daily KPI Aggregation and Analytics Report Generation",
-  "description": "Scheduled background job executed by analytics-svc querying inventory-db during low-traffic overnight window, demonstrating routine database query batching, metric aggregation, and successful cache invalidation without user-facing impact or degradation.",
   "category": "normal_operation",
   "complexity": "simple",
   "environment": "prod",
   "services": [
-    "analytics-svc",
-    "inventory-db"
+    "catalog-svc",
+    "search-indexer"
   ],
-  "incident_context": "Routine cron-triggered reporting job runs against inventory-db via analytics-svc to generate daily regional KPIs, exercising read-only aggregation queries and connection pooling normally.",
-  "expected_behavior": "analytics-svc successfully queries inventory-db, aggregates order and stock metrics, writes summaries to internal storage, and releases connections back to the pool cleanly within expected timeout limits.",
-  "temporal_pattern": "Scheduled execution every 24 hours at 02:00 UTC lasting approximately 12 minutes with stable resource utilization.",
+  "incident_context": "Routine periodic synchronization between the product metadata repository and the search subsystem executing normally with zero errors or user impact.",
+  "description": "During standard business hours in prod, catalog-svc publishes incremental item updates to search-indexer via internal HTTP endpoints. search-indexer successfully processes all batch chunks and flushes the vector index segments to disk within the normal SLA window.",
+  "expected_behavior": "catalog-svc emits low-latency search synchronization events and search-indexer acknowledges updates within milliseconds without triggering any connection retries or resource bottlenecks.",
+  "temporal_pattern": "Short-lived scheduled job executing every 15 minutes, completing consistently in under 30 seconds with stable CPU and memory utilization.",
   "has_recovery": false,
   "is_incident": false,
+  "title": "catalog-svc periodic incremental metadata sync to search-indexer",
   "schema_version": "1.0",
   "scenario_id": "scn-010",
   "review_status": "approved",
-  "review_notes": null,
+  "review_notes": "Edited: set has_recovery=False and replaced gRPC with HTTP.",
   "generation_metadata": {
     "model": "gemini-2.5-flash",
-    "prompt_version": "v1.1",
-    "generated_at": "2026-12-26T18:12:55.970384Z",
-    "temperature": 0.2,
+    "prompt_version": "v1.2",
+    "generated_at": "2026-12-26T19:06:44.451311Z",
+    "temperature": 0.8,
     "stack_name": "acme-commerce",
     "stack_version": "1.0.67"
   }

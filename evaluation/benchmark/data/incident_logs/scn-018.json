@@ -1,0 +1,247 @@
+{
+  "schema_version": "1.0",
+  "scenario_id": "scn-018",
+  "environment": "dev",
+  "window_start": "2026-12-02T08:32:00Z",
+  "window_end": "2026-12-02T09:32:00Z",
+  "review_status": "approved",
+  "review_notes": "Edited inc-scn-018-002: removed impossible observation of port 5433 from inventory-db.",
+  "generation_metadata": {
+    "model": "gemini-2.5-flash",
+    "prompt_version": "v1.0",
+    "generated_at": "2026-12-26T19:21:53.051796Z",
+    "temperature": 0.4,
+    "stack_name": "acme-commerce",
+    "stack_version": "1.0.67"
+  },
+  "records": [
+    {
+      "record_id": "inc-scn-018-001",
+      "scenario_id": "scn-018",
+      "environment": "dev",
+      "phase": "symptom",
+      "event": {
+        "timestamp": "2026-12-02T08:32:00Z",
+        "service": "api-gateway",
+        "severity": "INFO",
+        "message": "Received developer configuration patch refresh for dev environment routing and backend secrets",
+        "metadata": {
+          "env": "dev",
+          "patch_id": "cfg-rev-9924"
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-018-002",
+      "scenario_id": "scn-018",
+      "environment": "dev",
+      "phase": "symptom",
+      "event": {
+        "timestamp": "2026-12-02T08:32:15Z",
+        "service": "inventory-db",
+        "severity": "WARNING",
+        "message": "Configuration reload completed. Listening for client connections on port 5432.",
+        "metadata": {
+          "configured_port": 5433,
+          "actual_port": 5432
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-018-003",
+      "scenario_id": "scn-018",
+      "environment": "dev",
+      "phase": "error",
+      "event": {
+        "timestamp": "2026-12-02T08:32:45Z",
+        "service": "auth-api",
+        "severity": "ERROR",
+        "message": "Failed to initialize connection pool to inventory-db at postgres://user:***@inventory-db:5433/inv: connection refused",
+        "metadata": {
+          "error_code": "ECONNREFUSED",
+          "target_port": 5433,
+          "retry_attempt": 1
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-018-004",
+      "scenario_id": "scn-018",
+      "environment": "dev",
+      "phase": "error",
+      "event": {
+        "timestamp": "2026-12-02T08:33:10Z",
+        "service": "catalog-svc",
+        "severity": "ERROR",
+        "message": "Database authentication failed for user catalog_user using stale secret credential pair",
+        "metadata": {
+          "error_code": "28P01",
+          "db_user": "catalog_user",
+          "retry_attempt": 1
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-018-005",
+      "scenario_id": "scn-018",
+      "environment": "dev",
+      "phase": "retry",
+      "event": {
+        "timestamp": "2026-12-02T08:33:30Z",
+        "service": "auth-api",
+        "severity": "ERROR",
+        "message": "Persistent connection retry loop active. Connection pool exhausted awaiting inventory-db recovery",
+        "metadata": {
+          "retry_count": 5,
+          "pool_status": "exhausted"
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-018-006",
+      "scenario_id": "scn-018",
+      "environment": "dev",
+      "phase": "error",
+      "event": {
+        "timestamp": "2026-12-02T08:34:05Z",
+        "service": "orders-svc",
+        "severity": "ERROR",
+        "message": "Checkout transaction blocked: timeout acquiring connection from PostgreSQL pool for inventory-db check",
+        "metadata": {
+          "pool_timeout_ms": 30000,
+          "active_threads": 42
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-018-007",
+      "scenario_id": "scn-018",
+      "environment": "dev",
+      "phase": "consequence",
+      "event": {
+        "timestamp": "2026-12-02T08:34:50Z",
+        "service": "api-gateway",
+        "severity": "ERROR",
+        "message": "Upstream service auth-api returned 502 Bad Gateway during token validation request",
+        "metadata": {
+          "status_code": 502,
+          "upstream": "auth-api",
+          "latency_ms": 1050
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-018-008",
+      "scenario_id": "scn-018",
+      "environment": "dev",
+      "phase": "consequence",
+      "event": {
+        "timestamp": "2026-12-02T08:35:20Z",
+        "service": "api-gateway",
+        "severity": "ERROR",
+        "message": "Upstream service orders-svc timed out handling checkout orchestration request",
+        "metadata": {
+          "status_code": 504,
+          "upstream": "orders-svc",
+          "latency_ms": 30020
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-018-009",
+      "scenario_id": "scn-018",
+      "environment": "dev",
+      "phase": "consequence",
+      "event": {
+        "timestamp": "2026-12-02T08:45:00Z",
+        "service": "api-gateway",
+        "severity": "WARNING",
+        "message": "Elevated rate of 504 Gateway Timeout responses detected across all client endpoints",
+        "metadata": {
+          "error_rate_pct": 88.5,
+          "active_clients": 14
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-018-010",
+      "scenario_id": "scn-018",
+      "environment": "dev",
+      "phase": "recovery",
+      "event": {
+        "timestamp": "2026-12-02T08:55:00Z",
+        "service": "inventory-db",
+        "severity": "INFO",
+        "message": "Corrected configuration patch applied restoring port 5432 and valid credentials",
+        "metadata": {
+          "patch_id": "cfg-rev-9925",
+          "active_port": 5432
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-018-011",
+      "scenario_id": "scn-018",
+      "environment": "dev",
+      "phase": "recovery",
+      "event": {
+        "timestamp": "2026-12-02T08:55:30Z",
+        "service": "auth-api",
+        "severity": "INFO",
+        "message": "Successfully re-established connection pool to inventory-db on port 5432",
+        "metadata": {
+          "pool_size": 10,
+          "target_port": 5432
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-018-012",
+      "scenario_id": "scn-018",
+      "environment": "dev",
+      "phase": "recovery",
+      "event": {
+        "timestamp": "2026-12-02T08:56:00Z",
+        "service": "catalog-svc",
+        "severity": "INFO",
+        "message": "Authentication successful against inventory-db, product metadata cache and connection pool refreshed",
+        "metadata": {
+          "db_user": "catalog_user",
+          "status": "connected"
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-018-013",
+      "scenario_id": "scn-018",
+      "environment": "dev",
+      "phase": "recovery",
+      "event": {
+        "timestamp": "2026-12-02T08:56:45Z",
+        "service": "orders-svc",
+        "severity": "INFO",
+        "message": "PostgreSQL connection pool recovered, pending transactions resumed and locks released",
+        "metadata": {
+          "pool_available": 20,
+          "queued_requests": 0
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-018-014",
+      "scenario_id": "scn-018",
+      "environment": "dev",
+      "phase": "recovery",
+      "event": {
+        "timestamp": "2026-12-02T08:57:30Z",
+        "service": "api-gateway",
+        "severity": "INFO",
+        "message": "Upstream health checks fully restored; 504 Gateway Timeout error rate dropped to 0.0%",
+        "metadata": {
+          "status_code": 200,
+          "error_rate_pct": 0.0
+        }
+      }
+    }
+  ]
+}

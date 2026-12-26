@@ -1,0 +1,194 @@
+{
+  "schema_version": "1.0",
+  "scenario_id": "scn-008",
+  "environment": "staging",
+  "window_start": "2026-12-05T15:57:00Z",
+  "window_end": "2026-12-05T16:27:00Z",
+  "review_status": "approved",
+  "review_notes": null,
+  "generation_metadata": {
+    "model": "gemini-2.5-flash",
+    "prompt_version": "v1.0",
+    "generated_at": "2026-12-26T19:21:30.932543Z",
+    "temperature": 0.4,
+    "stack_name": "acme-commerce",
+    "stack_version": "1.0.67"
+  },
+  "records": [
+    {
+      "record_id": "inc-scn-008-001",
+      "scenario_id": "scn-008",
+      "environment": "staging",
+      "phase": "symptom",
+      "event": {
+        "timestamp": "2026-12-05T15:57:12Z",
+        "service": "orders-svc",
+        "severity": "INFO",
+        "message": "orders-svc staging deployment completed successfully, initializing configuration properties",
+        "metadata": {
+          "env": "staging",
+          "ORDERS_AUTH_JWKS_URL": "http://auth-api-legacy.internal:8080/.well-known/jwks.json"
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-008-002",
+      "scenario_id": "scn-008",
+      "environment": "staging",
+      "phase": "symptom",
+      "event": {
+        "timestamp": "2026-12-05T15:58:30Z",
+        "service": "api-gateway",
+        "severity": "INFO",
+        "message": "Incoming POST /api/v1/checkout request routed to orders-svc",
+        "metadata": {
+          "request_id": "chk-991823-a",
+          "status_code": 401
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-008-003",
+      "scenario_id": "scn-008",
+      "environment": "staging",
+      "phase": "error",
+      "event": {
+        "timestamp": "2026-12-05T15:58:31Z",
+        "service": "orders-svc",
+        "severity": "ERROR",
+        "message": "Failed to fetch JWKS from http://auth-api-legacy.internal:8080/.well-known/jwks.json: Connection refused",
+        "metadata": {
+          "request_id": "chk-991823-a",
+          "error_code": "ECONNREFUSED",
+          "retry_attempt": 0
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-008-004",
+      "scenario_id": "scn-008",
+      "environment": "staging",
+      "phase": "retry",
+      "event": {
+        "timestamp": "2026-12-05T15:58:33Z",
+        "service": "orders-svc",
+        "severity": "WARNING",
+        "message": "JWKS key refresh retry failed, falling back to empty local cache",
+        "metadata": {
+          "request_id": "chk-991823-a",
+          "retry_attempt": 3
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-008-005",
+      "scenario_id": "scn-008",
+      "environment": "staging",
+      "phase": "error",
+      "event": {
+        "timestamp": "2026-12-05T15:58:33Z",
+        "service": "orders-svc",
+        "severity": "ERROR",
+        "message": "JWT token validation failed for checkout request: signing key not found in cache",
+        "metadata": {
+          "request_id": "chk-991823-a",
+          "http_status": 401
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-008-006",
+      "scenario_id": "scn-008",
+      "environment": "staging",
+      "phase": "consequence",
+      "event": {
+        "timestamp": "2026-12-05T16:05:10Z",
+        "service": "api-gateway",
+        "severity": "WARNING",
+        "message": "High rate of 401 Unauthorized responses detected on orders-svc checkout endpoint",
+        "metadata": {
+          "error_rate_pct": 100.0,
+          "upstream_service": "orders-svc"
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-008-007",
+      "scenario_id": "scn-008",
+      "environment": "staging",
+      "phase": "consequence",
+      "event": {
+        "timestamp": "2026-12-05T16:12:44Z",
+        "service": "orders-svc",
+        "severity": "ERROR",
+        "message": "Checkout transaction aborted: unable to verify authorization token against JWKS endpoint",
+        "metadata": {
+          "total_failed_checkouts_count": 412
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-008-008",
+      "scenario_id": "scn-008",
+      "environment": "staging",
+      "phase": "recovery",
+      "event": {
+        "timestamp": "2026-12-05T16:18:00Z",
+        "service": "orders-svc",
+        "severity": "INFO",
+        "message": "Receiving configuration patch for ORDERS_AUTH_JWKS_URL via rolling restart",
+        "metadata": {
+          "new_jwks_url": "http://auth-api.internal:8000/.well-known/jwks.json"
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-008-009",
+      "scenario_id": "scn-008",
+      "environment": "staging",
+      "phase": "recovery",
+      "event": {
+        "timestamp": "2026-12-05T16:18:05Z",
+        "service": "auth-api",
+        "severity": "INFO",
+        "message": "JWKS public signing keys requested by client orders-svc",
+        "metadata": {
+          "client_ip": "10.244.12.55",
+          "status_code": 200
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-008-010",
+      "scenario_id": "scn-008",
+      "environment": "staging",
+      "phase": "recovery",
+      "event": {
+        "timestamp": "2026-12-05T16:18:06Z",
+        "service": "orders-svc",
+        "severity": "INFO",
+        "message": "Successfully fetched and cached JWKS signing keys from active auth-api endpoint",
+        "metadata": {
+          "keys_cached": 2,
+          "latency_ms": 14.2
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-008-011",
+      "scenario_id": "scn-008",
+      "environment": "staging",
+      "phase": "recovery",
+      "event": {
+        "timestamp": "2026-12-05T16:19:20Z",
+        "service": "api-gateway",
+        "severity": "INFO",
+        "message": "Incoming POST /api/v1/checkout request successfully processed by orders-svc",
+        "metadata": {
+          "request_id": "chk-884210-b",
+          "status_code": 200
+        }
+      }
+    }
+  ]
+}

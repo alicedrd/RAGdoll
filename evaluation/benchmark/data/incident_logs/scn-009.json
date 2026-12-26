@@ -1,0 +1,244 @@
+{
+  "schema_version": "1.0",
+  "scenario_id": "scn-009",
+  "environment": "dev",
+  "window_start": "2026-12-31T19:08:00Z",
+  "window_end": "2026-12-31T20:08:00Z",
+  "review_status": "approved",
+  "review_notes": "Edited inc-scn-009-006: aligned call direction (orders-svc -> payment-gateway).",
+  "generation_metadata": {
+    "model": "gemini-2.5-flash",
+    "prompt_version": "v1.0",
+    "generated_at": "2026-12-26T19:21:35.026251Z",
+    "temperature": 0.4,
+    "stack_name": "acme-commerce",
+    "stack_version": "1.0.67"
+  },
+  "records": [
+    {
+      "record_id": "inc-scn-009-001",
+      "scenario_id": "scn-009",
+      "environment": "dev",
+      "phase": "symptom",
+      "event": {
+        "timestamp": "2026-12-31T19:08:15Z",
+        "service": "api-gateway",
+        "severity": "INFO",
+        "message": "Starting simulated high-concurrency dev load test across checkout and catalog routes",
+        "metadata": {
+          "concurrency_level": 1500,
+          "target_route": "/api/v1/checkout"
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-009-002",
+      "scenario_id": "scn-009",
+      "environment": "dev",
+      "phase": "symptom",
+      "event": {
+        "timestamp": "2026-12-31T19:10:22Z",
+        "service": "orders-svc",
+        "severity": "WARNING",
+        "message": "Connection pool usage reached 85% capacity under heavy concurrent order requests",
+        "metadata": {
+          "pool_active": 42,
+          "pool_max": 50
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-009-003",
+      "scenario_id": "scn-009",
+      "environment": "dev",
+      "phase": "error",
+      "event": {
+        "timestamp": "2026-12-31T19:12:05Z",
+        "service": "inventory-db",
+        "severity": "ERROR",
+        "message": "FATAL: remaining connection slots are reserved for non-replication superuser connections",
+        "metadata": {
+          "error_code": "53300",
+          "active_connections": 100
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-009-004",
+      "scenario_id": "scn-009",
+      "environment": "dev",
+      "phase": "error",
+      "event": {
+        "timestamp": "2026-12-31T19:13:40Z",
+        "service": "orders-svc",
+        "severity": "ERROR",
+        "message": "Database connection acquisition timeout while attempting stock reservation for order #98214",
+        "metadata": {
+          "timeout_seconds": 30.0,
+          "order_id": "ord-98214"
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-009-005",
+      "scenario_id": "scn-009",
+      "environment": "dev",
+      "phase": "error",
+      "event": {
+        "timestamp": "2026-12-31T19:15:12Z",
+        "service": "auth-api",
+        "severity": "ERROR",
+        "message": "Redis and inventory-db token validation health check failed due to downstream exhaustion",
+        "metadata": {
+          "dependency": "inventory-db",
+          "status_code": 503
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-009-006",
+      "scenario_id": "scn-009",
+      "environment": "dev",
+      "phase": "retry",
+      "event": {
+        "timestamp": "2026-12-31T19:16:50Z",
+        "service": "payment-gateway",
+        "severity": "WARNING",
+        "message": "Pending authorization callback retry awaiting checkout commit from orders-svc.",
+        "metadata": {
+          "retry_attempt": 2,
+          "gateway_provider": "stripe_eu"
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-009-007",
+      "scenario_id": "scn-009",
+      "environment": "dev",
+      "phase": "consequence",
+      "event": {
+        "timestamp": "2026-12-31T19:20:00Z",
+        "service": "api-gateway",
+        "severity": "ERROR",
+        "message": "Upstream service timeout connecting to auth-api during JWT validation hook",
+        "metadata": {
+          "upstream_service": "auth-api",
+          "status_code": 504
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-009-008",
+      "scenario_id": "scn-009",
+      "environment": "dev",
+      "phase": "consequence",
+      "event": {
+        "timestamp": "2026-12-31T19:25:30Z",
+        "service": "api-gateway",
+        "severity": "ERROR",
+        "message": "Gateway timeout returned to client after waiting 60000ms for orders-svc checkout response",
+        "metadata": {
+          "client_ip": "192.168.10.45",
+          "latency_ms": 60021.4,
+          "status_code": 504
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-009-009",
+      "scenario_id": "scn-009",
+      "environment": "dev",
+      "phase": "consequence",
+      "event": {
+        "timestamp": "2026-12-31T19:30:15Z",
+        "service": "orders-svc",
+        "severity": "ERROR",
+        "message": "Cascading failure detected: 100% of thread pool blocked waiting for database release",
+        "metadata": {
+          "blocked_threads": 128,
+          "error_rate_pct": 100.0
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-009-010",
+      "scenario_id": "scn-009",
+      "environment": "dev",
+      "phase": "consequence",
+      "event": {
+        "timestamp": "2026-12-31T19:38:45Z",
+        "service": "api-gateway",
+        "severity": "ERROR",
+        "message": "Sustained HTTP 503 Service Unavailable responses impacting 95% of traffic over last 15 minutes",
+        "metadata": {
+          "total_503_count": 14250,
+          "error_code": "GATEWAY_TIMEOUT"
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-009-011",
+      "scenario_id": "scn-009",
+      "environment": "dev",
+      "phase": "recovery",
+      "event": {
+        "timestamp": "2026-12-31T19:42:00Z",
+        "service": "inventory-db",
+        "severity": "INFO",
+        "message": "Manual intervention initiated: terminating idle backend processes and resetting connection limits",
+        "metadata": {
+          "terminated_pids_count": 85,
+          "action": "connection_reset"
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-009-012",
+      "scenario_id": "scn-009",
+      "environment": "dev",
+      "phase": "recovery",
+      "event": {
+        "timestamp": "2026-12-31T19:45:10Z",
+        "service": "orders-svc",
+        "severity": "INFO",
+        "message": "PostgreSQL connection pool successfully re-established and healthy connections verified",
+        "metadata": {
+          "pool_active": 5,
+          "pool_max": 50
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-009-013",
+      "scenario_id": "scn-009",
+      "environment": "dev",
+      "phase": "recovery",
+      "event": {
+        "timestamp": "2026-12-31T19:50:30Z",
+        "service": "auth-api",
+        "severity": "INFO",
+        "message": "Token validation checks operational; Redis cache latency normalized",
+        "metadata": {
+          "cache_latency_ms": 1.2,
+          "status_code": 200
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-009-014",
+      "scenario_id": "scn-009",
+      "environment": "dev",
+      "phase": "recovery",
+      "event": {
+        "timestamp": "2026-12-31T19:58:00Z",
+        "service": "api-gateway",
+        "severity": "INFO",
+        "message": "Upstream error rates dropped to 0.0%; HTTP 504 gateway timeouts resolved",
+        "metadata": {
+          "success_rate_pct": 100.0,
+          "status_code": 200
+        }
+      }
+    }
+  ]
+}

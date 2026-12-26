@@ -1,27 +1,28 @@
 {
-  "title": "Incorrect Payment Gateway Production Endpoint URL in orders-svc Configuration",
-  "description": "A configuration error in the production deployment of orders-svc caused outbound requests to target the sandbox payment endpoint instead of the live European payment provider, resulting in immediate authorization rejections for all live checkout transactions.",
   "category": "configuration_issue",
   "complexity": "simple",
   "environment": "prod",
   "services": [
+    "api-gateway",
     "orders-svc",
-    "payment-gateway"
+    "shipping-svc"
   ],
-  "incident_context": "Following a routine configuration release, the environment variable PAYMENT_PROVIDER_URL in orders-svc was accidentally updated to point to api.sandbox.adyen_eu.internal instead of api.live.adyen_eu.internal. Consequently, all customer checkout attempts failed with sandbox authentication errors returned by the external gateway.",
-  "expected_behavior": "orders-svc should successfully submit payment authorization payloads to the live production endpoints of payment-gateway, returning successful transaction tokens to complete customer checkouts.",
-  "temporal_pattern": "Immediate failure starting precisely at the timestamp of the configuration deployment, persisting continuously until the environment variable was corrected and services were restarted.",
+  "incident_context": "Following a routine configuration update pushed to production, the orders-svc container restarted with an invalid upstream environment variable pointing the shipping-svc endpoint to a legacy staging domain instead of the production internal service cluster.",
+  "description": "Checkout requests involving physical shipping calculations immediately fail with HTTP 502 Bad Gateway errors as orders-svc attempts to reach the misconfigured shipping-svc URL. The api-gateway registers a sharp increase in gateway timeout errors for all POST /checkout endpoints while unaffected read-only catalog routes remain fully operational.",
+  "expected_behavior": "orders-svc should successfully resolve the shipping-svc production DNS endpoint, fetch delivery rates within 500 milliseconds, and complete the order placement transaction without throwing upstream connection refused exceptions.",
+  "temporal_pattern": "Sudden onset immediately following the configuration deployment, producing a sustained error rate on checkout requests for ~20 minutes until a configuration rollback restores the correct endpoint.",
   "has_recovery": true,
   "is_incident": true,
+  "title": "orders-svc shipping-svc endpoint misconfiguration causing checkout gateway timeouts in prod",
   "schema_version": "1.0",
   "scenario_id": "scn-013",
-  "review_status": "pending",
+  "review_status": "approved",
   "review_notes": null,
   "generation_metadata": {
     "model": "gemini-2.5-flash",
-    "prompt_version": "v1.1",
-    "generated_at": "2026-12-26T18:14:02.530473Z",
-    "temperature": 0.2,
+    "prompt_version": "v1.2",
+    "generated_at": "2026-12-26T19:06:49.775932Z",
+    "temperature": 0.8,
     "stack_name": "acme-commerce",
     "stack_version": "1.0.67"
   }

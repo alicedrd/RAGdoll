@@ -1,0 +1,245 @@
+{
+  "schema_version": "1.0",
+  "seed": 42,
+  "timeline_start": "2026-12-01T00:00:00Z",
+  "timeline_end": "2026-12-31T23:59:59Z",
+  "cooldown_minutes": 60,
+  "windows": {
+    "scn-001": {
+      "scenario_id": "scn-001",
+      "environment": "prod",
+      "services": [
+        "orders-svc",
+        "inventory-db"
+      ],
+      "window_start": "2026-12-30T02:25:00Z",
+      "window_end": "2026-12-30T02:40:00Z"
+    },
+    "scn-002": {
+      "scenario_id": "scn-002",
+      "environment": "staging",
+      "services": [
+        "api-gateway",
+        "catalog-svc",
+        "search-indexer"
+      ],
+      "window_start": "2026-12-06T01:36:00Z",
+      "window_end": "2026-12-06T02:06:00Z"
+    },
+    "scn-003": {
+      "scenario_id": "scn-003",
+      "environment": "dev",
+      "services": [
+        "api-gateway",
+        "auth-api",
+        "catalog-svc",
+        "orders-svc",
+        "inventory-db"
+      ],
+      "window_start": "2026-12-02T03:19:00Z",
+      "window_end": "2026-12-02T04:19:00Z"
+    },
+    "scn-004": {
+      "scenario_id": "scn-004",
+      "environment": "prod",
+      "services": [
+        "orders-svc",
+        "inventory-db",
+        "payment-gateway"
+      ],
+      "window_start": "2026-12-13T12:24:00Z",
+      "window_end": "2026-12-13T12:39:00Z"
+    },
+    "scn-005": {
+      "scenario_id": "scn-005",
+      "environment": "staging",
+      "services": [
+        "api-gateway",
+        "catalog-svc",
+        "search-indexer",
+        "recommendation-svc"
+      ],
+      "window_start": "2026-12-12T03:29:00Z",
+      "window_end": "2026-12-12T03:59:00Z"
+    },
+    "scn-006": {
+      "scenario_id": "scn-006",
+      "environment": "dev",
+      "services": [
+        "api-gateway",
+        "orders-svc",
+        "inventory-db",
+        "payment-gateway",
+        "notification-svc",
+        "webhook-svc"
+      ],
+      "window_start": "2026-12-11T03:48:00Z",
+      "window_end": "2026-12-11T04:48:00Z"
+    },
+    "scn-007": {
+      "scenario_id": "scn-007",
+      "environment": "prod",
+      "services": [
+        "api-gateway",
+        "catalog-svc",
+        "search-indexer"
+      ],
+      "window_start": "2026-12-07T08:24:00Z",
+      "window_end": "2026-12-07T08:39:00Z"
+    },
+    "scn-008": {
+      "scenario_id": "scn-008",
+      "environment": "staging",
+      "services": [
+        "api-gateway",
+        "auth-api",
+        "orders-svc"
+      ],
+      "window_start": "2026-12-05T15:57:00Z",
+      "window_end": "2026-12-05T16:27:00Z"
+    },
+    "scn-009": {
+      "scenario_id": "scn-009",
+      "environment": "dev",
+      "services": [
+        "api-gateway",
+        "auth-api",
+        "inventory-db",
+        "orders-svc",
+        "payment-gateway"
+      ],
+      "window_start": "2026-12-31T19:08:00Z",
+      "window_end": "2026-12-31T20:08:00Z"
+    },
+    "scn-010": {
+      "scenario_id": "scn-010",
+      "environment": "prod",
+      "services": [
+        "catalog-svc",
+        "search-indexer"
+      ],
+      "window_start": "2026-12-25T19:41:00Z",
+      "window_end": "2026-12-25T19:56:00Z"
+    },
+    "scn-012": {
+      "scenario_id": "scn-012",
+      "environment": "dev",
+      "services": [
+        "api-gateway",
+        "orders-svc",
+        "catalog-svc",
+        "recommendation-svc",
+        "analytics-svc",
+        "inventory-db"
+      ],
+      "window_start": "2026-12-04T22:57:00Z",
+      "window_end": "2026-12-04T23:57:00Z"
+    },
+    "scn-013": {
+      "scenario_id": "scn-013",
+      "environment": "prod",
+      "services": [
+        "api-gateway",
+        "orders-svc",
+        "shipping-svc"
+      ],
+      "window_start": "2026-12-27T20:58:00Z",
+      "window_end": "2026-12-27T21:13:00Z"
+    },
+    "scn-014": {
+      "scenario_id": "scn-014",
+      "environment": "staging",
+      "services": [
+        "api-gateway",
+        "auth-api",
+        "inventory-db"
+      ],
+      "window_start": "2026-12-20T04:51:00Z",
+      "window_end": "2026-12-20T05:21:00Z"
+    },
+    "scn-016": {
+      "scenario_id": "scn-016",
+      "environment": "prod",
+      "services": [
+        "orders-svc",
+        "payment-gateway"
+      ],
+      "window_start": "2026-12-02T10:42:00Z",
+      "window_end": "2026-12-02T10:57:00Z"
+    },
+    "scn-018": {
+      "scenario_id": "scn-018",
+      "environment": "dev",
+      "services": [
+        "api-gateway",
+        "auth-api",
+        "catalog-svc",
+        "orders-svc",
+        "inventory-db"
+      ],
+      "window_start": "2026-12-02T08:32:00Z",
+      "window_end": "2026-12-02T09:32:00Z"
+    },
+    "scn-021": {
+      "scenario_id": "scn-021",
+      "environment": "dev",
+      "services": [
+        "api-gateway",
+        "orders-svc",
+        "payment-gateway",
+        "inventory-db",
+        "webhook-svc"
+      ],
+      "window_start": "2026-12-05T06:20:00Z",
+      "window_end": "2026-12-05T07:20:00Z"
+    },
+    "scn-022": {
+      "scenario_id": "scn-022",
+      "environment": "prod",
+      "services": [
+        "api-gateway",
+        "catalog-svc",
+        "inventory-db"
+      ],
+      "window_start": "2026-12-10T22:48:00Z",
+      "window_end": "2026-12-10T23:03:00Z"
+    },
+    "scn-024": {
+      "scenario_id": "scn-024",
+      "environment": "dev",
+      "services": [
+        "api-gateway",
+        "auth-api",
+        "orders-svc",
+        "inventory-db",
+        "webhook-svc"
+      ],
+      "window_start": "2026-12-11T14:07:00Z",
+      "window_end": "2026-12-11T15:07:00Z"
+    },
+    "scn-025": {
+      "scenario_id": "scn-025",
+      "environment": "prod",
+      "services": [
+        "catalog-svc",
+        "search-indexer",
+        "inventory-db"
+      ],
+      "window_start": "2026-12-23T23:58:00Z",
+      "window_end": "2026-12-24T00:13:00Z"
+    },
+    "scn-029": {
+      "scenario_id": "scn-029",
+      "environment": "staging",
+      "services": [
+        "api-gateway",
+        "auth-api",
+        "catalog-svc",
+        "orders-svc",
+        "inventory-db"
+      ],
+      "window_start": "2026-12-28T09:33:00Z",
+      "window_end": "2026-12-28T10:03:00Z"
+    }
+  }
+}

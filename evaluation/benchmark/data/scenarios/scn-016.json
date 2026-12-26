@@ -1,27 +1,27 @@
 {
-  "title": "Unhandled KeyError Crash in orders-svc Due to Missing Shipping Address Payload Field",
-  "description": "An application crash occurs in orders-svc when incoming checkout requests omit a newly made mandatory shipping address metadata field, triggering an unhandled KeyError and restarting the FastAPI worker process repeatedly.",
   "category": "application_incident",
   "complexity": "simple",
   "environment": "prod",
   "services": [
-    "api-gateway",
-    "orders-svc"
+    "orders-svc",
+    "payment-gateway"
   ],
-  "incident_context": "Following a recent client-side release of the mobile shopping application, some legacy clients began submitting checkout payloads without the newly required structural field 'delivery_zone_code'. When api-gateway forwards these requests to orders-svc, the order processing handler attempts to read the field directly via dictionary lookup instead of safe retrieval, causing a Python KeyError, immediate worker crash, and a 502 Bad Gateway response returned to users.",
-  "expected_behavior": "The orders-svc application should gracefully handle malformed or incomplete incoming checkout JSON payloads by returning a structured 400 Bad Request error response containing validation messages rather than crashing the worker process.",
-  "temporal_pattern": "Intermittent error bursts occurring whenever mobile clients with cached older versions initiate a checkout transaction, leading to sudden spikes in 502 error rates at the api-gateway.",
-  "has_recovery": false,
+  "incident_context": "The orders-svc encountered an unexpected API schema update from the payment-gateway, leading to an unhandled JSON decoding exception whenever customers attempted to finalize checkouts with deferred payment options.",
+  "description": "During standard afternoon checkout traffic, orders-svc workers began throwing unhandled KeyError exceptions while attempting to parse webhook and synchronous charge confirmation payloads returned by payment-gateway. Because the exception was uncaught within the async request handler, the worker process panicked and exited repeatedly, causing a surge in 500 Internal Server Errors and dropped checkouts.",
+  "expected_behavior": "orders-svc should gracefully catch validation and parsing exceptions from external API integrations, return a structured 422 Unprocessable Entity response to the client, and log the deserialization mismatch without crashing the worker process.",
+  "temporal_pattern": "Sudden onset immediately following a partner API payload shift; sustained worker crash loop and 500 errors for ~20 minutes until a hotfix deployment reverted payload assumptions and stabilized the service.",
+  "has_recovery": true,
   "is_incident": true,
+  "title": "orders-svc unhandled payment-gateway payload deserialization exception and worker crash loop",
   "schema_version": "1.0",
   "scenario_id": "scn-016",
-  "review_status": "pending",
+  "review_status": "approved",
   "review_notes": null,
   "generation_metadata": {
     "model": "gemini-2.5-flash",
-    "prompt_version": "v1.1",
-    "generated_at": "2026-12-26T18:14:10.005052Z",
-    "temperature": 0.2,
+    "prompt_version": "v1.2",
+    "generated_at": "2026-12-26T19:06:54.381718Z",
+    "temperature": 0.8,
     "stack_name": "acme-commerce",
     "stack_version": "1.0.67"
   }

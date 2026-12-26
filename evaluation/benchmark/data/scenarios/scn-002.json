@@ -1,28 +1,28 @@
 {
-  "title": "Database connection pool exhaustion and latency spike in orders-svc during staging load test",
-  "description": "During a scheduled staging load test simulating regional shopping traffic, orders-svc experienced severe request queuing and upstream timeouts due to inventory-db connection pool exhaustion caused by a misconfigured maximum connection limit and slow transactional queries.",
   "category": "service_degradation",
   "complexity": "moderate",
   "environment": "staging",
   "services": [
     "api-gateway",
-    "orders-svc",
-    "inventory-db"
+    "catalog-svc",
+    "search-indexer"
   ],
-  "incident_context": "At 14:22 UTC, staging load testing initiated 500 virtual users targeting checkout endpoints. api-gateway began reporting 504 Gateway Timeouts from orders-svc as incoming checkout requests queued up waiting for available database connections from inventory-db. inventory-db showed CPU utilization climbing to 92% with active queries waiting on lock contention.",
-  "expected_behavior": "orders-svc should maintain a stable connection pool with bounded acquisition timeouts and complete checkout requests within 500ms under expected staging load without exhausting inventory-db resources.",
-  "temporal_pattern": "Gradual degradation over 10 minutes starting at load test ramp-up, followed by persistent queuing until the load test concurrency was reduced at 14:45 UTC.",
+  "incident_context": "Following a bulk update of the product catalog schema in staging, search-indexer began failing to parse delta event payloads, leading to an unbounded growth of unindexed product records in the queue. catalog-svc started experiencing request thread pool exhaustion due to blocking full-text search fallback queries triggered by search-indexer retries. Consequently, api-gateway recorded a spike in 504 Gateway Timeout errors for catalog browsing requests over a duration of ~25 minutes until the backlog was purged and indexing limits were reconfigured.",
+  "description": "A moderate service degradation affecting product search and catalog responsiveness in the staging environment. Incompatible payload versions between catalog-svc and search-indexer caused persistent indexing failures. The resulting retry storm saturated catalog-svc connection and thread limits, degrading overall catalog retrieval times and causing api-gateway timeouts.",
+  "expected_behavior": "search-indexer should successfully process incremental catalog events without payload validation failures, and catalog-svc should serve product metadata with sub-100ms latencies while handling downstream search consumer load smoothly.",
+  "temporal_pattern": "Sudden onset immediately following batch product synchronization, sustained high error rates and latency degradation for ~25 minutes, followed by gradual recovery after purging the malformed queue backlog and restarting the indexer worker pool.",
   "has_recovery": true,
   "is_incident": true,
+  "title": "catalog-svc thread pool saturation and api-gateway timeout spikes driven by search-indexer retry storm",
   "schema_version": "1.0",
   "scenario_id": "scn-002",
   "review_status": "approved",
   "review_notes": null,
   "generation_metadata": {
     "model": "gemini-2.5-flash",
-    "prompt_version": "v1.1",
-    "generated_at": "2026-12-26T18:11:58.319167Z",
-    "temperature": 0.2,
+    "prompt_version": "v1.2",
+    "generated_at": "2026-12-26T19:06:31.350075Z",
+    "temperature": 0.8,
     "stack_name": "acme-commerce",
     "stack_version": "1.0.67"
   }

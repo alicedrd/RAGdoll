@@ -1,28 +1,28 @@
 {
-  "title": "Staging Redis Cache Latency Spike and Catalog Service Request Throttling",
-  "description": "During a staging load test, elevated latency in the shared Redis cache instance used by catalog-svc causes thread pool saturation, leading to slow metadata lookups, HTTP 504 gateway timeouts at the api-gateway, and intermittent request throttling.",
   "category": "service_degradation",
   "complexity": "moderate",
   "environment": "staging",
   "services": [
     "api-gateway",
     "catalog-svc",
-    "inventory-db"
+    "search-indexer"
   ],
-  "incident_context": "An automated staging integration test suite triggered a high volume of concurrent product metadata queries against catalog-svc. Due to concurrent slow queries hitting the underlying inventory-db and high Redis memory fragmentation, the cache response time degraded from 2ms to over 850ms. As catalog-svc workers blocked waiting for Redis replies, connection pools exhausted, causing api-gateway to return HTTP 504 Gateway Timeouts for frontend product browse requests.",
-  "expected_behavior": "catalog-svc should retrieve product metadata and cache items within sub-10ms latencies, and api-gateway should proxy requests successfully without upstream timeout errors or degradation under moderate staging load.",
-  "temporal_pattern": "Gradual degradation starting with increased Redis P99 latency, followed by worker thread exhaustion in catalog-svc, resulting in a 15-minute window of elevated HTTP 504 errors before automatic cache memory compaction and load shedding restored service health.",
+  "incident_context": "A heavy synchronization job from search-indexer initiated a burst of bulk read operations against catalog-svc in the staging environment. This sudden concurrency spike exhausted the FastAPI connection pool in catalog-svc, causing upstream gateway timeout spikes and request queuing at api-gateway.",
+  "description": "During staging integration tests, search-indexer triggered an unthrottled batch catalog refresh. catalog-svc became saturated handling high-volume SQL queries directed at inventory-db, saturating its async worker threads. Consequently, api-gateway experienced widespread HTTP 504 Gateway Timeout responses for product listing and detail endpoints while search queries backed up significantly.",
+  "expected_behavior": "catalog-svc should gracefully rate-limit inbound requests from search-indexer or queue them using a backpressure mechanism, maintaining low latency for real-time user browsing traffic arriving through api-gateway.",
+  "temporal_pattern": "Sudden latency spike immediately following the search-indexer batch job start, sustained degradation lasting approximately twenty minutes, followed by gradual recovery as the background queue cleared and connections were released.",
   "has_recovery": true,
   "is_incident": true,
+  "title": "catalog-svc thread pool exhaustion and api-gateway timeout spikes driven by unthrottled search-indexer batch ingestion in staging",
   "schema_version": "1.0",
   "scenario_id": "scn-017",
-  "review_status": "pending",
-  "review_notes": null,
+  "review_status": "rejected",
+  "review_notes": "Duplicate of scn-002/scn-007 (search-indexer unthrottled ingestion overloading catalog-svc).",
   "generation_metadata": {
     "model": "gemini-2.5-flash",
-    "prompt_version": "v1.1",
-    "generated_at": "2026-12-26T18:14:11.746992Z",
-    "temperature": 0.2,
+    "prompt_version": "v1.2",
+    "generated_at": "2026-12-26T19:06:55.817101Z",
+    "temperature": 0.8,
     "stack_name": "acme-commerce",
     "stack_version": "1.0.67"
   }

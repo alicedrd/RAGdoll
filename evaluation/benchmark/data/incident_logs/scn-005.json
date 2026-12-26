@@ -1,0 +1,195 @@
+{
+  "schema_version": "1.0",
+  "scenario_id": "scn-005",
+  "environment": "staging",
+  "window_start": "2026-12-12T03:29:00Z",
+  "window_end": "2026-12-12T03:59:00Z",
+  "review_status": "approved",
+  "review_notes": null,
+  "generation_metadata": {
+    "model": "gemini-2.5-flash",
+    "prompt_version": "v1.0",
+    "generated_at": "2026-12-26T19:21:21.099328Z",
+    "temperature": 0.4,
+    "stack_name": "acme-commerce",
+    "stack_version": "1.0.67"
+  },
+  "records": [
+    {
+      "record_id": "inc-scn-005-001",
+      "scenario_id": "scn-005",
+      "environment": "staging",
+      "phase": "normal",
+      "event": {
+        "timestamp": "2026-12-12T03:30:00Z",
+        "service": "api-gateway",
+        "severity": "INFO",
+        "message": "Scheduled nightly batch synchronization window initiated by cron scheduler.",
+        "metadata": {
+          "routine": "nightly_sync",
+          "environment": "staging"
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-005-002",
+      "scenario_id": "scn-005",
+      "environment": "staging",
+      "phase": "normal",
+      "event": {
+        "timestamp": "2026-12-12T03:32:15Z",
+        "service": "catalog-svc",
+        "severity": "INFO",
+        "message": "Starting bulk inventory and metadata export routine for downstream consumers.",
+        "metadata": {
+          "batch_id": "batch-20261212-0330",
+          "total_records": 45200
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-005-003",
+      "scenario_id": "scn-005",
+      "environment": "staging",
+      "phase": "normal",
+      "event": {
+        "timestamp": "2026-12-12T03:34:00Z",
+        "service": "search-indexer",
+        "severity": "INFO",
+        "message": "Polling catalog-svc endpoint for full-text and vector field updates.",
+        "metadata": {
+          "request_id": "idx-poll-9941",
+          "endpoint": "/api/v1/catalog/bulk-export"
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-005-004",
+      "scenario_id": "scn-005",
+      "environment": "staging",
+      "phase": "normal",
+      "event": {
+        "timestamp": "2026-12-12T03:35:10Z",
+        "service": "recommendation-svc",
+        "severity": "INFO",
+        "message": "Fetching fresh item details from catalog-svc to recalculate user affinities.",
+        "metadata": {
+          "request_id": "rec-pull-1022",
+          "chunk_size": 5000
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-005-005",
+      "scenario_id": "scn-005",
+      "environment": "staging",
+      "phase": "normal",
+      "event": {
+        "timestamp": "2026-12-12T03:38:45Z",
+        "service": "api-gateway",
+        "severity": "DEBUG",
+        "message": "Proxying internal service polling requests with nominal routing latency.",
+        "metadata": {
+          "latency_ms": 12.4,
+          "status_code": 200
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-005-006",
+      "scenario_id": "scn-005",
+      "environment": "staging",
+      "phase": "normal",
+      "event": {
+        "timestamp": "2026-12-12T03:42:30Z",
+        "service": "search-indexer",
+        "severity": "INFO",
+        "message": "Batch vector re-indexing routine processing item chunk 4 of 9.",
+        "metadata": {
+          "chunk_index": 4,
+          "vectors_processed": 20000
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-005-007",
+      "scenario_id": "scn-005",
+      "environment": "staging",
+      "phase": "normal",
+      "event": {
+        "timestamp": "2026-12-12T03:45:00Z",
+        "service": "recommendation-svc",
+        "severity": "DEBUG",
+        "message": "Updating recommendation cache layers with recalculated affinity matrices.",
+        "metadata": {
+          "cache_keys_updated": 1420,
+          "execution_time_ms": 415.2
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-005-008",
+      "scenario_id": "scn-005",
+      "environment": "staging",
+      "phase": "normal",
+      "event": {
+        "timestamp": "2026-12-12T03:48:15Z",
+        "service": "catalog-svc",
+        "severity": "INFO",
+        "message": "Bulk synchronization stream successfully consumed by all registered clients.",
+        "metadata": {
+          "batch_id": "batch-20261212-0330",
+          "status": "completed"
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-005-009",
+      "scenario_id": "scn-005",
+      "environment": "staging",
+      "phase": "normal",
+      "event": {
+        "timestamp": "2026-12-12T03:51:20Z",
+        "service": "search-indexer",
+        "severity": "INFO",
+        "message": "Full-text and semantic search indexes successfully flushed and optimized.",
+        "metadata": {
+          "index_version": "v2.14.8",
+          "duration_min": 17
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-005-010",
+      "scenario_id": "scn-005",
+      "environment": "staging",
+      "phase": "normal",
+      "event": {
+        "timestamp": "2026-12-12T03:54:00Z",
+        "service": "api-gateway",
+        "severity": "DEBUG",
+        "message": "Internal synchronization traffic scaling back down to baseline levels.",
+        "metadata": {
+          "active_connections": 42,
+          "error_rate": 0.0
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-005-011",
+      "scenario_id": "scn-005",
+      "environment": "staging",
+      "phase": "normal",
+      "event": {
+        "timestamp": "2026-12-12T03:57:30Z",
+        "service": "recommendation-svc",
+        "severity": "INFO",
+        "message": "Nightly recommendation cache rebuild completed without errors.",
+        "metadata": {
+          "total_duration_sec": 1340,
+          "health_status": "nominal"
+        }
+      }
+    }
+  ]
+}

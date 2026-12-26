@@ -1,28 +1,28 @@
 {
-  "title": "Unhandled OutOfMemoryError and Worker Process Crash in orders-svc During Staging Integration Testing",
-  "description": "During a staging integration test run simulating high concurrency, the orders-svc experienced an unhandled out-of-memory error caused by an unbounded batch query loading excessive order history into memory, leading to repeated container crashes and failing checkouts.",
   "category": "application_incident",
   "complexity": "moderate",
   "environment": "staging",
   "services": [
     "api-gateway",
     "orders-svc",
-    "inventory-db"
+    "payment-gateway"
   ],
-  "incident_context": "At 14:22 UTC, automated staging integration tests triggered a bulk order export endpoint on orders-svc. The service attempted to fetch all unpaginated historical records from inventory-db in a single payload, exhausting the container's memory limit. The Python process crashed with a SIGKILL from the OOM killer, causing api-gateway to return 502 Bad Gateway errors for all subsequent checkout requests.",
-  "expected_behavior": "orders-svc should paginate large database result sets using cursor-based pagination and stream responses to prevent memory exhaustion, while api-gateway gracefully handles upstream service restarts with proper circuit breaking and retries.",
-  "temporal_pattern": "Sudden memory spike at 14:22 UTC followed by container crash, restart loop, and recovery at 14:35 UTC after test load ceased and memory limits were re-evaluated.",
+  "incident_context": "During a staging integration test run simulating sudden European payment provider API payload changes, the orders-svc worker process encountered an unhandled KeyError when parsing unexpected boolean flags in the payment-gateway response schema. This caused an uncaught exception, crashing the active ASGI worker thread, which propagated up to the api-gateway as intermittent 502 Bad Gateway errors for active checkout sessions.",
+  "description": "An application crash occurred in orders-svc during checkout payment callback handling. A schema mismatch introduced by an external API update caused Python's dict lookup to raise an unhandled exception, abruptly terminating the worker thread. Due to lack of a fallback handler around the payment response deserialization block, the container process entered a crash-retry loop upon processing concurrent pending checkouts.",
+  "expected_behavior": "When the payment-gateway returns an unexpected or modified payload schema, orders-svc should gracefully catch deserialization exceptions, log a structured warning, record a failed transaction metric, and return a clean HTTP 422 validation error instead of crashing the worker process.",
+  "temporal_pattern": "Sudden onset immediately following a test script execution triggering edge payment callbacks, sustained 502 errors and container restarts for approximately 12 minutes, followed by recovery once an interim hotfix patch was deployed.",
   "has_recovery": true,
   "is_incident": true,
+  "title": "orders-svc unhandled payment-gateway schema exception and worker crash loop in staging",
   "schema_version": "1.0",
   "scenario_id": "scn-026",
-  "review_status": "pending",
-  "review_notes": null,
+  "review_status": "rejected",
+  "review_notes": "Duplicate of scn-016/scn-021 (orders-svc payload deserialization crash from payment-gateway).",
   "generation_metadata": {
     "model": "gemini-2.5-flash",
-    "prompt_version": "v1.1",
-    "generated_at": "2026-12-26T18:15:03.561185Z",
-    "temperature": 0.2,
+    "prompt_version": "v1.2",
+    "generated_at": "2026-12-26T19:07:14.144887Z",
+    "temperature": 0.8,
     "stack_name": "acme-commerce",
     "stack_version": "1.0.67"
   }

@@ -1,27 +1,27 @@
 {
-  "title": "Invalid Stripe Production API Key Secret Injection in Payment Gateway Configuration",
-  "description": "A misconfigured environment variable for the external payment gateway integration causes immediate HTTP 401 Unauthorized errors from stripe_eu during checkout requests in production.",
   "category": "configuration_issue",
   "complexity": "simple",
   "environment": "prod",
   "services": [
     "orders-svc",
-    "payment-gateway"
+    "shipping-svc"
   ],
-  "incident_context": "During a routine secret rotation deployment, an incorrect prefix was injected into the STRIPE_API_KEY environment variable for orders-svc, causing all transaction requests forwarded to payment-gateway to be rejected with authentication errors.",
-  "expected_behavior": "orders-svc should successfully authenticate with payment-gateway using valid production API keys to authorize customer payment captures during checkout.",
-  "temporal_pattern": "Sudden onset immediately following the secret rotation deployment at 14:22 UTC, persisting until configuration rollback.",
+  "incident_context": "During a routine release in production, the shipping-svc internal base URL environment variable was incorrectly set to an internal staging hostname in the orders-svc deployment configuration, causing all downstream courier rate quote requests to fail.",
+  "description": "An incorrect environment variable value for the shipping-svc endpoint was injected into the orders-svc production deployment. When users attempted to complete their checkout, orders-svc successfully processed database reservations and authorized payments, but failed to fetch shipping rates and generate delivery labels because HTTP requests were routed to a non-existent internal staging domain. This caused checkout requests to hang until socket timeout limits were reached, returning 504 Gateway Timeout errors to the end-users.",
+  "expected_behavior": "orders-svc should successfully communicate with the correct production shipping-svc endpoint, fetch accurate carrier rates, finalize order creation, and return a 200 OK response with order confirmation details.",
+  "temporal_pattern": "Sudden onset immediately following the production configuration update, resulting in continuous checkout failures and HTTP 504 errors for ~12 minutes until the environment variable was corrected and services rolled back/restarted.",
   "has_recovery": true,
   "is_incident": true,
+  "title": "orders-svc incorrect production shipping-svc base URL configuration causing checkout gateway timeouts",
   "schema_version": "1.0",
   "scenario_id": "scn-028",
-  "review_status": "pending",
-  "review_notes": null,
+  "review_status": "rejected",
+  "review_notes": "Duplicate of scn-013 (orders-svc misconfigured shipping-svc endpoint URL).",
   "generation_metadata": {
     "model": "gemini-2.5-flash",
-    "prompt_version": "v1.1",
-    "generated_at": "2026-12-26T18:15:06.530060Z",
-    "temperature": 0.2,
+    "prompt_version": "v1.2",
+    "generated_at": "2026-12-26T19:07:48.244243Z",
+    "temperature": 0.8,
     "stack_name": "acme-commerce",
     "stack_version": "1.0.67"
   }

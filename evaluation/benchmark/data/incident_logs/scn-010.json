@@ -1,0 +1,131 @@
+{
+  "schema_version": "1.0",
+  "scenario_id": "scn-010",
+  "environment": "prod",
+  "window_start": "2026-12-25T19:41:00Z",
+  "window_end": "2026-12-25T19:56:00Z",
+  "review_status": "approved",
+  "review_notes": null,
+  "generation_metadata": {
+    "model": "gemini-2.5-flash",
+    "prompt_version": "v1.0",
+    "generated_at": "2026-12-26T19:21:37.278337Z",
+    "temperature": 0.4,
+    "stack_name": "acme-commerce",
+    "stack_version": "1.0.67"
+  },
+  "records": [
+    {
+      "record_id": "inc-scn-010-001",
+      "scenario_id": "scn-010",
+      "environment": "prod",
+      "phase": "normal",
+      "event": {
+        "timestamp": "2026-12-25T19:41:05Z",
+        "service": "catalog-svc",
+        "severity": "INFO",
+        "message": "Starting scheduled periodic incremental metadata sync job for search-indexer",
+        "metadata": {
+          "job_id": "sync-incr-9921",
+          "batch_size": 1250
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-010-002",
+      "scenario_id": "scn-010",
+      "environment": "prod",
+      "phase": "normal",
+      "event": {
+        "timestamp": "2026-12-25T19:41:06Z",
+        "service": "catalog-svc",
+        "severity": "DEBUG",
+        "message": "Fetched 1250 updated item records from inventory-db since last checkpoint",
+        "metadata": {
+          "fetch_duration_ms": 112,
+          "checkpoint_id": "cp-883712"
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-010-003",
+      "scenario_id": "scn-010",
+      "environment": "prod",
+      "phase": "normal",
+      "event": {
+        "timestamp": "2026-12-25T19:41:07Z",
+        "service": "catalog-svc",
+        "severity": "INFO",
+        "message": "Dispatching batch payload of incremental product updates to search-indexer endpoint",
+        "metadata": {
+          "target_url": "http://search-indexer.prod.internal/v1/index/batch",
+          "payload_bytes": 458920
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-010-004",
+      "scenario_id": "scn-010",
+      "environment": "prod",
+      "phase": "normal",
+      "event": {
+        "timestamp": "2026-12-25T19:41:08Z",
+        "service": "search-indexer",
+        "severity": "INFO",
+        "message": "Received incremental catalog batch chunk, beginning text and vector tokenization",
+        "metadata": {
+          "record_count": 1250,
+          "request_id": "req-sync-774a"
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-010-005",
+      "scenario_id": "scn-010",
+      "environment": "prod",
+      "phase": "normal",
+      "event": {
+        "timestamp": "2026-12-25T19:41:14Z",
+        "service": "search-indexer",
+        "severity": "DEBUG",
+        "message": "Flushed vector index segments and full-text inverted index fragments to disk storage",
+        "metadata": {
+          "segment_count": 3,
+          "flush_latency_ms": 450
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-010-006",
+      "scenario_id": "scn-010",
+      "environment": "prod",
+      "phase": "normal",
+      "event": {
+        "timestamp": "2026-12-25T19:41:15Z",
+        "service": "search-indexer",
+        "severity": "INFO",
+        "message": "Successfully indexed batch chunk and updated synchronization watermark",
+        "metadata": {
+          "status_code": 200,
+          "total_processing_time_ms": 812
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-010-007",
+      "scenario_id": "scn-010",
+      "environment": "prod",
+      "phase": "normal",
+      "event": {
+        "timestamp": "2026-12-25T19:41:16Z",
+        "service": "catalog-svc",
+        "severity": "INFO",
+        "message": "Periodic incremental metadata sync completed successfully with zero errors",
+        "metadata": {
+          "job_id": "sync-incr-9921",
+          "duration_seconds": 11
+        }
+      }
+    }
+  ]
+}

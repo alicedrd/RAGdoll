@@ -1,28 +1,28 @@
 {
-  "title": "Invalid External Payment Gateway Timeout and Retry Configuration in Orders Service Staging Environment",
-  "description": "A misconfigured timeout parameter in the orders-svc environment variables causes premature HTTP client aborts when calling payment-gateway, triggering aggressive exponential backoff retries and subsequent exhaustion of worker threads during staging integration testing.",
   "category": "configuration_issue",
   "complexity": "moderate",
   "environment": "staging",
   "services": [
     "api-gateway",
     "orders-svc",
-    "payment-gateway"
+    "shipping-svc"
   ],
-  "incident_context": "During a staging integration test run, engineers deployed an updated configuration for orders-svc with PAYMENT_GATEWAY_TIMEOUT_MS set to 500ms instead of 5000ms. Because the external sandbox payment-gateway response latency occasionally reaches 800ms under load, transactions began timing out prematurely. The orders-svc internal HTTP client immediately triggered its retry loop with exponential backoff, holding database connection pool transactions open longer and leading to thread starvation across the service.",
-  "expected_behavior": "The orders-svc application should configure a robust payment gateway timeout matching realistic sandbox latencies (e.g., 5000ms) with circuit breaker protection to prevent cascading retries from saturating worker threads and locking database connection pools.",
-  "temporal_pattern": "Sudden onset immediately following the configuration deployment and staging test traffic ramp-up, persisting until the environment variable was corrected and services were restarted.",
+  "incident_context": "Following a staging configuration release to test international carrier integrations, orders-svc was deployed with an incorrect environment variable value for the primary carrier API endpoint URL, pointing to a legacy decommissioned port instead of the active v2 proxy.",
+  "description": "Staging checkout requests attempting to generate shipping labels or rate quotes via orders-svc begin failing consistently. orders-svc throws connection timeout exceptions when trying to reach shipping-svc at the malformed endpoint URL. The api-gateway records a surge in 504 Gateway Timeout responses as checkout client requests stall and eventually breach the edge proxy timeout threshold.",
+  "expected_behavior": "orders-svc should successfully communicate with shipping-svc over the correct endpoint URL, returning rate quotes and generating shipping labels within standard latency thresholds without causing client-facing api-gateway timeouts.",
+  "temporal_pattern": "Sudden onset immediately following the configuration deployment. Continuous 504 errors on checkout endpoints for ~30 minutes until the incorrect environment variable is identified and rolled back.",
   "has_recovery": true,
   "is_incident": true,
+  "title": "orders-svc shipping-svc malformed endpoint configuration causing checkout gateway timeouts in staging",
   "schema_version": "1.0",
   "scenario_id": "scn-023",
-  "review_status": "pending",
-  "review_notes": null,
+  "review_status": "rejected",
+  "review_notes": "Duplicate of scn-013 (orders-svc misconfigured shipping-svc endpoint URL).",
   "generation_metadata": {
     "model": "gemini-2.5-flash",
-    "prompt_version": "v1.1",
-    "generated_at": "2026-12-26T18:14:59.465046Z",
-    "temperature": 0.2,
+    "prompt_version": "v1.2",
+    "generated_at": "2026-12-26T19:07:06.261058Z",
+    "temperature": 0.8,
     "stack_name": "acme-commerce",
     "stack_version": "1.0.67"
   }

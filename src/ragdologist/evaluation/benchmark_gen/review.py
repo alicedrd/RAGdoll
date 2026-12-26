@@ -12,20 +12,28 @@ import typer
 from pydantic import BaseModel, ValidationError
 
 from ragdologist.evaluation.benchmark_gen.io import (
+    load_all_incident_logs,
     load_all_scenarios,
     load_stack_context,
+    save_incident_logs,
     save_scenario,
 )
 from ragdologist.evaluation.benchmark_gen.models import (
     ReviewStatus,
     Scenario,
     ScenarioDraft,
+    ScenarioIncidentLogs,
+)
+from ragdologist.evaluation.benchmark_gen.stages.generate_incident_logs import (
+    DEFAULT_INCIDENT_LOGS_DIR,
 )
 from ragdologist.evaluation.benchmark_gen.stages.generate_scenarios import (
     DEFAULT_SCENARIOS_DIR,
     DEFAULT_STACK_PATH,
     _validate_draft_consistency,
 )
+from ragdologist.models.logs.log_event import LogSeverity
+from ragdologist.services.parser.logs.log_event_normalize import normalize_timestamp
 
 review_app = typer.Typer(
     help="Interactively review generated benchmark artifacts.",
@@ -233,6 +241,104 @@ def review_scenarios(
         render=render_scenario,
         save=lambda s: save_scenario(s, scenarios_dir, overwrite=True),
         validate=_validate_scenario,
+        status_filter=status_filter,
+        target_id=scenario_id,
+    )
+
+
+def render_incident_logs(item: ScenarioIncidentLogs) -> str:
+    """Format a ScenarioIncidentLogs batch cleanly for terminal review."""
+    meta = item.generation_metadata
+    lines = [
+        f"Scenario:    {item.scenario_id} | Env: {item.environment}",
+        f"Window:      {item.window_start.strftime('%Y-%m-%dT%H:%M:%SZ')} -> {item.window_end.strftime('%Y-%m-%dT%H:%M:%SZ')}",
+        f"Records:     {len(item.records)} | Generated: model={meta.model}, prompt={meta.prompt_version}",
+        "---",
+    ]
+    for rec in item.records:
+        ev = rec.event
+        ts = ev.timestamp.strftime("%H:%M:%SZ") if ev.timestamp else "n/a"
+        sev = ev.severity.value if ev.severity else "n/a"
+        lines.append(
+            f"  [{rec.record_id}] {ts} | {sev:<8} | {ev.service:<18} | {rec.phase.value:<11} | {ev.message}"
+        )
+    if item.review_notes:
+        lines.append(f"Notes:       {item.review_notes}")
+    return "\n".join(lines)
+
+
+@review_app.command("incident-logs")
+def review_incident_logs(
+    incident_logs_dir: Annotated[
+        Path,
+        typer.Option("--dir", help="Directory containing Stage 2 incident log JSON files."),
+    ] = DEFAULT_INCIDENT_LOGS_DIR,
+    scenarios_dir: Annotated[
+        Path,
+        typer.Option("--scenarios-dir", help="Directory containing Stage 1 scenario JSON files for validation."),
+    ] = DEFAULT_SCENARIOS_DIR,
+    status: Annotated[
+        str,
+        typer.Option("--status", help="Filter by review status (pending/approved/rejected/skipped/all)."),
+    ] = ReviewStatus.PENDING.value,
+    scenario_id: Annotated[
+        str | None,
+        typer.Option("--id", help="Review incident logs for a single scenario ID (e.g., scn-001)."),
+    ] = None,
+) -> None:
+    """Review Stage 2 incident log sequences (grouped per scenario)."""
+    if status == "all":
+        status_filter: ReviewStatus | None = None
+    else:
+        try:
+            status_filter = ReviewStatus(status)
+        except ValueError as exc:
+            raise typer.BadParameter(
+                f"Invalid status '{status}'. Choose pending, approved, rejected, skipped, or all."
+            ) from exc
+
+    items = load_all_incident_logs(incident_logs_dir)
+    scenarios_by_id = {s.scenario_id: s for s in load_all_scenarios(scenarios_dir)}
+
+    def _validate_item(item: ScenarioIncidentLogs) -> None:
+        scenario = scenarios_by_id.get(item.scenario_id)
+        for rec in item.records:
+            ts = normalize_timestamp(rec.event.timestamp)
+            if ts < item.window_start or ts > item.window_end:
+                raise ValueError(
+                    f"Record {rec.record_id} timestamp {ts.isoformat()} outside assigned window."
+                )
+            if scenario is not None:
+                if rec.event.service not in scenario.services:
+                    raise ValueError(
+                        f"Record {rec.record_id} uses unknown service '{rec.event.service}'."
+                    )
+                if not scenario.is_incident and rec.event.severity in (
+                    LogSeverity.ERROR,
+                    LogSeverity.CRITICAL,
+                ):
+                    raise ValueError(
+                        f"Normal-operation scenario {scenario.scenario_id} has forbidden severity {rec.event.severity}."
+                    )
+
+    def _update_review(
+        item: ScenarioIncidentLogs, new_status: ReviewStatus, notes: str | None
+    ) -> ScenarioIncidentLogs:
+        return item.model_copy(
+            update={
+                "review_status": new_status,
+                "review_notes": notes if notes is not None else item.review_notes,
+            }
+        )
+
+    run_review_loop(
+        items,
+        get_id=lambda i: i.scenario_id,
+        get_status=lambda i: i.review_status,
+        update_review=_update_review,
+        render=render_incident_logs,
+        save=lambda i: save_incident_logs(i, incident_logs_dir, overwrite=True),
+        validate=_validate_item,
         status_filter=status_filter,
         target_id=scenario_id,
     )

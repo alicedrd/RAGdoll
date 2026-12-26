@@ -1,30 +1,28 @@
 {
-  "title": "Staging Redis JWKS Secret Key Mismatch and Token Signature Validation Failure",
-  "description": "A mismatched JWT signing secret key in the staging environment configuration prevents auth-api from issuing tokens that catalog-svc and orders-svc can successfully validate, resulting in widespread 401 Unauthorized errors during staging integration tests.",
   "category": "configuration_issue",
   "complexity": "moderate",
   "environment": "staging",
   "services": [
     "api-gateway",
     "auth-api",
-    "catalog-svc",
-    "orders-svc",
-    "inventory-db"
+    "orders-svc"
   ],
-  "incident_context": "During a scheduled staging deployment, the environment variable storing the HMAC signing secret (JWT_SECRET) for auth-api was inadvertently updated with a newly rotated secret, but catalog-svc and orders-svc deployment manifests were not updated concurrently. As frontend clients attempted to fetch product availability from catalog-svc and execute checkout workflows via orders-svc, incoming requests carrying JWTs signed by the new key failed signature verification against the cached public/secret credentials of downstream services. This triggered cascade 401 Unauthorized responses across all authenticated endpoints.",
-  "expected_behavior": "All downstream services (catalog-svc, orders-svc) must successfully validate incoming JWTs issued by auth-api using synchronized secret credentials or automated JWKS endpoint polling without signature verification errors.",
-  "temporal_pattern": "Sudden onset immediately following the staging environment config deployment at 14:15 UTC, persisting continuously until manual override and configuration reconciliation.",
-  "has_recovery": false,
+  "incident_context": "During a routine release cycle in staging, orders-svc was deployed with a misconfigured environment variable for the auth-api internal JWKS public key endpoint URL, causing token validation to fail consistently.",
+  "description": "After a staging deployment of orders-svc, checkout requests started returning HTTP 401 Unauthorized errors. Investigation revealed that the ORDERS_AUTH_JWKS_URL environment variable pointed to a legacy host alias instead of the active auth-api service discovery endpoint. As a result, orders-svc could not download updated public signing keys to verify incoming JWT tokens issued by auth-api, rejecting all authenticated checkout transactions.",
+  "expected_behavior": "orders-svc should successfully fetch and cache JWKS signing keys from auth-api, validating user session tokens correctly and completing checkout orders without interruption.",
+  "temporal_pattern": "Sudden onset immediately following the staging deployment, sustained 100% failure rate for checkout requests over ~20 minutes until the environment variable was corrected and the service rolled out.",
+  "has_recovery": true,
   "is_incident": true,
+  "title": "orders-svc checkout failures due to mismatched auth-api JWKS endpoint configuration variable in staging",
   "schema_version": "1.0",
   "scenario_id": "scn-008",
   "review_status": "approved",
   "review_notes": null,
   "generation_metadata": {
     "model": "gemini-2.5-flash",
-    "prompt_version": "v1.1",
-    "generated_at": "2026-12-26T18:12:18.595041Z",
-    "temperature": 0.2,
+    "prompt_version": "v1.2",
+    "generated_at": "2026-12-26T19:06:41.069747Z",
+    "temperature": 0.8,
     "stack_name": "acme-commerce",
     "stack_version": "1.0.67"
   }

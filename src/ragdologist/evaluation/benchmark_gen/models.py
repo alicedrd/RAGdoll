@@ -3,7 +3,11 @@ from enum import StrEnum
 
 from pydantic import BaseModel, Field
 
+from ragdologist.models.logs.log_event import LogEvent, LogSeverity
+from ragdologist.types import JsonValue
+
 SCENARIO_SCHEMA_VERSION = "1.0"
+INCIDENT_LOGS_SCHEMA_VERSION = "1.0"
 
 
 class ReviewStatus(StrEnum):
@@ -83,3 +87,81 @@ class Scenario(ScenarioDraft):
     review_status: ReviewStatus = ReviewStatus.PENDING
     review_notes: str | None = None
     generation_metadata: GenerationMetadata
+
+
+class LogPhase(StrEnum):
+    SYMPTOM = "symptom"
+    ERROR = "error"
+    RETRY = "retry"
+    CONSEQUENCE = "consequence"
+    RECOVERY = "recovery"
+    NORMAL = "normal"
+
+
+class LogMetadataEntry(BaseModel):
+    """Explicit key/value entry for Gemini structured output (avoids open dict schemas)."""
+
+    key: str = Field(..., min_length=1)
+    value: JsonValue
+
+
+class IncidentLogDraft(BaseModel):
+    """Single log event proposed by the LLM during Stage 2."""
+
+    timestamp: datetime
+    service: str = Field(..., min_length=1)
+    severity: LogSeverity
+    message: str = Field(..., min_length=5)
+    phase: LogPhase
+    metadata: list[LogMetadataEntry] = Field(default_factory=list)
+
+
+class IncidentLogBatchDraft(BaseModel):
+    """Chronological log sequence proposed by the LLM for one scenario."""
+
+    logs: list[IncidentLogDraft] = Field(..., min_length=1)
+
+
+class IncidentLogRecord(BaseModel):
+    """Persisted incident log record wrapping the canonical LogEvent model."""
+
+    record_id: str = Field(..., pattern=r"^inc-scn-\d{3,}-\d{3,}$")
+    scenario_id: str = Field(..., pattern=r"^scn-\d{3,}$")
+    environment: str = Field(..., min_length=1)
+    phase: LogPhase
+    event: LogEvent
+
+
+class ScenarioWindow(BaseModel):
+    """Deterministically assigned UTC time window for a single scenario."""
+
+    scenario_id: str = Field(..., pattern=r"^scn-\d{3,}$")
+    environment: str = Field(..., min_length=1)
+    services: list[str] = Field(..., min_length=1)
+    window_start: datetime
+    window_end: datetime
+
+
+class ScenarioSchedule(BaseModel):
+    """Persisted schedule shared across Stages 2, 3, 4, and 5."""
+
+    schema_version: str = INCIDENT_LOGS_SCHEMA_VERSION
+    seed: int
+    timeline_start: datetime
+    timeline_end: datetime
+    cooldown_minutes: int
+    windows: dict[str, ScenarioWindow] = Field(default_factory=dict)
+
+
+class ScenarioIncidentLogs(BaseModel):
+    """Persisted Stage 2 working artifact (one JSON file per scenario)."""
+
+    schema_version: str = INCIDENT_LOGS_SCHEMA_VERSION
+    scenario_id: str = Field(..., pattern=r"^scn-\d{3,}$")
+    environment: str = Field(..., min_length=1)
+    window_start: datetime
+    window_end: datetime
+    review_status: ReviewStatus = ReviewStatus.PENDING
+    review_notes: str | None = None
+    generation_metadata: GenerationMetadata
+    records: list[IncidentLogRecord] = Field(..., min_length=1)

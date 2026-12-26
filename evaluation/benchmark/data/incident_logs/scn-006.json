@@ -1,0 +1,261 @@
+{
+  "schema_version": "1.0",
+  "scenario_id": "scn-006",
+  "environment": "dev",
+  "window_start": "2026-12-11T03:48:00Z",
+  "window_end": "2026-12-11T04:48:00Z",
+  "review_status": "approved",
+  "review_notes": "Edited 007/009: replaced panic wording with crash for Python stack.",
+  "generation_metadata": {
+    "model": "gemini-2.5-flash",
+    "prompt_version": "v1.0",
+    "generated_at": "2026-12-26T19:21:25.093451Z",
+    "temperature": 0.4,
+    "stack_name": "acme-commerce",
+    "stack_version": "1.0.67"
+  },
+  "records": [
+    {
+      "record_id": "inc-scn-006-001",
+      "scenario_id": "scn-006",
+      "environment": "dev",
+      "phase": "symptom",
+      "event": {
+        "timestamp": "2026-12-11T03:52:10Z",
+        "service": "api-gateway",
+        "severity": "INFO",
+        "message": "Received test load spike of checkout requests from integration test suite",
+        "metadata": {
+          "request_rate_rps": 450,
+          "target_endpoint": "/v1/orders/checkout"
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-006-002",
+      "scenario_id": "scn-006",
+      "environment": "dev",
+      "phase": "symptom",
+      "event": {
+        "timestamp": "2026-12-11T03:53:15Z",
+        "service": "orders-svc",
+        "severity": "INFO",
+        "message": "Initiating checkout orchestration transaction for order_id ord_982341",
+        "metadata": {
+          "order_id": "ord_982341",
+          "request_id": "req-uuid-883a"
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-006-003",
+      "scenario_id": "scn-006",
+      "environment": "dev",
+      "phase": "symptom",
+      "event": {
+        "timestamp": "2026-12-11T03:54:02Z",
+        "service": "payment-gateway",
+        "severity": "WARNING",
+        "message": "Injected latency triggered for stripe_eu payment authorization request",
+        "metadata": {
+          "latency_injected_ms": 5000,
+          "provider": "stripe_eu"
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-006-004",
+      "scenario_id": "scn-006",
+      "environment": "dev",
+      "phase": "error",
+      "event": {
+        "timestamp": "2026-12-11T03:55:00Z",
+        "service": "inventory-db",
+        "severity": "ERROR",
+        "message": "Deadlock detected on stock reservation table during concurrent rollback operations",
+        "metadata": {
+          "sql_state": "40P01",
+          "table_name": "stock_holds"
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-006-005",
+      "scenario_id": "scn-006",
+      "environment": "dev",
+      "phase": "error",
+      "event": {
+        "timestamp": "2026-12-11T03:56:12Z",
+        "service": "orders-svc",
+        "severity": "ERROR",
+        "message": "HTTP client timeout communicating with payment-gateway during checkout",
+        "metadata": {
+          "status_code": 504,
+          "request_id": "req-uuid-883a",
+          "timeout_sec": 10.0
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-006-006",
+      "scenario_id": "scn-006",
+      "environment": "dev",
+      "phase": "error",
+      "event": {
+        "timestamp": "2026-12-11T03:57:30Z",
+        "service": "orders-svc",
+        "severity": "ERROR",
+        "message": "Unhandled exception in PostgreSQL transaction management module: Psycopg2 OperationalError pool exhaustion",
+        "metadata": {
+          "error_code": "POOL_EXHAUSTED",
+          "active_connections": 50,
+          "max_connections": 50
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-006-007",
+      "scenario_id": "scn-006",
+      "environment": "dev",
+      "phase": "consequence",
+      "event": {
+        "timestamp": "2026-12-11T03:58:45Z",
+        "service": "orders-svc",
+        "severity": "CRITICAL",
+        "message": "Worker process crash: unhandled exception deadlock correlation crash. Restarting pod.",
+        "metadata": {
+          "exit_code": 1,
+          "restart_count": 1
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-006-008",
+      "scenario_id": "scn-006",
+      "environment": "dev",
+      "phase": "consequence",
+      "event": {
+        "timestamp": "2026-12-11T04:00:20Z",
+        "service": "api-gateway",
+        "severity": "ERROR",
+        "message": "Upstream service orders-svc returned connection refused or 502 for checkout request",
+        "metadata": {
+          "status_code": 502,
+          "request_id": "req-uuid-9921"
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-006-009",
+      "scenario_id": "scn-006",
+      "environment": "dev",
+      "phase": "consequence",
+      "event": {
+        "timestamp": "2026-12-11T04:05:10Z",
+        "service": "orders-svc",
+        "severity": "CRITICAL",
+        "message": "Pod crash loop backoff active after repeated connection pool exhaustion crashes",
+        "metadata": {
+          "restart_count": 5,
+          "backoff_seconds": 160
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-006-010",
+      "scenario_id": "scn-006",
+      "environment": "dev",
+      "phase": "consequence",
+      "event": {
+        "timestamp": "2026-12-11T04:12:00Z",
+        "service": "webhook-svc",
+        "severity": "WARNING",
+        "message": "Merchant webhook delivery failing due to downstream orders-svc instability",
+        "metadata": {
+          "retry_attempt": 3,
+          "destination": "merchant_api_endpoint"
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-006-011",
+      "scenario_id": "scn-006",
+      "environment": "dev",
+      "phase": "consequence",
+      "event": {
+        "timestamp": "2026-12-11T04:20:00Z",
+        "service": "notification-svc",
+        "severity": "WARNING",
+        "message": "Order confirmation email dispatch delayed due to upstream timeout propagation",
+        "metadata": {
+          "queue_depth": 1240,
+          "retry_count": 2
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-006-012",
+      "scenario_id": "scn-006",
+      "environment": "dev",
+      "phase": "recovery",
+      "event": {
+        "timestamp": "2026-12-11T04:28:30Z",
+        "service": "orders-svc",
+        "severity": "INFO",
+        "message": "Test load script aborted by operator; rolling deployment rollback initiated",
+        "metadata": {
+          "deployment_version": "v2.1.1-hotfix",
+          "action": "rollback"
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-006-013",
+      "scenario_id": "scn-006",
+      "environment": "dev",
+      "phase": "recovery",
+      "event": {
+        "timestamp": "2026-12-11T04:32:15Z",
+        "service": "inventory-db",
+        "severity": "INFO",
+        "message": "Deadlock monitor cleared pending locks; open transactions terminated successfully",
+        "metadata": {
+          "cleared_locks": 14,
+          "db_status": "healthy"
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-006-014",
+      "scenario_id": "scn-006",
+      "environment": "dev",
+      "phase": "recovery",
+      "event": {
+        "timestamp": "2026-12-11T04:38:00Z",
+        "service": "orders-svc",
+        "severity": "INFO",
+        "message": "Database connection pool successfully re-initialized with context cancellation safeguards",
+        "metadata": {
+          "pool_size": 50,
+          "status": "ready"
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-006-015",
+      "scenario_id": "scn-006",
+      "environment": "dev",
+      "phase": "recovery",
+      "event": {
+        "timestamp": "2026-12-11T04:45:00Z",
+        "service": "api-gateway",
+        "severity": "INFO",
+        "message": "Health check probes passing for orders-svc; normal traffic routing restored",
+        "metadata": {
+          "status_code": 200,
+          "upstream_healthy": true
+        }
+      }
+    }
+  ]
+}

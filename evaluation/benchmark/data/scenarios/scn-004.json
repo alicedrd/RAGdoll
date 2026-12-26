@@ -1,28 +1,28 @@
 {
-  "title": "PostgreSQL connection exhaustion leading to cascading failure across orders-svc and checkout flow",
-  "description": "A sudden surge in checkout traffic saturates the inventory-db connection pool, causing orders-svc to throw connection timeout errors, which then propagates failures upward to the api-gateway and prevents customers from placing orders.",
   "category": "multi_service_failure",
   "complexity": "simple",
   "environment": "prod",
   "services": [
-    "api-gateway",
     "orders-svc",
-    "inventory-db"
+    "inventory-db",
+    "payment-gateway"
   ],
-  "incident_context": "During peak evening shopping hours in the EU region, concurrent checkout requests spiked by 300%. The inventory-db maximum connection limit was reached within minutes. orders-svc failed to acquire database sessions, leading to HTTP 500 errors returned to the api-gateway for all checkout attempts.",
-  "expected_behavior": "orders-svc should gracefully queue or reject excess requests with HTTP 429 when near database capacity, while inventory-db should scale connection limits or maintain a healthy reserve for critical write transactions.",
-  "temporal_pattern": "Sudden onset starting at 18:42 UTC, sustained error rate for 25 minutes until manual traffic shedding was applied, followed by gradual recovery.",
+  "incident_context": "Following a routine database maintenance window in prod, inventory-db experienced connection limit exhaustion. This immediately cascaded into orders-svc, causing checkout orchestration threads to block on pending database connections, leading to payment-gateway webhook timeouts and widespread user-facing cart abandonment.",
+  "description": "A database connection leak in inventory-db following maintenance caused orders-svc to saturate its PostgreSQL connection pool. As orders-svc threads became blocked waiting for pool acquisition, outbound HTTP requests to payment-gateway backed up, resulting in a sudden spike in HTTP 504 Gateway Timeouts across the checkout flow.",
+  "expected_behavior": "inventory-db maintains stable connection headroom during peak load, allowing orders-svc to execute transaction coordination swiftly and process payments via payment-gateway within normal sub-second latencies.",
+  "temporal_pattern": "Sudden onset immediately after database restart, sustained failure state with complete connection saturation for ~12 minutes, followed by gradual recovery as orphaned connections timed out and orders-svc automatically reconnected.",
   "has_recovery": true,
   "is_incident": true,
+  "title": "inventory-db connection pool exhaustion cascading into orders-svc thread blocking and payment-gateway transaction timeouts",
   "schema_version": "1.0",
   "scenario_id": "scn-004",
   "review_status": "approved",
   "review_notes": null,
   "generation_metadata": {
     "model": "gemini-2.5-flash",
-    "prompt_version": "v1.1",
-    "generated_at": "2026-12-26T18:12:04.158038Z",
-    "temperature": 0.2,
+    "prompt_version": "v1.2",
+    "generated_at": "2026-12-26T19:06:34.231968Z",
+    "temperature": 0.8,
     "stack_name": "acme-commerce",
     "stack_version": "1.0.67"
   }

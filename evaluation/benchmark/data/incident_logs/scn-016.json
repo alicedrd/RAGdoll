@@ -1,0 +1,147 @@
+{
+  "schema_version": "1.0",
+  "scenario_id": "scn-016",
+  "environment": "prod",
+  "window_start": "2026-12-02T10:42:00Z",
+  "window_end": "2026-12-02T10:57:00Z",
+  "review_status": "approved",
+  "review_notes": "Edited 004/006: replaced panic wording with crash for Python stack.",
+  "generation_metadata": {
+    "model": "gemini-2.5-flash",
+    "prompt_version": "v1.0",
+    "generated_at": "2026-12-26T19:21:49.416688Z",
+    "temperature": 0.4,
+    "stack_name": "acme-commerce",
+    "stack_version": "1.0.67"
+  },
+  "records": [
+    {
+      "record_id": "inc-scn-016-001",
+      "scenario_id": "scn-016",
+      "environment": "prod",
+      "phase": "symptom",
+      "event": {
+        "timestamp": "2026-12-02T10:42:15Z",
+        "service": "orders-svc",
+        "severity": "INFO",
+        "message": "Received checkout payload with deferred payment option from client for order_id=ord_88291",
+        "metadata": {
+          "order_id": "ord_88291",
+          "status_code": 200
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-016-002",
+      "scenario_id": "scn-016",
+      "environment": "prod",
+      "phase": "symptom",
+      "event": {
+        "timestamp": "2026-12-02T10:42:16Z",
+        "service": "payment-gateway",
+        "severity": "INFO",
+        "message": "Processing charge confirmation for order ord_88291 with updated payload schema format v2.1",
+        "metadata": {
+          "order_id": "ord_88291",
+          "api_version": "v2.1"
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-016-003",
+      "scenario_id": "scn-016",
+      "environment": "prod",
+      "phase": "error",
+      "event": {
+        "timestamp": "2026-12-02T10:42:17Z",
+        "service": "orders-svc",
+        "severity": "ERROR",
+        "message": "Unhandled KeyError: 'deferred_metadata' while parsing response from payment-gateway",
+        "metadata": {
+          "error_code": "KeyError",
+          "order_id": "ord_88291"
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-016-004",
+      "scenario_id": "scn-016",
+      "environment": "prod",
+      "phase": "error",
+      "event": {
+        "timestamp": "2026-12-02T10:42:17Z",
+        "service": "orders-svc",
+        "severity": "CRITICAL",
+        "message": "Worker process pid=4921 crashed and exited with status 1 due to uncaught exception",
+        "metadata": {
+          "pid": 4921,
+          "exit_status": 1
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-016-005",
+      "scenario_id": "scn-016",
+      "environment": "prod",
+      "phase": "consequence",
+      "event": {
+        "timestamp": "2026-12-02T10:43:00Z",
+        "service": "orders-svc",
+        "severity": "ERROR",
+        "message": "Incoming checkout request failed with 500 Internal Server Error due to worker crash loop",
+        "metadata": {
+          "status_code": 500,
+          "retry_attempt": 1
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-016-006",
+      "scenario_id": "scn-016",
+      "environment": "prod",
+      "phase": "consequence",
+      "event": {
+        "timestamp": "2026-12-02T10:50:30Z",
+        "service": "orders-svc",
+        "severity": "WARNING",
+        "message": "Repeated worker crashes detected across cluster; error rate exceeds 45 percent",
+        "metadata": {
+          "error_rate_pct": 45.2,
+          "active_workers": 4
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-016-007",
+      "scenario_id": "scn-016",
+      "environment": "prod",
+      "phase": "recovery",
+      "event": {
+        "timestamp": "2026-12-02T10:55:00Z",
+        "service": "orders-svc",
+        "severity": "INFO",
+        "message": "Deploying hotfix v1.4.2 to gracefully handle missing deferred payload fields",
+        "metadata": {
+          "version": "v1.4.2",
+          "deployment_id": "dep_9981"
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-016-008",
+      "scenario_id": "scn-016",
+      "environment": "prod",
+      "phase": "recovery",
+      "event": {
+        "timestamp": "2026-12-02T10:56:30Z",
+        "service": "orders-svc",
+        "severity": "INFO",
+        "message": "Hotfix applied successfully; worker processes stabilized and checkout requests returning 200 OK",
+        "metadata": {
+          "status_code": 200,
+          "healthy_workers": 8
+        }
+      }
+    }
+  ]
+}

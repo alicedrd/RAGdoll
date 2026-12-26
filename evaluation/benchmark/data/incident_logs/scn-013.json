@@ -1,0 +1,150 @@
+{
+  "schema_version": "1.0",
+  "scenario_id": "scn-013",
+  "environment": "prod",
+  "window_start": "2026-12-27T20:58:00Z",
+  "window_end": "2026-12-27T21:13:00Z",
+  "review_status": "approved",
+  "review_notes": null,
+  "generation_metadata": {
+    "model": "gemini-2.5-flash",
+    "prompt_version": "v1.0",
+    "generated_at": "2026-12-26T19:21:43.422386Z",
+    "temperature": 0.4,
+    "stack_name": "acme-commerce",
+    "stack_version": "1.0.67"
+  },
+  "records": [
+    {
+      "record_id": "inc-scn-013-001",
+      "scenario_id": "scn-013",
+      "environment": "prod",
+      "phase": "symptom",
+      "event": {
+        "timestamp": "2026-12-27T20:58:12Z",
+        "service": "api-gateway",
+        "severity": "INFO",
+        "message": "Received POST /checkout request from client IP 192.0.2.45",
+        "metadata": {
+          "request_id": "chk-994821a",
+          "status_code": 502
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-013-002",
+      "scenario_id": "scn-013",
+      "environment": "prod",
+      "phase": "error",
+      "event": {
+        "timestamp": "2026-12-27T20:58:15Z",
+        "service": "orders-svc",
+        "severity": "ERROR",
+        "message": "Failed to connect to upstream shipping-svc at legacy staging URL http://shipping-svc.staging.internal:8080/calculate",
+        "metadata": {
+          "request_id": "chk-994821a",
+          "error_code": "ECONNREFUSED",
+          "latency_ms": 3012
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-013-003",
+      "scenario_id": "scn-013",
+      "environment": "prod",
+      "phase": "retry",
+      "event": {
+        "timestamp": "2026-12-27T20:59:02Z",
+        "service": "orders-svc",
+        "severity": "WARNING",
+        "message": "Retrying shipping rate fetch operation for checkout request",
+        "metadata": {
+          "request_id": "chk-994821a",
+          "retry_attempt": 1
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-013-004",
+      "scenario_id": "scn-013",
+      "environment": "prod",
+      "phase": "consequence",
+      "event": {
+        "timestamp": "2026-12-27T20:59:05Z",
+        "service": "api-gateway",
+        "severity": "ERROR",
+        "message": "Upstream gateway timeout reached while waiting for orders-svc response on POST /checkout",
+        "metadata": {
+          "request_id": "chk-994821a",
+          "status_code": 502,
+          "latency_ms": 5004
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-013-005",
+      "scenario_id": "scn-013",
+      "environment": "prod",
+      "phase": "recovery",
+      "event": {
+        "timestamp": "2026-12-27T21:05:30Z",
+        "service": "orders-svc",
+        "severity": "INFO",
+        "message": "Configuration rollback detected: updating SHIPPING_SVC_URL environment variable to production internal cluster endpoint",
+        "metadata": {
+          "environment": "prod",
+          "action": "config_update"
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-013-006",
+      "scenario_id": "scn-013",
+      "environment": "prod",
+      "phase": "recovery",
+      "event": {
+        "timestamp": "2026-12-27T21:06:10Z",
+        "service": "shipping-svc",
+        "severity": "INFO",
+        "message": "Successfully initialized carrier session for dhl_eu rate quote calculation",
+        "metadata": {
+          "carrier": "dhl_eu",
+          "status": "ready"
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-013-007",
+      "scenario_id": "scn-013",
+      "environment": "prod",
+      "phase": "recovery",
+      "event": {
+        "timestamp": "2026-12-27T21:07:45Z",
+        "service": "api-gateway",
+        "severity": "INFO",
+        "message": "Received POST /checkout request from client IP 192.0.2.88",
+        "metadata": {
+          "request_id": "chk-883210b",
+          "status_code": 200
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-013-008",
+      "scenario_id": "scn-013",
+      "environment": "prod",
+      "phase": "recovery",
+      "event": {
+        "timestamp": "2026-12-27T21:07:47Z",
+        "service": "orders-svc",
+        "severity": "INFO",
+        "message": "Successfully fetched delivery rates from shipping-svc and completed checkout transaction",
+        "metadata": {
+          "request_id": "chk-883210b",
+          "latency_ms": 215,
+          "status_code": 200
+        }
+      }
+    }
+  ]
+}

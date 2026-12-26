@@ -1,28 +1,30 @@
 {
-  "title": "Cascading Connection Pool Exhaustion and API Gateway Timeout Across Orders and Inventory Services in Dev Environment",
-  "description": "An incorrect max_connections limit combined with unthrottled concurrent load testing leads to a complete database connection pool exhaustion on inventory-db, propagating upstream through orders-svc and resulting in 504 Gateway Timeouts at api-gateway.",
   "category": "multi_service_failure",
   "complexity": "complex",
   "environment": "dev",
   "services": [
     "api-gateway",
+    "auth-api",
     "orders-svc",
-    "inventory-db"
+    "inventory-db",
+    "webhook-svc"
   ],
-  "incident_context": "During a developer load test execution in the dev environment, orders-svc experienced a surge in incoming requests, exhausting its allocated database connection pool. Because inventory-db simultaneously hit its max_connections limit, connection creation requests queued up and timed out. This upstream blockage caused orders-svc workers to hang, eventually leading api-gateway to return 504 Gateway Timeout responses for all checkout and order placement operations.",
-  "expected_behavior": "Under high load, database connections should be efficiently pooled with strict acquisition timeouts and circuit breakers enabled on orders-svc, allowing graceful degradation or rapid failure without consuming all available connections on inventory-db or causing api-gateway timeouts.",
-  "temporal_pattern": "Sudden onset following load test initiation at 14:32 UTC, sustaining total failure until connection pools were manually reset and load was throttled at 14:48 UTC.",
+  "incident_context": "During a high-concurrency automated load test in the dev environment, auth-api suffered a sudden degradation due to an exhausted Redis connection pool. This caused auth failures across token validation. Concurrently, orders-svc attempted heavy concurrent checkout processing, inundating inventory-db with unoptimized transaction locks. The database connection pool saturated within seconds, backing up orders-svc thread workers and propagating upstream timeouts to api-gateway, while asynchronous webhook-svc workers failed to flush retry queues due to database unresponsiveness.",
+  "description": "A complex multi-service cascading failure starting in dev load testing where auth-api connection exhaustion and inventory-db lock contention paralyzed checkout orchestration, leading to widespread HTTP 504 Gateway Timeouts at api-gateway and queue pile-up in webhook-svc.",
+  "expected_behavior": "Services should maintain resilient circuit breakers, bounded connection pooling, and exponential backoff retry limits to prevent database thread starvation and isolate authentication failures from crashing the checkout pipeline.",
+  "temporal_pattern": "Sudden onset upon load test ramp-up, sustained total service degradation for ~20 minutes with zero successful checkouts, followed by partial recovery over ~10 minutes after manual termination of runaway test threads and database pool reset.",
   "has_recovery": true,
   "is_incident": true,
+  "title": "auth-api redis pool exhaustion and inventory-db lock contention cascading into orders-svc checkout stalls and api-gateway timeouts in dev",
   "schema_version": "1.0",
   "scenario_id": "scn-024",
-  "review_status": "pending",
+  "review_status": "approved",
   "review_notes": null,
   "generation_metadata": {
     "model": "gemini-2.5-flash",
-    "prompt_version": "v1.1",
-    "generated_at": "2026-12-26T18:15:00.898050Z",
-    "temperature": 0.2,
+    "prompt_version": "v1.2",
+    "generated_at": "2026-12-26T19:07:09.229663Z",
+    "temperature": 0.8,
     "stack_name": "acme-commerce",
     "stack_version": "1.0.67"
   }

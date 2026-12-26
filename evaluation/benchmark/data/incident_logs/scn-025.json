@@ -1,0 +1,114 @@
+{
+  "schema_version": "1.0",
+  "scenario_id": "scn-025",
+  "environment": "prod",
+  "window_start": "2026-12-23T23:58:00Z",
+  "window_end": "2026-12-24T00:13:00Z",
+  "review_status": "approved",
+  "review_notes": null,
+  "generation_metadata": {
+    "model": "gemini-2.5-flash",
+    "prompt_version": "v1.0",
+    "generated_at": "2026-12-26T19:22:06.158801Z",
+    "temperature": 0.4,
+    "stack_name": "acme-commerce",
+    "stack_version": "1.0.67"
+  },
+  "records": [
+    {
+      "record_id": "inc-scn-025-001",
+      "scenario_id": "scn-025",
+      "environment": "prod",
+      "phase": "normal",
+      "event": {
+        "timestamp": "2026-12-23T23:58:02Z",
+        "service": "catalog-svc",
+        "severity": "INFO",
+        "message": "Scheduled incremental metadata synchronization cron triggered successfully",
+        "metadata": {
+          "job_id": "cron_sync_9941",
+          "batch_size": 150
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-025-002",
+      "scenario_id": "scn-025",
+      "environment": "prod",
+      "phase": "normal",
+      "event": {
+        "timestamp": "2026-12-23T23:58:04Z",
+        "service": "inventory-db",
+        "severity": "DEBUG",
+        "message": "Executing incremental product modification query on products table since last_sync_timestamp",
+        "metadata": {
+          "query_duration_ms": 45,
+          "rows_returned": 42
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-025-003",
+      "scenario_id": "scn-025",
+      "environment": "prod",
+      "phase": "normal",
+      "event": {
+        "timestamp": "2026-12-23T23:58:08Z",
+        "service": "catalog-svc",
+        "severity": "INFO",
+        "message": "Successfully fetched 42 modified product records from inventory-db",
+        "metadata": {
+          "fetch_latency_ms": 52
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-025-004",
+      "scenario_id": "scn-025",
+      "environment": "prod",
+      "phase": "normal",
+      "event": {
+        "timestamp": "2026-12-23T23:58:10Z",
+        "service": "search-indexer",
+        "severity": "INFO",
+        "message": "Received batch vector and full-text indexing payload from catalog-svc",
+        "metadata": {
+          "document_count": 42,
+          "payload_size_bytes": 18450
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-025-005",
+      "scenario_id": "scn-025",
+      "environment": "prod",
+      "phase": "normal",
+      "event": {
+        "timestamp": "2026-12-23T23:58:15Z",
+        "service": "search-indexer",
+        "severity": "DEBUG",
+        "message": "Successfully committed document updates to local full-text and vector search indexes",
+        "metadata": {
+          "commit_latency_ms": 112,
+          "status_code": 200
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-025-006",
+      "scenario_id": "scn-025",
+      "environment": "prod",
+      "phase": "normal",
+      "event": {
+        "timestamp": "2026-12-23T23:58:16Z",
+        "service": "catalog-svc",
+        "severity": "INFO",
+        "message": "Incremental synchronization job completed successfully with zero errors",
+        "metadata": {
+          "total_duration_ms": 1410,
+          "success": true
+        }
+      }
+    }
+  ]
+}

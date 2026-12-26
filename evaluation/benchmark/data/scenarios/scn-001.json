@@ -1,28 +1,27 @@
 {
-  "title": "Unhandled NullPointerException and Crash in checkout-svc during large cart processing",
-  "description": "An unhandled exception occurs in orders-svc when parsing payload requests containing null shipping discount metadata, leading to worker crashes and elevated HTTP 500 errors at the edge.",
   "category": "application_incident",
   "complexity": "simple",
   "environment": "prod",
   "services": [
-    "api-gateway",
     "orders-svc",
     "inventory-db"
   ],
-  "incident_context": "During a peak checkout window, orders-svc received invalid incoming cart payloads missing required discount fields, causing a Python KeyError that crashed the uvicorn workers. The api-gateway began returning 500 Internal Server Error responses to clients attempting to complete checkout.",
-  "expected_behavior": "orders-svc should gracefully handle missing optional cart metadata with default values or return a 400 Bad Request instead of crashing the worker process.",
-  "temporal_pattern": "Sudden onset following a client app update sending legacy discount objects, followed by a steady rate of HTTP 500s until service workers were restarted.",
+  "incident_context": "Following a sudden spike in checkout traffic, the orders-svc container experienced an unhandled connection pool exhaustion leading to container crashes due to synchronous blocking threads waiting on inventory-db.",
+  "description": "Checkout requests began failing with 500 Internal Server Errors across orders-svc. Log inspection revealed psycopg2 connection timeout errors followed by Python memory growth and Out Of Memory (OOM) killer terminating the service process.",
+  "expected_behavior": "orders-svc should gracefully queue or reject excess checkout traffic with 429 Too Many Requests when the PostgreSQL connection pool is saturated, maintaining container stability without crashing.",
+  "temporal_pattern": "Sudden onset right after traffic surge, sustained error responses and container restarts for ~10 minutes, followed by automatic recovery once autoscaling spawned new healthy replicas.",
   "has_recovery": true,
   "is_incident": true,
+  "title": "orders-svc connection pool exhaustion and OOM crash during peak checkout traffic",
   "schema_version": "1.0",
   "scenario_id": "scn-001",
   "review_status": "approved",
   "review_notes": null,
   "generation_metadata": {
     "model": "gemini-2.5-flash",
-    "prompt_version": "v1.1",
-    "generated_at": "2026-12-26T18:11:54.021112Z",
-    "temperature": 0.2,
+    "prompt_version": "v1.2",
+    "generated_at": "2026-12-26T19:06:25.993886Z",
+    "temperature": 0.8,
     "stack_name": "acme-commerce",
     "stack_version": "1.0.67"
   }

@@ -1,0 +1,115 @@
+{
+  "schema_version": "1.0",
+  "scenario_id": "scn-004",
+  "environment": "prod",
+  "window_start": "2026-12-13T12:24:00Z",
+  "window_end": "2026-12-13T12:39:00Z",
+  "review_status": "approved",
+  "review_notes": "Edited inc-scn-004-004: aligned call direction (orders-svc -> payment-gateway).",
+  "generation_metadata": {
+    "model": "gemini-2.5-flash",
+    "prompt_version": "v1.0",
+    "generated_at": "2026-12-26T19:21:17.920591Z",
+    "temperature": 0.4,
+    "stack_name": "acme-commerce",
+    "stack_version": "1.0.67"
+  },
+  "records": [
+    {
+      "record_id": "inc-scn-004-001",
+      "scenario_id": "scn-004",
+      "environment": "prod",
+      "phase": "symptom",
+      "event": {
+        "timestamp": "2026-12-13T12:24:10Z",
+        "service": "inventory-db",
+        "severity": "WARNING",
+        "message": "PostgreSQL connection pool utilization reached 95 percent capacity after routine maintenance restart",
+        "metadata": {
+          "active_connections": 190,
+          "max_connections": 200
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-004-002",
+      "scenario_id": "scn-004",
+      "environment": "prod",
+      "phase": "error",
+      "event": {
+        "timestamp": "2026-12-13T12:26:05Z",
+        "service": "orders-svc",
+        "severity": "ERROR",
+        "message": "Failed to acquire database connection from pool within 5000ms timeout",
+        "metadata": {
+          "pool_timeout_ms": 5000,
+          "error_code": "POOL_EXHAUSTED"
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-004-003",
+      "scenario_id": "scn-004",
+      "environment": "prod",
+      "phase": "retry",
+      "event": {
+        "timestamp": "2026-12-13T12:28:15Z",
+        "service": "orders-svc",
+        "severity": "WARNING",
+        "message": "Retrying database connection acquisition for checkout transaction request_id req_89123",
+        "metadata": {
+          "request_id": "req_89123",
+          "retry_attempt": 3
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-004-004",
+      "scenario_id": "scn-004",
+      "environment": "prod",
+      "phase": "consequence",
+      "event": {
+        "timestamp": "2026-12-13T12:30:40Z",
+        "service": "payment-gateway",
+        "severity": "ERROR",
+        "message": "Authorization request queue stalled; no new checkout charges received from orders-svc during DB saturation.",
+        "metadata": {
+          "status_code": 504,
+          "latency_ms": 15000
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-004-005",
+      "scenario_id": "scn-004",
+      "environment": "prod",
+      "phase": "recovery",
+      "event": {
+        "timestamp": "2026-12-13T12:34:20Z",
+        "service": "inventory-db",
+        "severity": "INFO",
+        "message": "Orphaned idle database connections automatically terminated by reap policy",
+        "metadata": {
+          "terminated_connections": 45,
+          "available_connections": 65
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-004-006",
+      "scenario_id": "scn-004",
+      "environment": "prod",
+      "phase": "recovery",
+      "event": {
+        "timestamp": "2026-12-13T12:37:50Z",
+        "service": "orders-svc",
+        "severity": "INFO",
+        "message": "Successfully re-established database connection pool and resumed normal checkout processing",
+        "metadata": {
+          "active_connections": 42,
+          "status": "healthy"
+        }
+      }
+    }
+  ]
+}

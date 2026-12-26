@@ -1,28 +1,28 @@
 {
-  "title": "Unhandled Pydantic Validation Error Crash in orders-svc during Staging Checkout Payload Processing",
-  "description": "An application crash occurs in orders-svc during staging validation of legacy checkout payloads due to a strict schema update introduced in v1.0.67, preventing downstream order processing and affecting checkout endpoints.",
   "category": "application_incident",
   "complexity": "moderate",
   "environment": "staging",
   "services": [
     "api-gateway",
     "orders-svc",
-    "inventory-db"
+    "payment-gateway"
   ],
-  "incident_context": "During staging smoke tests, automated client tests sent a legacy order creation payload containing deprecated string-formatted price fields. The newly deployed orders-svc strict Pydantic model raised an unhandled ValidationError during request deserialization, causing the worker thread to panic and the uWSGI process to exit with status 137. API Gateway began returning 502 Bad Gateway errors for POST /api/v1/orders.",
-  "expected_behavior": "orders-svc should gracefully catch payload validation exceptions, log a warning with the client payload fingerprint, and return a structured HTTP 400 Bad Request response to the caller without crashing the worker process.",
-  "temporal_pattern": "Sudden onset following a staging client test run, leading to repeated container restarts and continuous 502 errors until the test suite paused.",
+  "incident_context": "Following a staging integration test run simulating async webhook and checkout callbacks, orders-svc encountered an unhandled deserialization exception when processing malformed JSON payloads returned by payment-gateway, triggering continuous unhandled worker crashes and service degradation.",
+  "description": "The orders-svc application experienced repeated crashing loops due to an uncaught TypeError when parsing unexpected null fields in payment-gateway webhook responses. As workers crashed, api-gateway began receiving 502 Bad Gateway errors for checkout confirmation endpoints, failing requests across the staging environment until an emergency patch was deployed.",
+  "expected_behavior": "orders-svc should defensively handle unexpected or null payload fields from external providers like payment-gateway without crashing, logging a validation warning and returning an appropriate HTTP 422 error instead of an unhandled Python traceback.",
+  "temporal_pattern": "Sudden onset immediately after receiving malformed responses, sustained crash-loops for ~20 minutes, followed by complete recovery ~10 minutes after hotfix deployment.",
   "has_recovery": true,
   "is_incident": true,
+  "title": "orders-svc unhandled payment-gateway response deserialization panic and worker crash loop",
   "schema_version": "1.0",
   "scenario_id": "scn-011",
-  "review_status": "approved",
-  "review_notes": null,
+  "review_status": "rejected",
+  "review_notes": "Duplicate of scn-016/scn-021 (orders-svc payload deserialization crash from payment-gateway).",
   "generation_metadata": {
     "model": "gemini-2.5-flash",
-    "prompt_version": "v1.1",
-    "generated_at": "2026-12-26T18:13:28.120740Z",
-    "temperature": 0.2,
+    "prompt_version": "v1.2",
+    "generated_at": "2026-12-26T19:06:46.292468Z",
+    "temperature": 0.8,
     "stack_name": "acme-commerce",
     "stack_version": "1.0.67"
   }

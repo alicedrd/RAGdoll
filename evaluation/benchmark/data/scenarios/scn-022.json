@@ -1,28 +1,28 @@
 {
-  "title": "Search Latency Spike and Request Throttling Due to Slow FTS Queries in Search Indexer",
-  "description": "A sudden increase in complex faceted search queries causes high CPU utilization on search-indexer, leading to increased response times and request timeouts at api-gateway.",
   "category": "service_degradation",
   "complexity": "simple",
   "environment": "prod",
   "services": [
     "api-gateway",
-    "search-indexer",
-    "catalog-svc"
+    "catalog-svc",
+    "inventory-db"
   ],
-  "incident_context": "During peak evening traffic in the EU region, a surge in high-complexity wildcard searches caused search-indexer to experience queue buildup and FTS index scan bottlenecks. This propagated upstream to api-gateway as 504 Gateway Timeout responses for product search endpoints.",
-  "expected_behavior": "Search queries should complete under 200ms with full text indexing caching active, allowing api-gateway to proxy requests without client-facing timeouts.",
-  "temporal_pattern": "Sudden onset starting at 19:45 UTC, persisting for 35 minutes until query rate normalization and cache warmup.",
+  "incident_context": "Following a sudden spike in mobile traffic, catalog-svc experienced significant query latency due to unindexed relational filters hitting inventory-db. This caused request queue saturation in catalog-svc, leading to widespread 504 Gateway Timeouts at the api-gateway layer for product listing pages.",
+  "description": "Shoppers browsing the EU storefront encountered intermittent slow page loads and HTTP 504 errors when fetching product availability and metadata. The api-gateway began returning gateway timeouts as catalog-svc workers became fully blocked waiting on slow inventory-db queries.",
+  "expected_behavior": "catalog-svc should respond to product availability and pricing queries within 50ms, and api-gateway should proxy requests without triggering upstream timeout thresholds under normal peak load.",
+  "temporal_pattern": "Sudden onset coinciding with peak evening shopping hours, sustained latency degradation and timeout spikes for approximately 25 minutes, followed by gradual recovery after scaling database connection limits and dropping heavy analytical filters.",
   "has_recovery": true,
   "is_incident": true,
+  "title": "catalog-svc query latency surge and api-gateway timeout spikes during peak mobile traffic",
   "schema_version": "1.0",
   "scenario_id": "scn-022",
-  "review_status": "pending",
-  "review_notes": null,
+  "review_status": "approved",
+  "review_notes": "Edited: added inventory-db to services (referenced in description/context).",
   "generation_metadata": {
     "model": "gemini-2.5-flash",
-    "prompt_version": "v1.1",
-    "generated_at": "2026-12-26T18:14:57.826075Z",
-    "temperature": 0.2,
+    "prompt_version": "v1.2",
+    "generated_at": "2026-12-26T19:07:04.778484Z",
+    "temperature": 0.8,
     "stack_name": "acme-commerce",
     "stack_version": "1.0.67"
   }

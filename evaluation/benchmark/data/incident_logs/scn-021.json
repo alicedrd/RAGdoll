@@ -1,0 +1,248 @@
+{
+  "schema_version": "1.0",
+  "scenario_id": "scn-021",
+  "environment": "dev",
+  "window_start": "2026-12-05T06:20:00Z",
+  "window_end": "2026-12-05T07:20:00Z",
+  "review_status": "approved",
+  "review_notes": null,
+  "generation_metadata": {
+    "model": "gemini-2.5-flash",
+    "prompt_version": "v1.0",
+    "generated_at": "2026-12-26T19:21:56.526230Z",
+    "temperature": 0.4,
+    "stack_name": "acme-commerce",
+    "stack_version": "1.0.67"
+  },
+  "records": [
+    {
+      "record_id": "inc-scn-021-001",
+      "scenario_id": "scn-021",
+      "environment": "dev",
+      "phase": "symptom",
+      "event": {
+        "timestamp": "2026-12-05T06:20:05Z",
+        "service": "api-gateway",
+        "severity": "INFO",
+        "message": "Incoming load test traffic batch detected for checkout workflow, routing to orders-svc",
+        "metadata": {
+          "request_id": "req-88941abc",
+          "path": "/api/v1/orders",
+          "status_code": 200
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-021-002",
+      "scenario_id": "scn-021",
+      "environment": "dev",
+      "phase": "symptom",
+      "event": {
+        "timestamp": "2026-12-05T06:20:12Z",
+        "service": "orders-svc",
+        "severity": "INFO",
+        "message": "Processing order checkout transaction and requesting charge from payment-gateway",
+        "metadata": {
+          "request_id": "req-88941abc",
+          "order_id": "ord-99218",
+          "amount": 149.99
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-021-003",
+      "scenario_id": "scn-021",
+      "environment": "dev",
+      "phase": "symptom",
+      "event": {
+        "timestamp": "2026-12-05T06:20:13Z",
+        "service": "payment-gateway",
+        "severity": "WARNING",
+        "message": "Sandbox provider returned malformed ISO-8601 timestamp in charge response header",
+        "metadata": {
+          "gateway_status": 200,
+          "malformed_header": "X-Sandbox-Timestamp: INVALID-DATE"
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-021-004",
+      "scenario_id": "scn-021",
+      "environment": "dev",
+      "phase": "error",
+      "event": {
+        "timestamp": "2026-12-05T06:20:13Z",
+        "service": "orders-svc",
+        "severity": "ERROR",
+        "message": "Unhandled TypeError during asynchronous transaction rollback: datetime parsing failed",
+        "metadata": {
+          "request_id": "req-88941abc",
+          "error_code": "ERR_TYPE_MISMATCH",
+          "worker_pid": 4122
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-021-005",
+      "scenario_id": "scn-021",
+      "environment": "dev",
+      "phase": "error",
+      "event": {
+        "timestamp": "2026-12-05T06:20:13Z",
+        "service": "orders-svc",
+        "severity": "CRITICAL",
+        "message": "Worker process 4122 unhandled exception bypasses middleware, crashing process immediately",
+        "metadata": {
+          "worker_pid": 4122,
+          "exit_code": 139,
+          "signal": "SIGSEGV"
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-021-006",
+      "scenario_id": "scn-021",
+      "environment": "dev",
+      "phase": "retry",
+      "event": {
+        "timestamp": "2026-12-05T06:20:15Z",
+        "service": "orders-svc",
+        "severity": "ERROR",
+        "message": "Worker crash loop detected: process respawned 3 times within 10 seconds",
+        "metadata": {
+          "retry_attempt": 3,
+          "crash_count": 5
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-021-007",
+      "scenario_id": "scn-021",
+      "environment": "dev",
+      "phase": "consequence",
+      "event": {
+        "timestamp": "2026-12-05T06:20:18Z",
+        "service": "api-gateway",
+        "severity": "ERROR",
+        "message": "Upstream connection reset by peer while forwarding request to orders-svc",
+        "metadata": {
+          "request_id": "req-88941abc",
+          "status_code": 502,
+          "latency_ms": 5005
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-021-008",
+      "scenario_id": "scn-021",
+      "environment": "dev",
+      "phase": "consequence",
+      "event": {
+        "timestamp": "2026-12-05T06:20:22Z",
+        "service": "webhook-svc",
+        "severity": "WARNING",
+        "message": "Webhook queue backlog growing rapidly due to downstream orders-svc timeout cascade",
+        "metadata": {
+          "queue_size": 4120,
+          "delay_seconds": 300
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-021-009",
+      "scenario_id": "scn-021",
+      "environment": "dev",
+      "phase": "consequence",
+      "event": {
+        "timestamp": "2026-12-05T06:25:00Z",
+        "service": "inventory-db",
+        "severity": "WARNING",
+        "message": "Unreleased stock reservations accumulating due to abrupt worker termination",
+        "metadata": {
+          "locked_rows": 854,
+          "table": "stock_allocations"
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-021-010",
+      "scenario_id": "scn-021",
+      "environment": "dev",
+      "phase": "consequence",
+      "event": {
+        "timestamp": "2026-12-05T06:30:10Z",
+        "service": "api-gateway",
+        "severity": "ERROR",
+        "message": "Sustained high 504 Gateway Timeouts detected across all checkout endpoints",
+        "metadata": {
+          "error_rate_pct": 94.5,
+          "active_connections": 1250
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-021-011",
+      "scenario_id": "scn-021",
+      "environment": "dev",
+      "phase": "recovery",
+      "event": {
+        "timestamp": "2026-12-05T06:35:00Z",
+        "service": "orders-svc",
+        "severity": "INFO",
+        "message": "Hotfix deployed (v1.4.2): added robust try-except wrapper around external payment timestamp parsing",
+        "metadata": {
+          "version": "1.4.2",
+          "patch_applied": "timestamp_deserialization_fix"
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-021-012",
+      "scenario_id": "scn-021",
+      "environment": "dev",
+      "phase": "recovery",
+      "event": {
+        "timestamp": "2026-12-05T06:35:45Z",
+        "service": "inventory-db",
+        "severity": "INFO",
+        "message": "Manual orphan reservation sweep purged 854 stale inventory locks",
+        "metadata": {
+          "purged_records": 854,
+          "duration_ms": 1120
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-021-013",
+      "scenario_id": "scn-021",
+      "environment": "dev",
+      "phase": "recovery",
+      "event": {
+        "timestamp": "2026-12-05T06:40:00Z",
+        "service": "webhook-svc",
+        "severity": "INFO",
+        "message": "Queue backlog drain initiated with exponential backoff retry reset",
+        "metadata": {
+          "remaining_queue_size": 12,
+          "delivery_success_rate": 99.8
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-021-014",
+      "scenario_id": "scn-021",
+      "environment": "dev",
+      "phase": "recovery",
+      "event": {
+        "timestamp": "2026-12-05T06:45:00Z",
+        "service": "api-gateway",
+        "severity": "INFO",
+        "message": "HTTP 502/504 error rates dropped to 0.01 percent, checkout service fully restored",
+        "metadata": {
+          "status_code": 200,
+          "avg_latency_ms": 45
+        }
+      }
+    }
+  ]
+}

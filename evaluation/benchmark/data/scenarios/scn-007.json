@@ -1,27 +1,28 @@
 {
-  "title": "API Gateway Rate Limit Misconfiguration and Connection Throttling on Catalog Service",
-  "description": "A misconfigured rate-limiting threshold on the edge proxy causes widespread 429 Too Many Requests errors and connection throttling for legitimate product browsing traffic on the catalog service during peak European evening hours.",
   "category": "service_degradation",
   "complexity": "simple",
   "environment": "prod",
   "services": [
     "api-gateway",
-    "catalog-svc"
+    "catalog-svc",
+    "search-indexer"
   ],
-  "incident_context": "At 19:42 UTC, outbound promotional notifications triggered a sudden surge in mobile shopper traffic. The api-gateway applied an overly aggressive rate-limiting rule (burst=5 instead of burst=50) to the catalog-svc upstream route, causing sudden HTTP 429 status codes and elevated latency as incoming requests queued at the edge before hitting the application tier.",
-  "expected_behavior": "During traffic spikes, api-gateway should correctly throttle malicious scrapers while permitting legitimate shopper traffic to reach catalog-svc within standard latency Service Level Objectives (p99 under 150ms).",
-  "temporal_pattern": "Sudden onset at 19:42 UTC following a marketing campaign notification burst, lasting 45 minutes until the edge rate limit policy was rolled back.",
+  "incident_context": "Sudden increase in product catalog query latency propagating through api-gateway following a burst of concurrent full-text search indexing requests, resulting in intermittent HTTP 504 Gateway Timeouts for web shoppers browsing product pages.",
+  "description": "The search-indexer initiated a heavy bulk document ingestion and semantic vector refresh against catalog-svc. Due to missing thread limits on the search-indexer client connection pool, catalog-svc experienced connection slot saturation. This caused inbound requests from api-gateway to queue up behind blocked search queries, elevating downstream response times from 45ms to over 3000ms and breaching gateway timeout thresholds.",
+  "expected_behavior": "Catalog queries should execute with sub-100ms response times under normal load, and search-indexer background operations should be rate-limited to prevent starvation of user-facing api-gateway traffic.",
+  "temporal_pattern": "Gradual onset over ~3 minutes following search-indexer batch execution, sustained high latency for ~10 minutes, followed by rapid recovery once the search-indexer worker thread pool was automatically throttled.",
   "has_recovery": true,
   "is_incident": true,
+  "title": "catalog-svc connection thread starvation and api-gateway timeout spikes driven by unthrottled search-indexer ingestion",
   "schema_version": "1.0",
   "scenario_id": "scn-007",
   "review_status": "approved",
   "review_notes": null,
   "generation_metadata": {
     "model": "gemini-2.5-flash",
-    "prompt_version": "v1.1",
-    "generated_at": "2026-12-26T18:12:14.498543Z",
-    "temperature": 0.2,
+    "prompt_version": "v1.2",
+    "generated_at": "2026-12-26T19:06:39.126329Z",
+    "temperature": 0.8,
     "stack_name": "acme-commerce",
     "stack_version": "1.0.67"
   }

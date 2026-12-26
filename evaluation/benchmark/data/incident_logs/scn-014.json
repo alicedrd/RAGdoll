@@ -1,0 +1,212 @@
+{
+  "schema_version": "1.0",
+  "scenario_id": "scn-014",
+  "environment": "staging",
+  "window_start": "2026-12-20T04:51:00Z",
+  "window_end": "2026-12-20T05:21:00Z",
+  "review_status": "approved",
+  "review_notes": null,
+  "generation_metadata": {
+    "model": "gemini-2.5-flash",
+    "prompt_version": "v1.0",
+    "generated_at": "2026-12-26T19:21:46.622206Z",
+    "temperature": 0.4,
+    "stack_name": "acme-commerce",
+    "stack_version": "1.0.67"
+  },
+  "records": [
+    {
+      "record_id": "inc-scn-014-001",
+      "scenario_id": "scn-014",
+      "environment": "staging",
+      "phase": "symptom",
+      "event": {
+        "timestamp": "2026-12-20T04:51:05Z",
+        "service": "auth-api",
+        "severity": "INFO",
+        "message": "Received automated secret rotation payload for environment variable DB_PASSWORD",
+        "metadata": {
+          "rotation_id": "rot-89423",
+          "environment": "staging"
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-014-002",
+      "scenario_id": "scn-014",
+      "environment": "staging",
+      "phase": "symptom",
+      "event": {
+        "timestamp": "2026-12-20T04:52:10Z",
+        "service": "api-gateway",
+        "severity": "INFO",
+        "message": "Incoming client requests routing to auth-api login endpoint",
+        "metadata": {
+          "endpoint": "/api/v1/auth/login",
+          "rate_per_sec": 145
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-014-003",
+      "scenario_id": "scn-014",
+      "environment": "staging",
+      "phase": "error",
+      "event": {
+        "timestamp": "2026-12-20T04:53:30Z",
+        "service": "auth-api",
+        "severity": "ERROR",
+        "message": "Database authentication failed for user 'app_user' due to password mismatch against inventory-db",
+        "metadata": {
+          "error_code": "28P01",
+          "db_host": "inventory-db"
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-014-004",
+      "scenario_id": "scn-014",
+      "environment": "staging",
+      "phase": "retry",
+      "event": {
+        "timestamp": "2026-12-20T04:55:00Z",
+        "service": "auth-api",
+        "severity": "WARNING",
+        "message": "Retrying connection to inventory-db with exponential backoff",
+        "metadata": {
+          "retry_attempt": 3,
+          "delay_ms": 1000
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-014-005",
+      "scenario_id": "scn-014",
+      "environment": "staging",
+      "phase": "consequence",
+      "event": {
+        "timestamp": "2026-12-20T04:57:15Z",
+        "service": "inventory-db",
+        "severity": "ERROR",
+        "message": "Connection pool exhausted: max connections (100) reached, rejecting new incoming sockets from auth-api",
+        "metadata": {
+          "active_connections": 100,
+          "max_connections": 100
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-014-006",
+      "scenario_id": "scn-014",
+      "environment": "staging",
+      "phase": "consequence",
+      "event": {
+        "timestamp": "2026-12-20T05:01:20Z",
+        "service": "auth-api",
+        "severity": "ERROR",
+        "message": "Failed to acquire database connection from pool: timeout waiting for available slot",
+        "metadata": {
+          "pool_timeout_ms": 5000,
+          "failed_requests": 520
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-014-007",
+      "scenario_id": "scn-014",
+      "environment": "staging",
+      "phase": "consequence",
+      "event": {
+        "timestamp": "2026-12-20T05:05:40Z",
+        "service": "api-gateway",
+        "severity": "ERROR",
+        "message": "Upstream service timeout while waiting for response from auth-api",
+        "metadata": {
+          "status_code": 502,
+          "upstream_addr": "auth-api:8000",
+          "latency_ms": 10025
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-014-008",
+      "scenario_id": "scn-014",
+      "environment": "staging",
+      "phase": "retry",
+      "event": {
+        "timestamp": "2026-12-20T05:10:12Z",
+        "service": "auth-api",
+        "severity": "WARNING",
+        "message": "High rate of connection failures sustained, entering circuit breaker half-open evaluation",
+        "metadata": {
+          "circuit_state": "open",
+          "error_rate_pct": 98.5
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-014-009",
+      "scenario_id": "scn-014",
+      "environment": "staging",
+      "phase": "recovery",
+      "event": {
+        "timestamp": "2026-12-20T05:13:00Z",
+        "service": "auth-api",
+        "severity": "INFO",
+        "message": "Rollback of DB_PASSWORD environment variable initiated by automated operator script",
+        "metadata": {
+          "operator": "sre-bot",
+          "action": "restore_previous_secret"
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-014-010",
+      "scenario_id": "scn-014",
+      "environment": "staging",
+      "phase": "recovery",
+      "event": {
+        "timestamp": "2026-12-20T05:14:30Z",
+        "service": "inventory-db",
+        "severity": "INFO",
+        "message": "Active connection count dropping as stuck client sockets are terminated",
+        "metadata": {
+          "active_connections": 12,
+          "max_connections": 100
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-014-011",
+      "scenario_id": "scn-014",
+      "environment": "staging",
+      "phase": "recovery",
+      "event": {
+        "timestamp": "2026-12-20T05:16:00Z",
+        "service": "auth-api",
+        "severity": "INFO",
+        "message": "Successfully authenticated connection pool against inventory-db with restored credentials",
+        "metadata": {
+          "pool_size": 20,
+          "status": "healthy"
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-014-012",
+      "scenario_id": "scn-014",
+      "environment": "staging",
+      "phase": "recovery",
+      "event": {
+        "timestamp": "2026-12-20T05:18:45Z",
+        "service": "api-gateway",
+        "severity": "INFO",
+        "message": "Upstream gateway health check passed for auth-api, clearing 502 error responses",
+        "metadata": {
+          "status_code": 200,
+          "upstream_addr": "auth-api:8000"
+        }
+      }
+    }
+  ]
+}

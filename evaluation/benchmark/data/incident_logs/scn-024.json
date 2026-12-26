@@ -1,0 +1,261 @@
+{
+  "schema_version": "1.0",
+  "scenario_id": "scn-024",
+  "environment": "dev",
+  "window_start": "2026-12-11T14:07:00Z",
+  "window_end": "2026-12-11T15:07:00Z",
+  "review_status": "approved",
+  "review_notes": null,
+  "generation_metadata": {
+    "model": "gemini-2.5-flash",
+    "prompt_version": "v1.0",
+    "generated_at": "2026-12-26T19:22:03.596951Z",
+    "temperature": 0.4,
+    "stack_name": "acme-commerce",
+    "stack_version": "1.0.67"
+  },
+  "records": [
+    {
+      "record_id": "inc-scn-024-001",
+      "scenario_id": "scn-024",
+      "environment": "dev",
+      "phase": "symptom",
+      "event": {
+        "timestamp": "2026-12-11T14:07:15Z",
+        "service": "api-gateway",
+        "severity": "INFO",
+        "message": "Incoming high-concurrency load test traffic detected from test harness client 10.204.12.91",
+        "metadata": {
+          "client_ip": "10.204.12.91",
+          "requests_per_sec": 2500
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-024-002",
+      "scenario_id": "scn-024",
+      "environment": "dev",
+      "phase": "symptom",
+      "event": {
+        "timestamp": "2026-12-11T14:08:02Z",
+        "service": "auth-api",
+        "severity": "WARNING",
+        "message": "Redis connection pool exhausted, active connections reached maximum limit of 100",
+        "metadata": {
+          "active_connections": 100,
+          "pool_limit": 100
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-024-003",
+      "scenario_id": "scn-024",
+      "environment": "dev",
+      "phase": "error",
+      "event": {
+        "timestamp": "2026-12-11T14:08:45Z",
+        "service": "auth-api",
+        "severity": "ERROR",
+        "message": "Failed to acquire Redis connection for token validation lookup, request_id=auth-req-9901",
+        "metadata": {
+          "request_id": "auth-req-9901",
+          "error_code": "REDIS_POOL_TIMEOUT"
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-024-004",
+      "scenario_id": "scn-024",
+      "environment": "dev",
+      "phase": "symptom",
+      "event": {
+        "timestamp": "2026-12-11T14:09:30Z",
+        "service": "inventory-db",
+        "severity": "WARNING",
+        "message": "High lock contention detected on table inventory_items, waiting transactions exceeding 50ms",
+        "metadata": {
+          "table_name": "inventory_items",
+          "waiting_transactions": 45
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-024-005",
+      "scenario_id": "scn-024",
+      "environment": "dev",
+      "phase": "error",
+      "event": {
+        "timestamp": "2026-12-11T14:10:12Z",
+        "service": "orders-svc",
+        "severity": "ERROR",
+        "message": "PostgreSQL connection pool saturated during checkout transaction commit, order_id=ord-8812",
+        "metadata": {
+          "order_id": "ord-8812",
+          "pool_saturation": 1.0,
+          "latency_ms": 5002
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-024-006",
+      "scenario_id": "scn-024",
+      "environment": "dev",
+      "phase": "retry",
+      "event": {
+        "timestamp": "2026-12-11T14:11:05Z",
+        "service": "orders-svc",
+        "severity": "WARNING",
+        "message": "Retrying database transaction for order reservation after lock timeout, retry_attempt=1",
+        "metadata": {
+          "order_id": "ord-8812",
+          "retry_attempt": 1
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-024-007",
+      "scenario_id": "scn-024",
+      "environment": "dev",
+      "phase": "consequence",
+      "event": {
+        "timestamp": "2026-12-11T14:12:40Z",
+        "service": "webhook-svc",
+        "severity": "ERROR",
+        "message": "Failed to flush webhook delivery queue due to upstream database locking timeout, queue_size=1420",
+        "metadata": {
+          "queue_size": 1420,
+          "error_code": "DB_LOCK_TIMEOUT"
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-024-008",
+      "scenario_id": "scn-024",
+      "environment": "dev",
+      "phase": "consequence",
+      "event": {
+        "timestamp": "2026-12-11T14:15:22Z",
+        "service": "api-gateway",
+        "severity": "ERROR",
+        "message": "Upstream service timeout while routing request to orders-svc checkout endpoint, HTTP 504 returned to client",
+        "metadata": {
+          "status_code": 504,
+          "upstream_service": "orders-svc",
+          "latency_ms": 30000
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-024-009",
+      "scenario_id": "scn-024",
+      "environment": "dev",
+      "phase": "consequence",
+      "event": {
+        "timestamp": "2026-12-11T14:20:00Z",
+        "service": "inventory-db",
+        "severity": "CRITICAL",
+        "message": "Database connection limit of 500 reached, rejecting all incoming client connections",
+        "metadata": {
+          "active_connections": 500,
+          "max_connections": 500
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-024-010",
+      "scenario_id": "scn-024",
+      "environment": "dev",
+      "phase": "consequence",
+      "event": {
+        "timestamp": "2026-12-11T14:30:10Z",
+        "service": "api-gateway",
+        "severity": "WARNING",
+        "message": "Sustained high rate of HTTP 504 errors detected across all downstream checkout routes",
+        "metadata": {
+          "error_rate_pct": 99.8,
+          "status_code": 504
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-024-011",
+      "scenario_id": "scn-024",
+      "environment": "dev",
+      "phase": "recovery",
+      "event": {
+        "timestamp": "2026-12-11T14:35:00Z",
+        "service": "auth-api",
+        "severity": "INFO",
+        "message": "Manual load test termination received, resetting Redis connection pool parameters",
+        "metadata": {
+          "action": "pool_reset",
+          "new_pool_limit": 250
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-024-012",
+      "scenario_id": "scn-024",
+      "environment": "dev",
+      "phase": "recovery",
+      "event": {
+        "timestamp": "2026-12-11T14:38:15Z",
+        "service": "inventory-db",
+        "severity": "INFO",
+        "message": "Killing blocked transaction locks on inventory_items table via administrative intervention",
+        "metadata": {
+          "terminated_pids_count": 34,
+          "table_name": "inventory_items"
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-024-013",
+      "scenario_id": "scn-024",
+      "environment": "dev",
+      "phase": "recovery",
+      "event": {
+        "timestamp": "2026-12-11T14:42:50Z",
+        "service": "orders-svc",
+        "severity": "INFO",
+        "message": "PostgreSQL connection pool recovered, active thread workers resumed normal processing",
+        "metadata": {
+          "active_connections": 15,
+          "pool_limit": 100
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-024-014",
+      "scenario_id": "scn-024",
+      "environment": "dev",
+      "phase": "recovery",
+      "event": {
+        "timestamp": "2026-12-11T14:48:30Z",
+        "service": "webhook-svc",
+        "severity": "INFO",
+        "message": "Webhook retry queue draining successfully, processed 1420 backlog items",
+        "metadata": {
+          "remaining_queue": 0,
+          "success": true
+        }
+      }
+    },
+    {
+      "record_id": "inc-scn-024-015",
+      "scenario_id": "scn-024",
+      "environment": "dev",
+      "phase": "recovery",
+      "event": {
+        "timestamp": "2026-12-11T15:00:00Z",
+        "service": "api-gateway",
+        "severity": "INFO",
+        "message": "Gateway error rate returned to 0.00 percent, normal HTTP traffic routing restored",
+        "metadata": {
+          "status_code": 200,
+          "error_rate_pct": 0.0
+        }
+      }
+    }
+  ]
+}
