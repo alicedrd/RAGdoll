@@ -1,0 +1,598 @@
+[
+  {
+    "category": "application_incident",
+    "complexity": "simple",
+    "environment": "prod",
+    "services": [
+      "orders-svc",
+      "inventory-db"
+    ],
+    "incident_context": "Following a sudden spike in checkout traffic, the orders-svc container experienced an unhandled connection pool exhaustion leading to container crashes due to synchronous blocking threads waiting on inventory-db.",
+    "description": "Checkout requests began failing with 500 Internal Server Errors across orders-svc. Log inspection revealed psycopg2 connection timeout errors followed by Python memory growth and Out Of Memory (OOM) killer terminating the service process.",
+    "expected_behavior": "orders-svc should gracefully queue or reject excess checkout traffic with 429 Too Many Requests when the PostgreSQL connection pool is saturated, maintaining container stability without crashing.",
+    "temporal_pattern": "Sudden onset right after traffic surge, sustained error responses and container restarts for ~10 minutes, followed by automatic recovery once autoscaling spawned new healthy replicas.",
+    "has_recovery": true,
+    "is_incident": true,
+    "title": "orders-svc connection pool exhaustion and OOM crash during peak checkout traffic",
+    "schema_version": "1.0",
+    "scenario_id": "scn-001",
+    "review_status": "approved",
+    "review_notes": null,
+    "generation_metadata": {
+      "model": "gemini-2.5-flash",
+      "prompt_version": "v1.2",
+      "generated_at": "2026-12-26T19:06:25.993886Z",
+      "temperature": 0.8,
+      "stack_name": "acme-commerce",
+      "stack_version": "1.0.67"
+    }
+  },
+  {
+    "category": "service_degradation",
+    "complexity": "moderate",
+    "environment": "staging",
+    "services": [
+      "api-gateway",
+      "catalog-svc",
+      "search-indexer"
+    ],
+    "incident_context": "Following a bulk update of the product catalog schema in staging, search-indexer began failing to parse delta event payloads, leading to an unbounded growth of unindexed product records in the queue. catalog-svc started experiencing request thread pool exhaustion due to blocking full-text search fallback queries triggered by search-indexer retries. Consequently, api-gateway recorded a spike in 504 Gateway Timeout errors for catalog browsing requests over a duration of ~25 minutes until the backlog was purged and indexing limits were reconfigured.",
+    "description": "A moderate service degradation affecting product search and catalog responsiveness in the staging environment. Incompatible payload versions between catalog-svc and search-indexer caused persistent indexing failures. The resulting retry storm saturated catalog-svc connection and thread limits, degrading overall catalog retrieval times and causing api-gateway timeouts.",
+    "expected_behavior": "search-indexer should successfully process incremental catalog events without payload validation failures, and catalog-svc should serve product metadata with sub-100ms latencies while handling downstream search consumer load smoothly.",
+    "temporal_pattern": "Sudden onset immediately following batch product synchronization, sustained high error rates and latency degradation for ~25 minutes, followed by gradual recovery after purging the malformed queue backlog and restarting the indexer worker pool.",
+    "has_recovery": true,
+    "is_incident": true,
+    "title": "catalog-svc thread pool saturation and api-gateway timeout spikes driven by search-indexer retry storm",
+    "schema_version": "1.0",
+    "scenario_id": "scn-002",
+    "review_status": "approved",
+    "review_notes": null,
+    "generation_metadata": {
+      "model": "gemini-2.5-flash",
+      "prompt_version": "v1.2",
+      "generated_at": "2026-12-26T19:06:31.350075Z",
+      "temperature": 0.8,
+      "stack_name": "acme-commerce",
+      "stack_version": "1.0.67"
+    }
+  },
+  {
+    "category": "configuration_issue",
+    "complexity": "complex",
+    "environment": "dev",
+    "services": [
+      "api-gateway",
+      "auth-api",
+      "catalog-svc",
+      "orders-svc",
+      "inventory-db"
+    ],
+    "incident_context": "A developer updated the shared environment variable manifest for the development environment, incorrectly pointing auth-api JWKS validation endpoints and catalog-svc database connection parameters to stale container aliases following an infrastructure subnet migration. This introduced sudden widespread authentication failures and intermittent database connection timeouts across downstream dependent services.",
+    "description": "Due to a bad configuration push in the dev environment, auth-api attempted to fetch JWKS signing keys from an obsolete internal DNS name, causing token validation failures for all incoming requests through api-gateway. Simultaneously, catalog-svc inherited a truncated database connection string missing required SSL mode parameters, causing connection pool establishment timeouts.",
+    "expected_behavior": "Services should successfully resolve all upstream dependencies via current internal service discovery aliases, validate JSON Web Tokens without cryptographic failures, and establish persistent connection pools to inventory-db with proper SSL termination parameters.",
+    "temporal_pattern": "Sudden onset immediately following the developer environment configuration sync, sustained 401 Unauthorized and 500 Internal Server Error spikes across api-gateway and backend services for ~30 minutes until configuration rollback and cache flush.",
+    "has_recovery": true,
+    "is_incident": true,
+    "title": "auth-api stale JWKS endpoint alias mismatch and catalog-svc SSL connection string corruption",
+    "schema_version": "1.0",
+    "scenario_id": "scn-003",
+    "review_status": "approved",
+    "review_notes": null,
+    "generation_metadata": {
+      "model": "gemini-2.5-flash",
+      "prompt_version": "v1.2",
+      "generated_at": "2026-12-26T19:06:32.765494Z",
+      "temperature": 0.8,
+      "stack_name": "acme-commerce",
+      "stack_version": "1.0.67"
+    }
+  },
+  {
+    "category": "multi_service_failure",
+    "complexity": "simple",
+    "environment": "prod",
+    "services": [
+      "orders-svc",
+      "inventory-db",
+      "payment-gateway"
+    ],
+    "incident_context": "Following a routine database maintenance window in prod, inventory-db experienced connection limit exhaustion. This immediately cascaded into orders-svc, causing checkout orchestration threads to block on pending database connections, leading to payment-gateway webhook timeouts and widespread user-facing cart abandonment.",
+    "description": "A database connection leak in inventory-db following maintenance caused orders-svc to saturate its PostgreSQL connection pool. As orders-svc threads became blocked waiting for pool acquisition, outbound HTTP requests to payment-gateway backed up, resulting in a sudden spike in HTTP 504 Gateway Timeouts across the checkout flow.",
+    "expected_behavior": "inventory-db maintains stable connection headroom during peak load, allowing orders-svc to execute transaction coordination swiftly and process payments via payment-gateway within normal sub-second latencies.",
+    "temporal_pattern": "Sudden onset immediately after database restart, sustained failure state with complete connection saturation for ~12 minutes, followed by gradual recovery as orphaned connections timed out and orders-svc automatically reconnected.",
+    "has_recovery": true,
+    "is_incident": true,
+    "title": "inventory-db connection pool exhaustion cascading into orders-svc thread blocking and payment-gateway transaction timeouts",
+    "schema_version": "1.0",
+    "scenario_id": "scn-004",
+    "review_status": "approved",
+    "review_notes": null,
+    "generation_metadata": {
+      "model": "gemini-2.5-flash",
+      "prompt_version": "v1.2",
+      "generated_at": "2026-12-26T19:06:34.231968Z",
+      "temperature": 0.8,
+      "stack_name": "acme-commerce",
+      "stack_version": "1.0.67"
+    }
+  },
+  {
+    "category": "normal_operation",
+    "complexity": "moderate",
+    "environment": "staging",
+    "services": [
+      "api-gateway",
+      "catalog-svc",
+      "search-indexer",
+      "recommendation-svc"
+    ],
+    "incident_context": "Scheduled nightly batch synchronization job running in the staging environment to refresh vector embeddings in search-indexer and rebuild recommendation caches in recommendation-svc based on catalog-svc updates. Operations complete successfully within standard maintenance windows.",
+    "description": "Routine scheduled background activity where catalog-svc emits bulk inventory and metadata updates. The search-indexer service consumes these events to re-index full-text and vector fields, while recommendation-svc concurrently pulls fresh item details to recalculate user affinities. API gateway experiences brief elevation in internal polling traffic, but all HTTP reverse proxy routes, TLS terminations, and edge rate limits remain nominal without user-facing disruption.",
+    "expected_behavior": "Background synchronization jobs complete successfully within expected runtime boundaries. Internal microservice traffic between catalog-svc, search-indexer, and recommendation-svc spikes moderately for ~15 minutes before returning to baseline, with zero error logs or dropped client requests at the api-gateway layer.",
+    "temporal_pattern": "Gradual ramp-up of internal synchronization requests over ~5 minutes, sustained moderate CPU and memory usage across search-indexer and recommendation-svc for ~10 minutes, followed by a rapid return to baseline normal operational metrics.",
+    "has_recovery": false,
+    "is_incident": false,
+    "title": "catalog-svc nightly bulk synchronization and search-indexer batch vector re-indexing routine",
+    "schema_version": "1.0",
+    "scenario_id": "scn-005",
+    "review_status": "approved",
+    "review_notes": "Edited: set has_recovery=False for normal_operation.",
+    "generation_metadata": {
+      "model": "gemini-2.5-flash",
+      "prompt_version": "v1.2",
+      "generated_at": "2026-12-26T19:06:36.051656Z",
+      "temperature": 0.8,
+      "stack_name": "acme-commerce",
+      "stack_version": "1.0.67"
+    }
+  },
+  {
+    "category": "application_incident",
+    "complexity": "complex",
+    "environment": "dev",
+    "services": [
+      "api-gateway",
+      "orders-svc",
+      "inventory-db",
+      "payment-gateway",
+      "notification-svc",
+      "webhook-svc"
+    ],
+    "incident_context": "A deployment of orders-svc introduced a synchronous deadlock during concurrent stock reservation rollbacks and payment-gateway failures. When external payment timeouts coincided with inventory deadlock exceptions, orders-svc async worker tasks leaked locks and crashed due to an unhandled exception in the PostgreSQL transaction management module.",
+    "description": "During integration testing in dev, checkout traffic spiked against orders-svc. The payment-gateway experienced forced latency injection, causing HTTP client timeouts. Concurrently, inventory-db encountered deadlocks when releasing stock holds. This combination caused orders-svc workers to hang indefinitely, exhaust connection pools, and eventually trigger an unhandled exception panic resulting in repeated pod restarts.",
+    "expected_behavior": "orders-svc should gracefully handle payment timeouts by aborting transactions, releasing inventory-db locks via context cancellation, and returning standard HTTP 504 errors without crashing worker processes.",
+    "temporal_pattern": "Sudden onset following a test load injection script; sustained pod crash loop and error spikes lasting for ~20 minutes until the load test was aborted and orders-svc was manually restarted with a rolling deployment rollback.",
+    "has_recovery": true,
+    "is_incident": true,
+    "title": "orders-svc unhandled deadlock exception and connection leak during concurrent payment timeout and inventory contention",
+    "schema_version": "1.0",
+    "scenario_id": "scn-006",
+    "review_status": "approved",
+    "review_notes": "Edited: aligned Go wording (goroutines/panic) with Python/FastAPI stack.",
+    "generation_metadata": {
+      "model": "gemini-2.5-flash",
+      "prompt_version": "v1.2",
+      "generated_at": "2026-12-26T19:06:37.671077Z",
+      "temperature": 0.8,
+      "stack_name": "acme-commerce",
+      "stack_version": "1.0.67"
+    }
+  },
+  {
+    "category": "service_degradation",
+    "complexity": "simple",
+    "environment": "prod",
+    "services": [
+      "api-gateway",
+      "catalog-svc",
+      "search-indexer"
+    ],
+    "incident_context": "Sudden increase in product catalog query latency propagating through api-gateway following a burst of concurrent full-text search indexing requests, resulting in intermittent HTTP 504 Gateway Timeouts for web shoppers browsing product pages.",
+    "description": "The search-indexer initiated a heavy bulk document ingestion and semantic vector refresh against catalog-svc. Due to missing thread limits on the search-indexer client connection pool, catalog-svc experienced connection slot saturation. This caused inbound requests from api-gateway to queue up behind blocked search queries, elevating downstream response times from 45ms to over 3000ms and breaching gateway timeout thresholds.",
+    "expected_behavior": "Catalog queries should execute with sub-100ms response times under normal load, and search-indexer background operations should be rate-limited to prevent starvation of user-facing api-gateway traffic.",
+    "temporal_pattern": "Gradual onset over ~3 minutes following search-indexer batch execution, sustained high latency for ~10 minutes, followed by rapid recovery once the search-indexer worker thread pool was automatically throttled.",
+    "has_recovery": true,
+    "is_incident": true,
+    "title": "catalog-svc connection thread starvation and api-gateway timeout spikes driven by unthrottled search-indexer ingestion",
+    "schema_version": "1.0",
+    "scenario_id": "scn-007",
+    "review_status": "approved",
+    "review_notes": null,
+    "generation_metadata": {
+      "model": "gemini-2.5-flash",
+      "prompt_version": "v1.2",
+      "generated_at": "2026-12-26T19:06:39.126329Z",
+      "temperature": 0.8,
+      "stack_name": "acme-commerce",
+      "stack_version": "1.0.67"
+    }
+  },
+  {
+    "category": "configuration_issue",
+    "complexity": "moderate",
+    "environment": "staging",
+    "services": [
+      "api-gateway",
+      "auth-api",
+      "orders-svc"
+    ],
+    "incident_context": "During a routine release cycle in staging, orders-svc was deployed with a misconfigured environment variable for the auth-api internal JWKS public key endpoint URL, causing token validation to fail consistently.",
+    "description": "After a staging deployment of orders-svc, checkout requests started returning HTTP 401 Unauthorized errors. Investigation revealed that the ORDERS_AUTH_JWKS_URL environment variable pointed to a legacy host alias instead of the active auth-api service discovery endpoint. As a result, orders-svc could not download updated public signing keys to verify incoming JWT tokens issued by auth-api, rejecting all authenticated checkout transactions.",
+    "expected_behavior": "orders-svc should successfully fetch and cache JWKS signing keys from auth-api, validating user session tokens correctly and completing checkout orders without interruption.",
+    "temporal_pattern": "Sudden onset immediately following the staging deployment, sustained 100% failure rate for checkout requests over ~20 minutes until the environment variable was corrected and the service rolled out.",
+    "has_recovery": true,
+    "is_incident": true,
+    "title": "orders-svc checkout failures due to mismatched auth-api JWKS endpoint configuration variable in staging",
+    "schema_version": "1.0",
+    "scenario_id": "scn-008",
+    "review_status": "approved",
+    "review_notes": null,
+    "generation_metadata": {
+      "model": "gemini-2.5-flash",
+      "prompt_version": "v1.2",
+      "generated_at": "2026-12-26T19:06:41.069747Z",
+      "temperature": 0.8,
+      "stack_name": "acme-commerce",
+      "stack_version": "1.0.67"
+    }
+  },
+  {
+    "category": "multi_service_failure",
+    "complexity": "complex",
+    "environment": "dev",
+    "services": [
+      "api-gateway",
+      "auth-api",
+      "inventory-db",
+      "orders-svc",
+      "payment-gateway"
+    ],
+    "incident_context": "During a simulated load testing run in the dev environment, a sudden spike in concurrent checkout requests triggered cascading failures. The inventory-db connection pool became completely exhausted due to unreleased sessions in orders-svc, causing auth-api token validations to timeout. This failure quickly propagated to the api-gateway via widespread 504 Gateway Timeouts, while outbound payment-gateway requests hung awaiting downstream database transaction resolution.",
+    "description": "A complex multi-service failure sequence starting with inventory-db lock contention in dev. As orders-svc held open connections waiting for downstream payment-gateway verifications, connection exhaustion cascaded to auth-api and api-gateway, causing widespread client-facing transaction failures over a sustained period of 30 minutes before manual intervention restored connection limits.",
+    "expected_behavior": "Under standard load, inventory-db connections should be released promptly via connection pooling in orders-svc, allowing auth-api to validate tokens quickly and api-gateway to route checkout requests without gateway timeouts.",
+    "temporal_pattern": "Sudden onset following a high-concurrency load test script execution, leading to 30 minutes of sustained 504 and 503 errors across gateway and auth layers, followed by a gradual recovery once connection pools were forcibly reset and traffic subsided.",
+    "has_recovery": true,
+    "is_incident": true,
+    "title": "inventory-db connection pool depletion cascading into orders-svc checkout stalls and api-gateway gateway timeouts during dev load test",
+    "schema_version": "1.0",
+    "scenario_id": "scn-009",
+    "review_status": "approved",
+    "review_notes": null,
+    "generation_metadata": {
+      "model": "gemini-2.5-flash",
+      "prompt_version": "v1.2",
+      "generated_at": "2026-12-26T19:06:43.216362Z",
+      "temperature": 0.8,
+      "stack_name": "acme-commerce",
+      "stack_version": "1.0.67"
+    }
+  },
+  {
+    "category": "normal_operation",
+    "complexity": "simple",
+    "environment": "prod",
+    "services": [
+      "catalog-svc",
+      "search-indexer"
+    ],
+    "incident_context": "Routine periodic synchronization between the product metadata repository and the search subsystem executing normally with zero errors or user impact.",
+    "description": "During standard business hours in prod, catalog-svc publishes incremental item updates to search-indexer via internal HTTP endpoints. search-indexer successfully processes all batch chunks and flushes the vector index segments to disk within the normal SLA window.",
+    "expected_behavior": "catalog-svc emits low-latency search synchronization events and search-indexer acknowledges updates within milliseconds without triggering any connection retries or resource bottlenecks.",
+    "temporal_pattern": "Short-lived scheduled job executing every 15 minutes, completing consistently in under 30 seconds with stable CPU and memory utilization.",
+    "has_recovery": false,
+    "is_incident": false,
+    "title": "catalog-svc periodic incremental metadata sync to search-indexer",
+    "schema_version": "1.0",
+    "scenario_id": "scn-010",
+    "review_status": "approved",
+    "review_notes": "Edited: set has_recovery=False and replaced gRPC with HTTP.",
+    "generation_metadata": {
+      "model": "gemini-2.5-flash",
+      "prompt_version": "v1.2",
+      "generated_at": "2026-12-26T19:06:44.451311Z",
+      "temperature": 0.8,
+      "stack_name": "acme-commerce",
+      "stack_version": "1.0.67"
+    }
+  },
+  {
+    "category": "service_degradation",
+    "complexity": "complex",
+    "environment": "dev",
+    "services": [
+      "api-gateway",
+      "orders-svc",
+      "catalog-svc",
+      "recommendation-svc",
+      "analytics-svc",
+      "inventory-db"
+    ],
+    "incident_context": "During a simulated high-concurrency dev load test involving bulk user analytics ingestion and concurrent catalog browsing, analytics-svc locked up inventory-db connection slots. This caused recommendation-svc worker threads to block on synchronous cache misses, which in turn exhausted orders-svc HTTP client connection pools and triggered widespread api-gateway 504 Gateway Timeouts.",
+    "description": "A complex cascade of resource starvation initiated by analytics-svc lock contention on inventory-db. As database connections saturated during background processing, recommendation-svc experienced severe cache stall latencies, preventing downstream requests from completing and backing up the entire request path through orders-svc and api-gateway.",
+    "expected_behavior": "Under high concurrency load, analytics-svc and recommendation-svc should maintain strict query timeouts and circuit breakers, ensuring database connection pool exhaustion does not propagate to critical checkout paths in orders-svc or block api-gateway edge routing.",
+    "temporal_pattern": "Sudden onset during dev load test execution, sustained service degradation and high gateway latency for ~25 minutes, followed by partial recovery as the test suite completed and database connection pools drained.",
+    "has_recovery": true,
+    "is_incident": true,
+    "title": "analytics-svc inventory-db connection exhaustion cascading into recommendation-svc thread blocking and api-gateway timeout spikes during dev load testing",
+    "schema_version": "1.0",
+    "scenario_id": "scn-012",
+    "review_status": "approved",
+    "review_notes": null,
+    "generation_metadata": {
+      "model": "gemini-2.5-flash",
+      "prompt_version": "v1.2",
+      "generated_at": "2026-12-26T19:06:47.930921Z",
+      "temperature": 0.8,
+      "stack_name": "acme-commerce",
+      "stack_version": "1.0.67"
+    }
+  },
+  {
+    "category": "configuration_issue",
+    "complexity": "simple",
+    "environment": "prod",
+    "services": [
+      "api-gateway",
+      "orders-svc",
+      "shipping-svc"
+    ],
+    "incident_context": "Following a routine configuration update pushed to production, the orders-svc container restarted with an invalid upstream environment variable pointing the shipping-svc endpoint to a legacy staging domain instead of the production internal service cluster.",
+    "description": "Checkout requests involving physical shipping calculations immediately fail with HTTP 502 Bad Gateway errors as orders-svc attempts to reach the misconfigured shipping-svc URL. The api-gateway registers a sharp increase in gateway timeout errors for all POST /checkout endpoints while unaffected read-only catalog routes remain fully operational.",
+    "expected_behavior": "orders-svc should successfully resolve the shipping-svc production DNS endpoint, fetch delivery rates within 500 milliseconds, and complete the order placement transaction without throwing upstream connection refused exceptions.",
+    "temporal_pattern": "Sudden onset immediately following the configuration deployment, producing a sustained error rate on checkout requests for ~20 minutes until a configuration rollback restores the correct endpoint.",
+    "has_recovery": true,
+    "is_incident": true,
+    "title": "orders-svc shipping-svc endpoint misconfiguration causing checkout gateway timeouts in prod",
+    "schema_version": "1.0",
+    "scenario_id": "scn-013",
+    "review_status": "approved",
+    "review_notes": null,
+    "generation_metadata": {
+      "model": "gemini-2.5-flash",
+      "prompt_version": "v1.2",
+      "generated_at": "2026-12-26T19:06:49.775932Z",
+      "temperature": 0.8,
+      "stack_name": "acme-commerce",
+      "stack_version": "1.0.67"
+    }
+  },
+  {
+    "category": "multi_service_failure",
+    "complexity": "moderate",
+    "environment": "staging",
+    "services": [
+      "api-gateway",
+      "auth-api",
+      "inventory-db"
+    ],
+    "incident_context": "Staging environment exhibited widespread authentication failures and edge gateway drops shortly after an automated secrets rotation cycle, leading to client connection resets.",
+    "description": "During a routine secrets rotation in the staging environment, the auth-api service received an updated database password variable that desynchronized from the actual inventory-db user credentials. As authentication requests hit auth-api, validation workers failed with invalid password errors while maintaining high retry rates, exhausting the underlying connection pool on inventory-db and triggering cascading 502 Bad Gateway errors at the api-gateway edge proxy.",
+    "expected_behavior": "auth-api should gracefully validate credentials during startup or handle connection failures without exhausting the inventory-db connection limit, and api-gateway should return standardized 401 Unauthorized errors instead of upstream gateway timeouts.",
+    "temporal_pattern": "Sudden onset immediately following the secret rotation deployment; sustained auth failures and connection saturation for ~20 minutes; full recovery achieved ~5 minutes after rolling back the environment variable to the correct credential.",
+    "has_recovery": true,
+    "is_incident": true,
+    "title": "auth-api secret mismatch credential rotation failure cascading into inventory-db connection saturation and api-gateway gateway timeouts",
+    "schema_version": "1.0",
+    "scenario_id": "scn-014",
+    "review_status": "approved",
+    "review_notes": null,
+    "generation_metadata": {
+      "model": "gemini-2.5-flash",
+      "prompt_version": "v1.2",
+      "generated_at": "2026-12-26T19:06:51.309488Z",
+      "temperature": 0.8,
+      "stack_name": "acme-commerce",
+      "stack_version": "1.0.67"
+    }
+  },
+  {
+    "category": "application_incident",
+    "complexity": "simple",
+    "environment": "prod",
+    "services": [
+      "orders-svc",
+      "payment-gateway"
+    ],
+    "incident_context": "The orders-svc encountered an unexpected API schema update from the payment-gateway, leading to an unhandled JSON decoding exception whenever customers attempted to finalize checkouts with deferred payment options.",
+    "description": "During standard afternoon checkout traffic, orders-svc workers began throwing unhandled KeyError exceptions while attempting to parse webhook and synchronous charge confirmation payloads returned by payment-gateway. Because the exception was uncaught within the async request handler, the worker process panicked and exited repeatedly, causing a surge in 500 Internal Server Errors and dropped checkouts.",
+    "expected_behavior": "orders-svc should gracefully catch validation and parsing exceptions from external API integrations, return a structured 422 Unprocessable Entity response to the client, and log the deserialization mismatch without crashing the worker process.",
+    "temporal_pattern": "Sudden onset immediately following a partner API payload shift; sustained worker crash loop and 500 errors for ~20 minutes until a hotfix deployment reverted payload assumptions and stabilized the service.",
+    "has_recovery": true,
+    "is_incident": true,
+    "title": "orders-svc unhandled payment-gateway payload deserialization exception and worker crash loop",
+    "schema_version": "1.0",
+    "scenario_id": "scn-016",
+    "review_status": "approved",
+    "review_notes": null,
+    "generation_metadata": {
+      "model": "gemini-2.5-flash",
+      "prompt_version": "v1.2",
+      "generated_at": "2026-12-26T19:06:54.381718Z",
+      "temperature": 0.8,
+      "stack_name": "acme-commerce",
+      "stack_version": "1.0.67"
+    }
+  },
+  {
+    "category": "configuration_issue",
+    "complexity": "complex",
+    "environment": "dev",
+    "services": [
+      "api-gateway",
+      "auth-api",
+      "catalog-svc",
+      "orders-svc",
+      "inventory-db"
+    ],
+    "incident_context": "During a developer integration test run in the dev environment, a bad environment variable injection set the internal inventory-db connection string to point to an outdated port and stale secret. This configuration mismatch caused auth-api and catalog-svc to enter persistent connection retry loops, while orders-svc exhausted its connection pool awaiting database locks. The api-gateway quickly registered 504 Gateway Timeouts as upstream dependencies blocked indefinitely.",
+    "description": "An incorrect database port configuration and outdated credential pair were deployed via a developer configuration patch to the dev environment. Services relying on inventory-db failed to initialize connection pools properly. auth-api and catalog-svc threw continuous connection refused exceptions, while orders-svc threads blocked on stale connection acquisition attempts. api-gateway returned gateway timeouts to client callers as downstream cascading latency spiked.",
+    "expected_behavior": "Services should successfully connect to inventory-db using valid environment variables, maintain healthy connection pools, and serve traffic through api-gateway without unhandled upstream timeouts.",
+    "temporal_pattern": "Sudden onset immediately following the dev deployment configuration refresh, sustained gateway timeouts and connection refused logs for ~20 minutes, followed by a gradual recovery once the configuration variable was corrected and services restarted.",
+    "has_recovery": true,
+    "is_incident": true,
+    "title": "inventory-db connection port and secret misconfiguration cascading across auth-api and orders-svc in dev",
+    "schema_version": "1.0",
+    "scenario_id": "scn-018",
+    "review_status": "approved",
+    "review_notes": null,
+    "generation_metadata": {
+      "model": "gemini-2.5-flash",
+      "prompt_version": "v1.2",
+      "generated_at": "2026-12-26T19:06:57.659139Z",
+      "temperature": 0.8,
+      "stack_name": "acme-commerce",
+      "stack_version": "1.0.67"
+    }
+  },
+  {
+    "category": "application_incident",
+    "complexity": "complex",
+    "environment": "dev",
+    "services": [
+      "api-gateway",
+      "orders-svc",
+      "payment-gateway",
+      "inventory-db",
+      "webhook-svc"
+    ],
+    "incident_context": "During a development load testing exercise on the dev environment, a code regression in orders-svc introduced an unhandled type error during asynchronous transaction rollback when payment-gateway returned a malformed ISO-8601 timestamp in its sandbox response header. This unhandled exception bypassed the standard request lifecycle middleware, crashing the underlying worker process and causing an immediate cascading thread exhaustion across dependent webhook-svc queues.",
+    "description": "An application-level panic inside orders-svc triggered by unexpected payment-gateway sandbox payloads caused workers to crash repeatedly, halting order processing and leading to widespread 502/504 gateway errors at the api-gateway layer.",
+    "expected_behavior": "orders-svc should gracefully catch payload deserialization errors from external integrations, log the structured failure, release reserved inventory-db records, and return a standardized HTTP 422 to the client without crashing worker processes.",
+    "temporal_pattern": "Sudden onset right after load test execution started, followed by continuous worker crash loops and sustained 500 error rates for ~20 minutes until hotfix deployment and manual queue purging restored service.",
+    "has_recovery": true,
+    "is_incident": true,
+    "title": "orders-svc unhandled payment-gateway response exception and worker crash loop cascading into webhook-svc queue backlog",
+    "schema_version": "1.0",
+    "scenario_id": "scn-021",
+    "review_status": "approved",
+    "review_notes": "Edited: replaced panic with exception in title.",
+    "generation_metadata": {
+      "model": "gemini-2.5-flash",
+      "prompt_version": "v1.2",
+      "generated_at": "2026-12-26T19:07:02.472024Z",
+      "temperature": 0.8,
+      "stack_name": "acme-commerce",
+      "stack_version": "1.0.67"
+    }
+  },
+  {
+    "category": "service_degradation",
+    "complexity": "simple",
+    "environment": "prod",
+    "services": [
+      "api-gateway",
+      "catalog-svc",
+      "inventory-db"
+    ],
+    "incident_context": "Following a sudden spike in mobile traffic, catalog-svc experienced significant query latency due to unindexed relational filters hitting inventory-db. This caused request queue saturation in catalog-svc, leading to widespread 504 Gateway Timeouts at the api-gateway layer for product listing pages.",
+    "description": "Shoppers browsing the EU storefront encountered intermittent slow page loads and HTTP 504 errors when fetching product availability and metadata. The api-gateway began returning gateway timeouts as catalog-svc workers became fully blocked waiting on slow inventory-db queries.",
+    "expected_behavior": "catalog-svc should respond to product availability and pricing queries within 50ms, and api-gateway should proxy requests without triggering upstream timeout thresholds under normal peak load.",
+    "temporal_pattern": "Sudden onset coinciding with peak evening shopping hours, sustained latency degradation and timeout spikes for approximately 25 minutes, followed by gradual recovery after scaling database connection limits and dropping heavy analytical filters.",
+    "has_recovery": true,
+    "is_incident": true,
+    "title": "catalog-svc query latency surge and api-gateway timeout spikes during peak mobile traffic",
+    "schema_version": "1.0",
+    "scenario_id": "scn-022",
+    "review_status": "approved",
+    "review_notes": "Edited: added inventory-db to services (referenced in description/context).",
+    "generation_metadata": {
+      "model": "gemini-2.5-flash",
+      "prompt_version": "v1.2",
+      "generated_at": "2026-12-26T19:07:04.778484Z",
+      "temperature": 0.8,
+      "stack_name": "acme-commerce",
+      "stack_version": "1.0.67"
+    }
+  },
+  {
+    "category": "multi_service_failure",
+    "complexity": "complex",
+    "environment": "dev",
+    "services": [
+      "api-gateway",
+      "auth-api",
+      "orders-svc",
+      "inventory-db",
+      "webhook-svc"
+    ],
+    "incident_context": "During a high-concurrency automated load test in the dev environment, auth-api suffered a sudden degradation due to an exhausted Redis connection pool. This caused auth failures across token validation. Concurrently, orders-svc attempted heavy concurrent checkout processing, inundating inventory-db with unoptimized transaction locks. The database connection pool saturated within seconds, backing up orders-svc thread workers and propagating upstream timeouts to api-gateway, while asynchronous webhook-svc workers failed to flush retry queues due to database unresponsiveness.",
+    "description": "A complex multi-service cascading failure starting in dev load testing where auth-api connection exhaustion and inventory-db lock contention paralyzed checkout orchestration, leading to widespread HTTP 504 Gateway Timeouts at api-gateway and queue pile-up in webhook-svc.",
+    "expected_behavior": "Services should maintain resilient circuit breakers, bounded connection pooling, and exponential backoff retry limits to prevent database thread starvation and isolate authentication failures from crashing the checkout pipeline.",
+    "temporal_pattern": "Sudden onset upon load test ramp-up, sustained total service degradation for ~20 minutes with zero successful checkouts, followed by partial recovery over ~10 minutes after manual termination of runaway test threads and database pool reset.",
+    "has_recovery": true,
+    "is_incident": true,
+    "title": "auth-api redis pool exhaustion and inventory-db lock contention cascading into orders-svc checkout stalls and api-gateway timeouts in dev",
+    "schema_version": "1.0",
+    "scenario_id": "scn-024",
+    "review_status": "approved",
+    "review_notes": null,
+    "generation_metadata": {
+      "model": "gemini-2.5-flash",
+      "prompt_version": "v1.2",
+      "generated_at": "2026-12-26T19:07:09.229663Z",
+      "temperature": 0.8,
+      "stack_name": "acme-commerce",
+      "stack_version": "1.0.67"
+    }
+  },
+  {
+    "category": "normal_operation",
+    "complexity": "simple",
+    "environment": "prod",
+    "services": [
+      "catalog-svc",
+      "search-indexer",
+      "inventory-db"
+    ],
+    "incident_context": "Routine background synchronization task running during off-peak hours where catalog-svc emits incremental product metadata updates consumed by search-indexer to maintain search index freshness.",
+    "description": "During scheduled low-traffic hours, catalog-svc executes its normal incremental sync cron job, querying inventory-db for recent product modifications and publishing delta payloads to search-indexer over HTTP. search-indexer successfully ingests the batches and updates local full-text search indexes with zero error rates or latency anomalies.",
+    "expected_behavior": "catalog-svc completes the incremental batch query against inventory-db within standard query thresholds, and search-indexer ingests and commits the document updates smoothly without triggering api-gateway rate limits, client errors, or resource exhaustion.",
+    "temporal_pattern": "Short-duration periodic execution lasting approximately four minutes, occurring reliably once every hour with steady resource utilization and immediate completion.",
+    "has_recovery": false,
+    "is_incident": false,
+    "title": "catalog-svc routine incremental metadata synchronization and search-indexer batch vector indexing routine in prod",
+    "schema_version": "1.0",
+    "scenario_id": "scn-025",
+    "review_status": "approved",
+    "review_notes": "Edited: set has_recovery=False and added inventory-db to services.",
+    "generation_metadata": {
+      "model": "gemini-2.5-flash",
+      "prompt_version": "v1.2",
+      "generated_at": "2026-12-26T19:07:10.663606Z",
+      "temperature": 0.8,
+      "stack_name": "acme-commerce",
+      "stack_version": "1.0.67"
+    }
+  },
+  {
+    "category": "multi_service_failure",
+    "complexity": "moderate",
+    "environment": "staging",
+    "services": [
+      "api-gateway",
+      "auth-api",
+      "catalog-svc",
+      "orders-svc",
+      "inventory-db"
+    ],
+    "incident_context": "During a staging validation test, auth-api encountered a sudden cache invalidation loop causing widespread JWT validation failures. The resulting unauthorized requests cascaded to catalog-svc and orders-svc, eventually saturating the inventory-db connection pool and causing gateway timeouts at the api-gateway layer.",
+    "description": "A cache eviction storm in auth-api triggered massive redundant calls to inventory-db for user credential validation. As auth-api workers blocked on database queries, incoming checkout and browsing traffic backed up across catalog-svc and orders-svc. The contention exhausted the shared inventory-db connection pool, leading to widespread HTTP 504 errors on the api-gateway.",
+    "expected_behavior": "Auth-api should efficiently validate JWTs using local cache or fast Redis lookups with circuit breakers, preventing DB saturation and maintaining healthy request routing through api-gateway.",
+    "temporal_pattern": "Sudden onset following a cache flush event, sustained connection saturation and error spikes for ~20 minutes, followed by gradual recovery after scaling up database connections and restarting auth-api pods.",
+    "has_recovery": true,
+    "is_incident": true,
+    "title": "auth-api cache eviction storm cascading into inventory-db connection exhaustion and api-gateway timeout spikes in staging",
+    "schema_version": "1.0",
+    "scenario_id": "scn-029",
+    "review_status": "approved",
+    "review_notes": null,
+    "generation_metadata": {
+      "model": "gemini-2.5-flash",
+      "prompt_version": "v1.2",
+      "generated_at": "2026-12-26T19:07:49.678776Z",
+      "temperature": 0.8,
+      "stack_name": "acme-commerce",
+      "stack_version": "1.0.67"
+    }
+  }
+]

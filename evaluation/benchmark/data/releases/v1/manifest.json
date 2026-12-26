@@ -1,0 +1,57 @@
+{
+  "schema_version": "1.0",
+  "version": "v1",
+  "created_at": "2026-12-26T20:11:03.856245Z",
+  "split_seed": 42,
+  "test_ratio": 0.3,
+  "counts": {
+    "scenarios": 20,
+    "queries": 60,
+    "queries_by_split": {
+      "dev": 42,
+      "test": 18
+    },
+    "incident_logs": 213,
+    "background_logs": 800,
+    "total_corpus_logs": 1013
+  },
+  "splits": {
+    "dev": [
+      "scn-001",
+      "scn-002",
+      "scn-003",
+      "scn-004",
+      "scn-007",
+      "scn-008",
+      "scn-009",
+      "scn-012",
+      "scn-013",
+      "scn-014",
+      "scn-021",
+      "scn-022",
+      "scn-024",
+      "scn-025"
+    ],
+    "test": [
+      "scn-005",
+      "scn-006",
+      "scn-010",
+      "scn-016",
+      "scn-018",
+      "scn-029"
+    ]
+  },
+  "background_metadata": {
+    "schema_version": "1.0",
+    "seed": 42,
+    "count": 800,
+    "timeline_start": "2026-12-01T00:00:00Z",
+    "timeline_end": "2026-12-31T23:59:59Z",
+    "buffer_minutes": 5,
+    "templates_version": "1.0",
+    "stack_name": "acme-commerce",
+    "stack_version": "1.0.67",
+    "excluded_incident_windows": 17,
+    "generated_at": "2026-12-26T19:34:22.470087Z"
+  }
+}
