@@ -1,7 +1,7 @@
 [project]
-name = "ragdoll"
-version = "0.1.0"
-description = "A modular and simple RAG system"
+name = "ragdologist"
+version = "0.0.2"
+description = "A modular LLM-assisted incident investigation tool"
 readme = "README.md"
 authors = [
     { name = "alicedrd", email = "onaircoc@gmail.com" }
@@ -45,4 +45,4 @@ markers = [
 ]
 
 [project.scripts]
-eval = "ragdoll.eval.runner:main"
+eval = "ragdologist.eval.runner:main"

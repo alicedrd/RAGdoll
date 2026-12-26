@@ -1,8 +1,8 @@
 from pathlib import Path
 import pytest
 
-from ragdoll.core.exceptions import DocNotFoundError, RetrieverIngestionError, RetrieverSearchError
-from ragdoll.services.retriever.chromadb_retriever import ChromaDBRetriever
+from ragdologist.core.exceptions import DocNotFoundError, RetrieverIngestionError, RetrieverSearchError
+from ragdologist.services.retriever.chromadb_retriever import ChromaDBRetriever
 
 
 @pytest.fixture

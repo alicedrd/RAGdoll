@@ -1,5 +1,5 @@
 run_api:
-	uv run uvicorn ragdoll.main:app
+	uv run uvicorn ragdologist.main:app
 
 run_eval:
 	uv run eval

@@ -3,8 +3,8 @@ from datetime import UTC, datetime, timezone
 
 import pytest
 
-from ragdoll.models.logs.log_event import LogEvent, LogSeverity
-from ragdoll.services.parser.logs.log_event_normalize import normalize_log_event
+from ragdologist.models.logs.log_event import LogEvent, LogSeverity
+from ragdologist.services.parser.logs.log_event_normalize import normalize_log_event
 
 
 def test_normalize_log_event_with_utc_timestamp_and_metadata():

@@ -2,7 +2,7 @@ import logging
 from openai import AsyncOpenAI
 from ragas.llms import llm_factory
 
-from ragdoll.models.llm_config.llm_config import LLMConfig
+from ragdologist.models.llm_config.llm_config import LLMConfig
 
 logger = logging.getLogger(__name__)
 

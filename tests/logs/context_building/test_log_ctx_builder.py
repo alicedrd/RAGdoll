@@ -1,8 +1,8 @@
 import pytest
 
-from ragdoll.core.exceptions import ContextBuildError
-from ragdoll.models.api.search import SearchResElement
-from ragdoll.services.context_builder import ContextBuilder
+from ragdologist.core.exceptions import ContextBuildError
+from ragdologist.models.api.search import SearchResElement
+from ragdologist.services.context_builder import ContextBuilder
 
 
 class FakeGenerator:

@@ -6,7 +6,7 @@ import pytest
 from google.genai import errors
 from pydantic import SecretStr
 
-from ragdoll.core.exceptions import (
+from ragdologist.core.exceptions import (
     BlacklistViolationError,
     OtherGeneratorError,
     PolicyViolatedError,
@@ -14,9 +14,9 @@ from ragdoll.core.exceptions import (
     RemoteTimeoutError,
     ServiceOverloadError,
 )
-from ragdoll.models.api.diagnosis import DiagnosisConfidence, IncidentDiagnosis, RawLLMIncidentDiagnosis
-from ragdoll.models.api.llm_context import BuiltContext
-from ragdoll.services.generator_llm.gemini_generator import GeminiGenerator
+from ragdologist.models.api.diagnosis import DiagnosisConfidence, IncidentDiagnosis, RawLLMIncidentDiagnosis
+from ragdologist.models.api.llm_context import BuiltContext
+from ragdologist.services.generator_llm.gemini_generator import GeminiGenerator
 
 
 def _make_context() -> BuiltContext:
@@ -44,11 +44,11 @@ def _make_diagnosis_payload() -> dict:
 def generator(monkeypatch: pytest.MonkeyPatch) -> GeminiGenerator:
     fake_client = MagicMock()
     monkeypatch.setattr(
-        "ragdoll.services.generator_llm.gemini_generator.genai.Client",
+        "ragdologist.services.generator_llm.gemini_generator.genai.Client",
         lambda api_key: fake_client,
     )
     monkeypatch.setattr(
-        "ragdoll.services.generator_llm.gemini_generator.LocalTokenizer",
+        "ragdologist.services.generator_llm.gemini_generator.LocalTokenizer",
         lambda model_name: MagicMock(),
     )
     config = SimpleNamespace(

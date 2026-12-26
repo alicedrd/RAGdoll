@@ -27,20 +27,20 @@ from evaluation.eval_utils import (
     save_json_report,
 )
 from evaluation.ragas.evaluator_llm import get_evaluator_llm
-from ragdoll.core.config import get_settings
-from ragdoll.core.exceptions import (
+from ragdologist.core.config import get_settings
+from ragdologist.core.exceptions import (
     MissingSettingsError,
     RemoteFailureError,
     ServiceOverloadError,
 )
-from ragdoll.models.api.diagnosis import DiagnosisConfidence
-from ragdoll.models.api.search import SearchResElement
-from ragdoll.models.eval.eval_result import DiagnosisEvalResult
-from ragdoll.models.registry.fts_record import FTSTableName
-from ragdoll.services.generator_llm import get_generator
-from ragdoll.services.generator_llm.retry_policy import global_retry_policy
-from ragdoll.services.rag import RagEngine
-from ragdoll.services.retriever import get_retriever
+from ragdologist.models.api.diagnosis import DiagnosisConfidence
+from ragdologist.models.api.search import SearchResElement
+from ragdologist.models.eval.eval_result import DiagnosisEvalResult
+from ragdologist.models.registry.fts_record import FTSTableName
+from ragdologist.services.generator_llm import get_generator
+from ragdologist.services.generator_llm.retry_policy import global_retry_policy
+from ragdologist.services.rag import RagEngine
+from ragdologist.services.retriever import get_retriever
 
 from .ragas.diagnosis_ragas_evaluator import DiagnosisRagasEvaluator
 

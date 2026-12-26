@@ -2,17 +2,17 @@ from unittest.mock import MagicMock
 
 import pytest
 
-from ragdoll.core.exceptions import RagEngineInternalError
-from ragdoll.models.api.diagnosis import (
+from ragdologist.core.exceptions import RagEngineInternalError
+from ragdologist.models.api.diagnosis import (
     DiagnosisConfidence,
     IncidentDiagnosis,
     RawLLMIncidentDiagnosis,
 )
-from ragdoll.models.api.llm_context import BuiltContext
-from ragdoll.models.api.search import SearchResElement
-from ragdoll.models.registry.query_record import QueryRecord, QueryType
-from ragdoll.services.rag import RagEngine
-from ragdoll.types import DocumentType
+from ragdologist.models.api.llm_context import BuiltContext
+from ragdologist.models.api.search import SearchResElement
+from ragdologist.models.registry.query_record import QueryRecord, QueryType
+from ragdologist.services.rag import RagEngine
+from ragdologist.types import DocumentType
 
 
 class FakeRetriever:

@@ -2,8 +2,8 @@ from collections.abc import Callable
 
 from ragas.embeddings import BaseRagasEmbedding
 
-from ragdoll.models.embed_config.embed_config import EmbeddingConfig
-from ragdoll.models.embed_config.embed_provider_type import EmbeddingProviderType
+from ragdologist.models.embed_config.embed_config import EmbeddingConfig
+from ragdologist.models.embed_config.embed_provider_type import EmbeddingProviderType
 
 from .hf_local_eval_embed import get_hf_embedding
 

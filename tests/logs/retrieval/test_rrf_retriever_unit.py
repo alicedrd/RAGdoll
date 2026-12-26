@@ -2,10 +2,10 @@ from typing import override
 
 import pytest
 
-from ragdoll.models.api.search import SearchResElement
-from ragdoll.services.retriever.base_retriever import BaseRetriever
-from ragdoll.services.retriever.rrf_retriever import RRFRetriever
-from ragdoll.types import JsonValue
+from ragdologist.models.api.search import SearchResElement
+from ragdologist.services.retriever.base_retriever import BaseRetriever
+from ragdologist.services.retriever.rrf_retriever import RRFRetriever
+from ragdologist.types import JsonValue
 
 
 class FakeRetriever(BaseRetriever):

@@ -2,9 +2,9 @@ import pytest
 from sqlalchemy import create_engine, select
 from sqlalchemy.orm import Session, sessionmaker
 
-from ragdoll.core.exceptions import DocNotFoundError, RetrieverIngestionError, RetrieverSearchError
-from ragdoll.models.registry.fts_record import FTSTableName, get_records_fts_table
-from ragdoll.services.retriever.bm25_retriever import BM25Retriever
+from ragdologist.core.exceptions import DocNotFoundError, RetrieverIngestionError, RetrieverSearchError
+from ragdologist.models.registry.fts_record import FTSTableName, get_records_fts_table
+from ragdologist.services.retriever.bm25_retriever import BM25Retriever
 
 
 @pytest.fixture

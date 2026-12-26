@@ -10,9 +10,9 @@ from evaluation.eval_utils import (
     ram_retrievers_with_corpus,
     save_json_report,
 )
-from ragdoll.models.eval.eval_result import RetrievalEvalResult
-from ragdoll.models.eval.golden_query import GoldenLogsQuery
-from ragdoll.services.retriever.base_retriever import BaseRetriever
+from ragdologist.models.eval.eval_result import RetrievalEvalResult
+from ragdologist.models.eval.golden_query import GoldenLogsQuery
+from ragdologist.services.retriever.base_retriever import BaseRetriever
 
 TOP_K_FOR_EVAL = (2, 3, 5, 10)
 

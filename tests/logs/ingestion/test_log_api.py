@@ -2,11 +2,11 @@ from unittest.mock import MagicMock
 from fastapi.testclient import TestClient
 import pytest
 
-from ragdoll.api.deps import get_rag_engine_dep
-from ragdoll.core.exceptions import EmptyFileParsingError, WrongEncodingError
-from ragdoll.main import app
-from ragdoll.models.api.logs import AddLogsResponse  
-from ragdoll.models.logs.log_parsing import EventParsingError
+from ragdologist.api.deps import get_rag_engine_dep
+from ragdologist.core.exceptions import EmptyFileParsingError, WrongEncodingError
+from ragdologist.main import app
+from ragdologist.models.api.logs import AddLogsResponse  
+from ragdologist.models.logs.log_parsing import EventParsingError
 
 
 @pytest.fixture

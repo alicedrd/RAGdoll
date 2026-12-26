@@ -4,11 +4,11 @@ import pytest
 from sqlalchemy import create_engine
 from sqlalchemy.orm import Session, sessionmaker
 
-from ragdoll.core.exceptions import DocNotFoundError
-from ragdoll.models.registry.fts_record import FTSTableName
-from ragdoll.services.retriever.bm25_retriever import BM25Retriever
-from ragdoll.services.retriever.chromadb_retriever import ChromaDBRetriever
-from ragdoll.services.retriever.rrf_retriever import RRFRetriever
+from ragdologist.core.exceptions import DocNotFoundError
+from ragdologist.models.registry.fts_record import FTSTableName
+from ragdologist.services.retriever.bm25_retriever import BM25Retriever
+from ragdologist.services.retriever.chromadb_retriever import ChromaDBRetriever
+from ragdologist.services.retriever.rrf_retriever import RRFRetriever
 
 
 @pytest.fixture

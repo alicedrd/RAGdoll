@@ -2,8 +2,8 @@ from collections.abc import Callable
 
 from ragas.llms import InstructorBaseRagasLLM
 
-from ragdoll.models.llm_config.llm_config import LLMConfig
-from ragdoll.models.llm_config.llm_provider_type import LLMProviderType
+from ragdologist.models.llm_config.llm_config import LLMConfig
+from ragdologist.models.llm_config.llm_provider_type import LLMProviderType
 
 from .gemini_eval_llm import get_gemini_eval_llm
 

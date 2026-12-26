@@ -13,8 +13,8 @@ from datetime import UTC, datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
-from ragdoll.services.parser.logs.log_event_normalize import normalize_timestamp
-from ragdoll.types import JsonValue
+from ragdologist.services.parser.logs.log_event_normalize import normalize_timestamp
+from ragdologist.types import JsonValue
 
 HEALTHY_SERVICES: tuple[str, ...] = (
     "api-gateway",

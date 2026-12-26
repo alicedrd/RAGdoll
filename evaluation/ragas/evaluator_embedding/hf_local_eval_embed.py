@@ -8,7 +8,7 @@ from ragas.embeddings import (
 from ragas.embeddings.base import embedding_factory
 
 
-from ragdoll.models.embed_config.embed_config import EmbeddingConfig
+from ragdologist.models.embed_config.embed_config import EmbeddingConfig
 
 
 def get_hf_embedding(config: EmbeddingConfig) -> BaseRagasEmbedding:

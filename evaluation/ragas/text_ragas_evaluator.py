@@ -7,7 +7,7 @@ from ragas.metrics.collections import (
     Faithfulness,
 )
 
-from ragdoll.models.eval.eval_result import TextQueryEvalResult
+from ragdologist.models.eval.eval_result import TextQueryEvalResult
 
 logger = logging.getLogger(__name__)
 

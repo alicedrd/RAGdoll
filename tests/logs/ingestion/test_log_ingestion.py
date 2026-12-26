@@ -2,8 +2,8 @@ import json
 from unittest.mock import MagicMock
 import pytest
 
-from ragdoll.core.exceptions import EmptyFileParsingError, WrongEncodingError
-from ragdoll.services.rag import RagEngine
+from ragdologist.core.exceptions import EmptyFileParsingError, WrongEncodingError
+from ragdologist.services.rag import RagEngine
 
 
 def _make_service_for_ingestion() -> tuple[RagEngine, MagicMock]:

@@ -13,16 +13,16 @@ from pydantic import BaseModel, TypeAdapter
 from sqlalchemy import Engine, StaticPool, create_engine
 from sqlalchemy.orm import sessionmaker
 
-from ragdoll.core.exceptions import EmptyFileParsingError, RetrievalEvalError
-from ragdoll.models.registry.fts_record import FTSTableName
-from ragdoll.services.parser.logs.log_parser import parse_log_file
-from ragdoll.services.parser.logs.log_serializer import (
+from ragdologist.core.exceptions import EmptyFileParsingError, RetrievalEvalError
+from ragdologist.models.registry.fts_record import FTSTableName
+from ragdologist.services.parser.logs.log_parser import parse_log_file
+from ragdologist.services.parser.logs.log_serializer import (
     serialize_log_metadata,
     serialize_log_to_embedding_text,
 )
-from ragdoll.services.retriever.bm25_retriever import BM25Retriever
-from ragdoll.services.retriever.chromadb_retriever import ChromaDBRetriever
-from ragdoll.services.retriever.rrf_retriever import RRFRetriever
+from ragdologist.services.retriever.bm25_retriever import BM25Retriever
+from ragdologist.services.retriever.chromadb_retriever import ChromaDBRetriever
+from ragdologist.services.retriever.rrf_retriever import RRFRetriever
 
 
 class HasTags(Protocol):

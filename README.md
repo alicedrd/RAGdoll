@@ -1,4 +1,4 @@
-# RAGdoll : a simple but modular and easily extensible RAG engine.
+# ragdologist : a simple but modular and easily extensible RAG engine.
 Alice Durand (MSc 1 in AI at University Côte d'Azur)
 
 ## Goal
@@ -23,12 +23,12 @@ The core architecture follows the classic RAG pipeline :
 - The engine uses two kinds of storage methods : the vector store (for embeddings) and SQL (for registry and metadata).
 
 ### Technologies used
-- I'm using FastAPI and I tried to make the code as clean as possible with dependency injections (src/ragdoll/api/deps.py), Pydantic scheme validations (src/ragdoll/models/...) and centralized custom exception handling (src/ragdoll/core/exceptions.py). 
+- I'm using FastAPI and I tried to make the code as clean as possible with dependency injections (src/ragdologist/api/deps.py), Pydantic scheme validations (src/ragdologist/models/...) and centralized custom exception handling (src/ragdologist/core/exceptions.py). 
 - SQLAlchemy for registry interactions.
 
 ### Simplified code structure
 ```shell
-src/ragdoll/
+src/ragdologist/
 ├── api/ 
 │   ├── deps.py - Dependency injections
 │   └── v1/ 
@@ -91,7 +91,7 @@ CHUNK_OVERLAP = size of the piece of text repeated within two consecutive chunks
 ### Running
 To launch the API server :
 ```shell
-$ uv run uvicorn ragdoll.main:app
+$ uv run uvicorn ragdologist.main:app
 ```
 
 This will open the API on port 8000.
@@ -120,13 +120,13 @@ If an answer is found, the RAG will answer alongside the chunk sources it used. 
 
 ## Extending
 ### Adding LLM interaction supports
-You can easily add suppotr for a new LLM by adding a class in `src/ragdoll/services/generator/`. 
-For example, let's say you want to add the support for Claude : you would create `src/ragdoll/services/generator/claude_generator.py`. 
+You can easily add suppotr for a new LLM by adding a class in `src/ragdologist/services/generator/`. 
+For example, let's say you want to add the support for Claude : you would create `src/ragdologist/services/generator/claude_generator.py`. 
 
 Your class must implement the interface `BaseGenerator` from `base_generator.py` in the same directory.
 
 You can take a look at the class `GeminiGenerator` to make your new class compliant.
-Once you have written your class, you need to edit `src/ragdoll/services/generator/__init__.py` : 
+Once you have written your class, you need to edit `src/ragdologist/services/generator/__init__.py` : 
 ```python
 from .gemini_generator import GeminiGenerator
 ### ADD :
