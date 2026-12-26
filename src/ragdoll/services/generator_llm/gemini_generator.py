@@ -26,6 +26,8 @@ from ragdoll.models.api.llm_context import BuiltContext
 from ragdoll.models.llm_config.gemini_config import GeminiConfig
 from ragdoll.services.generator_llm.base_generator import BaseGenerator
 
+from .retry_policy import global_retry_policy
+
 logger = logging.getLogger(__name__)
 
 class GeminiGenerator(BaseGenerator):
@@ -82,12 +84,17 @@ class GeminiGenerator(BaseGenerator):
         config: genai.types.GenerateContentConfig,
     ) -> genai.types.GenerateContentResponse:
         logger.info(f"Sending query to model {self._model}")
-        try:
+        
+        @global_retry_policy
+        def _call_with_retry() -> genai.types.GenerateContentResponse:
             return self._client.models.generate_content(
                 model=self._model,
                 contents=contents,
                 config=config,
             )
+            
+        try:
+            return _call_with_retry()
         except errors.APIError as e:
             if e.code == status.HTTP_429_TOO_MANY_REQUESTS:
                 logger.critical(f"Gemini API resource exhausted : {e.message}", exc_info=True)

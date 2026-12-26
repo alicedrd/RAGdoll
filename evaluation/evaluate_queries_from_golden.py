@@ -1,7 +1,7 @@
 import argparse
 import asyncio
-from calendar import c
 import logging
+from calendar import c
 from dataclasses import asdict, dataclass
 from datetime import datetime
 from pathlib import Path
@@ -38,6 +38,7 @@ from ragdoll.models.api.search import SearchResElement
 from ragdoll.models.eval.eval_result import DiagnosisEvalResult
 from ragdoll.models.registry.fts_record import FTSTableName
 from ragdoll.services.generator_llm import get_generator
+from ragdoll.services.generator_llm.retry_policy import global_retry_policy
 from ragdoll.services.rag import RagEngine
 from ragdoll.services.retriever import get_retriever
 
@@ -105,19 +106,7 @@ async def evaluate_golden_diagnoses(
 
     async def _eval_one(case: GoldenDatasetCase) -> DiagnosisCaseResult:
         async with semaphore:
-            # auto retry using tenacity :
-            # on Free Tier (and maybe even on higher tiers, I don't know)
-            # I used to get a LOT of 503 because of high demand,
-            # so I implemented an automatic retry policy
-            retry_policy = retry(
-                reraise=True,
-                stop=stop_after_attempt(5),
-                wait=wait_exponential(multiplier=1, min=30, max=120),
-                retry=retry_if_exception_type((ServiceOverloadError, RemoteFailureError, ServerError)),
-                before_sleep=before_sleep_log(logger, logging.WARNING),
-            )
-            
-            @retry_policy
+            @global_retry_policy
             async def _run_diagnosis(case: GoldenDatasetCase):
                 return await asyncio.to_thread(
                     rag_engine.generate_diagnosis,
@@ -129,7 +118,7 @@ async def evaluate_golden_diagnoses(
                     end_time=case.end_time.timestamp() if case.end_time else None,
                 )
 
-            @retry_policy
+            @global_retry_policy
             async def _run_eval(case: GoldenDatasetCase, output):
                 return await evaluator.evaluate_diagnosis(
                     question=case.query,
