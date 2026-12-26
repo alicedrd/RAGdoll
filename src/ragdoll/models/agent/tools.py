@@ -1,4 +1,5 @@
 from typing import Any
+import json
 
 from pydantic import BaseModel
 
@@ -16,6 +17,17 @@ class ToolCall(BaseModel):
     id: str | None = None
     name: str
     args: dict[str, Any]
+    
+    def make_call_key(self) -> str:
+        """
+        Returns a deterministic key representing this tool call.
+        Used to prevent the agent from calling the same tool
+        with the same args twice.
+        """
+        
+        normalized_args = json.dumps(self.args, sort_keys=True, default=str)
+        return f"{self.name}:{normalized_args}"
+    
     
 
 class ToolResult(BaseModel):

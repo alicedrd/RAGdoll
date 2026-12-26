@@ -149,6 +149,9 @@ class OtherGeneratorError(AppException):
 ## AGENT EXCEPTIONS
 class ToolCallingError(AppException):
     status_code = status.HTTP_500_INTERNAL_SERVER_ERROR
+
+class InvalidToolResultError(AppException):
+    status_code = status.HTTP_500_INTERNAL_SERVER_ERROR
         
 ## EVAL ERRORS
 class RetrievalEvalError(AppException):

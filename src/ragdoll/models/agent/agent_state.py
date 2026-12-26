@@ -4,8 +4,10 @@ from typing import Any
 
 from pydantic import BaseModel, Field
 
+from ragdoll.core.exceptions import InvalidToolResultError
 from ragdoll.models.agent.tools import ToolCall, ToolResult
 from ragdoll.models.api.search import SearchResElement
+from ragdoll.types import DocumentType
 
 
 class MessageRole(StrEnum):
@@ -23,21 +25,26 @@ class AgentMessage(BaseModel):
 class AgentState(BaseModel):
     message_history: list[AgentMessage] = Field(default_factory=list) 
     iteration: int = 0
-    max_iterations: int = 5
     # to prevent the agent from doing the exact same tool call (name + args)
     # twice
     seen_calls: set[str] = Field(default_factory=set)
     evidence_logs: list[SearchResElement] = Field(default_factory=list) 
     evidence_docs: list[SearchResElement] = Field(default_factory=list)
     
-    @staticmethod
-    def make_call_key(call: ToolCall) -> str:
-        """
-        Returns a deterministic key representing a tool call.
-        Used to prevent the agent from calling the same tool
-        with the same args twice.
-        """
+    def record_evidence(self, tool_res: ToolResult) -> None:
+        if tool_res.data is None:
+            return
         
-        normalized_args = json.dumps(call.args, sort_keys=True, default=str)
-        return f"{call.name}:{normalized_args}"
-    
+        if not isinstance(tool_res.data, list):
+            raise InvalidToolResultError("data attribute of a ToolResult must be a list")
+        
+        for elm in tool_res.data:
+            if not isinstance(elm, SearchResElement):
+                raise InvalidToolResultError("elements within ToolResult.data must be instances of SearchResElement")
+            
+            if elm.doc_type == DocumentType.LOGS:
+                self.evidence_logs.append(elm)
+            elif elm.doc_type == DocumentType.DOCS:
+                self.evidence_docs.append(elm)
+            else:
+                raise InvalidToolResultError(f"invalid doc_type of a ToolResult.data element : {elm.doc_type}")

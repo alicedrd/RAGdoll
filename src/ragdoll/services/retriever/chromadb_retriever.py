@@ -14,12 +14,13 @@ from ragdoll.core.exceptions import (
 )
 from ragdoll.models.api.search import SearchResElement
 from ragdoll.services.retriever.base_retriever import BaseRetriever
-from ragdoll.types import JSON_VALUE_TYPES, JsonValue
+from ragdoll.types import JSON_VALUE_TYPES, DocumentType, JsonValue
 
 logger = logging.getLogger(__name__)
 
 class ChromaDBRetriever(BaseRetriever):
-    def __init__(self, db_path: str, collection_name: str = 'records'):
+    def __init__(self, doc_type: DocumentType, db_path: str, collection_name: str = 'records'):
+        self.doc_type = doc_type
         self._client = chromadb.PersistentClient(path = db_path)
         self._collection = self._client.get_or_create_collection(collection_name)
 
@@ -158,6 +159,7 @@ class ChromaDBRetriever(BaseRetriever):
                     SearchResElement(
                         record_id=record_id,
                         doc_id=doc_id,
+                        doc_type=self.doc_type,
                         doc_name=doc_name if isinstance(doc_name, str) else None,
                         extract=doc,
                         timestamp=self._extract_timestamp(meta),
@@ -197,6 +199,7 @@ class ChromaDBRetriever(BaseRetriever):
             SearchResElement(
                 extract=record,
                 doc_id=self._get_str_metadata_or_raise(record_id, meta, "doc_id"),
+                doc_type=self.doc_type,
                 record_id=record_id,
                 doc_name=self._get_str_metadata_or_none(meta, "doc_name"),
                 timestamp=self._extract_timestamp(meta) if meta else None,

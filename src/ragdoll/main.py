@@ -19,6 +19,7 @@ from ragdoll.models.registry.fts_record import FTSTableName
 from ragdoll.services.generator_llm import get_generator
 from ragdoll.services.rag import RagEngine
 from ragdoll.services.retriever import get_retriever
+from ragdoll.types import DocumentType
 
 # logger config
 logger = logging.getLogger(__name__)
@@ -43,14 +44,16 @@ async def lifespan(app: FastAPI):
             db_url = get_settings().sql_db_url
         )
         app.state.log_retriever = get_retriever(
-            get_settings().log_retriever_type,
+            doc_type = DocumentType.LOGS,
+            retriever_type = get_settings().log_retriever_type,
             db_path = get_settings().log_retriever_db_path,
             collection_name = get_settings().log_retriever_collection_name,
             sessionmaker = app.state.sql_session_maker,
             fts_table_name = FTSTableName.LOGS
         )
         app.state.docs_retriever = get_retriever(
-            get_settings().docs_retriever_type,
+            doc_type = DocumentType.DOCS,
+            retriever_type = get_settings().docs_retriever_type,
             db_path = get_settings().docs_retriever_db_path,
             collection_name = get_settings().docs_retriever_collection_name,
             sessionmaker = app.state.sql_session_maker,

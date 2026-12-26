@@ -13,7 +13,7 @@ from ragdoll.models.api.documents import AddDocsResponse
 from ragdoll.models.api.search import SearchResElement
 from ragdoll.models.registry.fts_record import create_records_fts_table, FTSTableName
 from ragdoll.services.retriever.base_retriever import BaseRetriever
-from ragdoll.types import JsonValue, JSON_VALUE_TYPES
+from ragdoll.types import DocumentType, JsonValue, JSON_VALUE_TYPES
 
 logger = logging.getLogger(__name__)
 
@@ -27,7 +27,8 @@ class BM25Retriever(BaseRetriever):
     la recherche lexicale dans les logs.
     """
     
-    def __init__(self, sessionmaker: sessionmaker[Session], table_name: FTSTableName):
+    def __init__(self, doc_type: DocumentType, sessionmaker: sessionmaker[Session], table_name: FTSTableName):
+        self.doc_type = doc_type
         self._sessionmaker = sessionmaker
         with self._sessionmaker() as session:
             self._fts_table = create_records_fts_table(session, table_name=table_name)
@@ -152,6 +153,7 @@ class BM25Retriever(BaseRetriever):
             SearchResElement(
                 extract=row["raw_text"],
                 doc_id=row["doc_id"],
+                doc_type=self.doc_type,
                 record_id=row["record_id"],
                 timestamp=row["timestamp"],
             )
@@ -223,6 +225,7 @@ class BM25Retriever(BaseRetriever):
             SearchResElement(
                 extract=row["raw_text"],
                 doc_id=row["doc_id"],
+                doc_type=self.doc_type,
                 record_id=row["record_id"],
                 timestamp=row["timestamp"],
             )

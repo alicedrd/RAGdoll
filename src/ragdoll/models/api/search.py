@@ -3,7 +3,7 @@ from datetime import UTC, datetime
 from pydantic import BaseModel, computed_field, field_validator
 
 from ragdoll.models.timestamp_input import TimestampInput
-from ragdoll.types import JsonValue
+from ragdoll.types import DocumentType, JsonValue
 
 
 class SearchRequest(BaseModel):
@@ -18,6 +18,7 @@ class SearchResElement(BaseModel):
     doc_id: str
     record_id: str
     doc_name: str | None = None
+    doc_type: DocumentType
     created_at: datetime | None = None
     timestamp: float | None = None
     

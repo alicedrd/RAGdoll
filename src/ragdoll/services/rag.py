@@ -30,6 +30,13 @@ from ragdoll.models.api.logs import AddLogsResponse
 from ragdoll.models.api.search import SearchResElement
 from ragdoll.models.registry.doc_record import DocRecord
 from ragdoll.models.registry.query_record import QueryRecord, QueryType
+from ragdoll.services.agent.agent_loop import AgentLoop
+from ragdoll.services.agent.agent_tracer import AgentTracer
+from ragdoll.services.agent.tool_catalog.tool_incident_timeline import IncidentTimelineTool
+from ragdoll.services.agent.tool_catalog.tool_search_docs import SearchDocsTool
+from ragdoll.services.agent.tool_catalog.tool_search_logs import SearchLogsTool
+from ragdoll.services.agent.tool_registry import ToolRegistry
+from ragdoll.services.agent.tool_runner import ToolRunner
 from ragdoll.services.context_builder import ContextBuilder
 from ragdoll.services.generator_llm.base_generator import BaseGenerator
 from ragdoll.services.parser.logs.log_parser import parse_log_file
@@ -63,7 +70,9 @@ class RagEngine:
         log_retriever: BaseRetriever, 
         docs_retriever: BaseRetriever,
         generator: BaseGenerator,
-        context_token_limit: int
+        context_token_limit: int,
+        agent_enabled: bool,
+        max_agent_loop_iterations: int
     ):
         self._log_retriever = log_retriever
         self._docs_retriever = docs_retriever
@@ -72,6 +81,19 @@ class RagEngine:
             token_limit=context_token_limit,
             generator=generator
         )
+        self.agent_enabled = agent_enabled
+        
+        if self.agent_enabled:
+            self.max_agent_loop_iterations = max_agent_loop_iterations
+            self._tool_registry = ToolRegistry()
+            self._register_tools()
+            self._tool_runner = ToolRunner(registry=self._tool_registry)
+            self._agent_tracer = AgentTracer()
+            
+    def _register_tools(self) -> None:
+        self._tool_registry.register(SearchDocsTool(self))
+        self._tool_registry.register(SearchLogsTool(self))
+        self._tool_registry.register(IncidentTimelineTool(self))
         
     def _get_retriever_from_type(self, type: DocumentType) -> BaseRetriever:
         if type == DocumentType.LOGS:
@@ -283,6 +305,19 @@ class RagEngine:
         start_time: float | None = None,
         end_time: float | None = None
     ) -> DiagnosisPipelineOutput:
+        if self.agent_enabled:
+            if metadata_filters or start_time or end_time:
+                logger.warning("filters applied to generate_diagnosis even though agent mode is enabled : ignoring them")
+            
+            # loop = AgentLoop(
+            #     generator=self._generator,
+            #     tracer=self._agent_tracer,
+            #     tool_registry=self._tool_registry,
+            #     tool_runner=self._tool_runner,
+            #     max_loop_iterations=self.max_agent_loop_iterations
+            # )
+            # final_state = loop.run(question, system_prompt="")
+        
         results = self._log_retriever.search(
             question, 
             nb_results=top_k,
@@ -290,6 +325,8 @@ class RagEngine:
             start_time=start_time,
             end_time=end_time 
         )
+        
+        
         context = self._context_builder.build(question, results)
         raw_diagnosis = self._generator.generate_diagnosis(context)
 
