@@ -50,10 +50,16 @@ def load_golden_dataset[TModel: BaseModel](
     model_cls: type[TModel],
 ) -> list[TModel]:
     """
-    Loads and validate a JSON golden dataset of incident diagnosis queries.
+    Loads and validates a JSON array or JSONL golden dataset of evaluation records.
     """
-    
-    raw = Path(path).read_text(encoding="utf-8")
+    file_path = Path(path)
+    raw = file_path.read_text(encoding="utf-8")
+    if file_path.suffix.lower() == ".jsonl":
+        return [
+            model_cls.model_validate_json(line)
+            for line in raw.splitlines()
+            if line.strip()
+        ]
     return TypeAdapter(list[model_cls]).validate_json(raw)
 
 

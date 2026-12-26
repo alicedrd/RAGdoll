@@ -10,7 +10,7 @@ from ragdologist.evaluation.eval_utils import (
     save_json_report,
     temp_retrievers_with_corpus,
 )
-from ragdologist.evaluation.models.golden_logs_query import GoldenLogsQuery
+from ragdologist.evaluation.models.golden_benchmark_record import GoldenBenchmarkRecord
 from ragdologist.evaluation.models.retrieval_eval_result import RetrievalEvalResult
 from ragdologist.services.retriever.base_retriever import BaseRetriever
 from ragdologist.types import DocumentType
@@ -61,14 +61,15 @@ def compute_reciprocal_rank(
 
 def evaluate_query(
     retriever: BaseRetriever,
-    query: GoldenLogsQuery,
+    query: GoldenBenchmarkRecord,
 ) -> RetrievalEvalResult:
+    c = query.expected_constraints
     search_results = retriever.search(
-        query.query,
+        query.question,
         nb_results=max(TOP_K_FOR_EVAL),
-        metadata_filters=query.metadata_filters,
-        start_time=query.start_time.timestamp() if query.start_time else None,
-        end_time=query.end_time.timestamp() if query.end_time else None,
+        metadata_filters=c.metadata_filters or None,
+        start_time=c.start_time.timestamp() if c.start_time else None,
+        end_time=c.end_time.timestamp() if c.end_time else None,
     )
     retrieved_ids = [r.record_id for r in search_results]
 
@@ -104,7 +105,12 @@ def aggregate_results(results: list[RetrievalEvalResult]) -> AggregatedRetrieval
 
 
 def evaluate_retrieval(corpus_path: Path, golden_dataset_path: Path) -> EvaluationSummary:
-    golden_queries = load_golden_dataset(golden_dataset_path, GoldenLogsQuery)
+    all_queries = load_golden_dataset(golden_dataset_path, GoldenBenchmarkRecord)
+    # Recall@K and MRR are undefined when a query has 0 relevant logs (e.g., some insufficient_evidence cases).
+    golden_queries = [q for q in all_queries if q.relevant_record_ids]
+    skipped = len(all_queries) - len(golden_queries)
+    if skipped:
+        print(f"Skipping {skipped} query(ies) with empty relevant_record_ids.")
     results_by_retriever: dict[str, list[RetrievalEvalResult]] = {}
 
     with temp_retrievers_with_corpus(DocumentType.LOGS, corpus_path) as services:

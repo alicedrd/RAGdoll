@@ -35,6 +35,7 @@ from ragdologist.core.exceptions import (
 from ragdologist.models.api.diagnosis import DiagnosisConfidence
 from ragdologist.models.api.search import SearchResElement
 from ragdologist.evaluation.models.diagnosis_eval_result import DiagnosisEvalResult
+from ragdologist.evaluation.models.golden_benchmark_record import GoldenBenchmarkRecord
 from ragdologist.models.registry.fts_record import FTSTableName
 from ragdologist.services.generator_llm import get_generator
 from ragdologist.services.generator_llm.retry_policy import global_retry_policy
@@ -49,27 +50,10 @@ TOP_K_FOR_EVAL = 5
 logger = logging.getLogger(__name__)
 
 
-class GoldenDatasetCase(BaseModel):
-    query_id: str
-    query: str
-    metadata_filters: dict[str, Any] | None = None
-    start_time: datetime | None = None
-    end_time: datetime | None = None
-    relevant_record_ids: list[str] = []
-    ground_truth: str | None = None
-    tags: list[str] = []
-
-    # optional fields for deterministic metrics
-    # checking matches with golden dataset
-    expected_affected_services: list[str] | None = None
-    expected_insufficient_evidence: bool | None = None
-    expected_confidence: DiagnosisConfidence | None = None
-
-
 @dataclass(frozen=True)
 class DiagnosisCaseResult:
     query_id: str
-    case: GoldenDatasetCase
+    case: GoldenBenchmarkRecord
     used_extracts: list[str]
     tags: list[str]
     result: DiagnosisEvalResult
@@ -93,7 +77,7 @@ class DiagnosisEvaluationSummary:
 
 
 async def evaluate_golden_diagnoses(
-    cases: list[GoldenDatasetCase],
+    cases: list[GoldenBenchmarkRecord],
     rag_engine: RagEngine,
     evaluator: DiagnosisRagasEvaluator,
     max_concurrency: int = 1,
@@ -101,30 +85,34 @@ async def evaluate_golden_diagnoses(
 ) -> list[DiagnosisCaseResult]:
     semaphore = asyncio.Semaphore(max_concurrency)
 
-    async def _eval_one(case: GoldenDatasetCase) -> DiagnosisCaseResult:
+    async def _eval_one(case: GoldenBenchmarkRecord) -> DiagnosisCaseResult:
+        c = case.expected_constraints
+        reference_text = (
+            "\n".join(case.expected_findings) if case.expected_findings else None
+        )
         async with semaphore:
             @global_retry_policy
-            async def _run_diagnosis(case: GoldenDatasetCase):
+            async def _run_diagnosis(case: GoldenBenchmarkRecord):
                 return await asyncio.to_thread(
                     rag_engine.generate_diagnosis,
-                    question=case.query,
+                    question=case.question,
                     top_k=TOP_K_FOR_EVAL,
                     session=None,
-                    metadata_filters=case.metadata_filters,
-                    start_time=case.start_time.timestamp() if case.start_time else None,
-                    end_time=case.end_time.timestamp() if case.end_time else None,
+                    metadata_filters=c.metadata_filters or None,
+                    start_time=c.start_time.timestamp() if c.start_time else None,
+                    end_time=c.end_time.timestamp() if c.end_time else None,
                 )
 
             @global_retry_policy
-            async def _run_eval(case: GoldenDatasetCase, output):
+            async def _run_eval(case: GoldenBenchmarkRecord, output):
                 return await evaluator.evaluate_diagnosis(
-                    question=case.query,
+                    question=case.question,
                     diagnosis=output.diagnosis,
                     contexts=[r.extract for r in output.used_results],
-                    ground_truth=case.ground_truth,
+                    ground_truth=reference_text,
                     expected_affected_services=case.expected_affected_services,
                     expected_insufficient_evidence=case.expected_insufficient_evidence,
-                    expected_confidence=case.expected_confidence,
+                    expected_confidence=None,
             )
             
             output = await _run_diagnosis(case)
@@ -224,7 +212,7 @@ async def run_golden_eval(
             "cannot run Ragas evaluation if evaluator LLM settings are missing"
         )
 
-    cases = load_golden_dataset(dataset_path, GoldenDatasetCase)
+    cases = load_golden_dataset(dataset_path, GoldenBenchmarkRecord)
     if not cases:
         logger.info("[Golden eval] Empty dataset, nothing to evaluate.")
         return

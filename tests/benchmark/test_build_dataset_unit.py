@@ -229,3 +229,17 @@ def test_cli_build_help():
     assert "--version" in res.output
     assert "--test-ratio" in res.output
     assert "--val-ratio" not in res.output
+
+
+def test_cli_eval_commands_help():
+    runner = CliRunner()
+    res_ret = runner.invoke(root_app, ["eval", "retrieval", "--help"])
+    assert res_ret.exit_code == 0
+    assert "--release" in res_ret.output
+    assert "--split" in res_ret.output
+
+    res_diag = runner.invoke(root_app, ["eval", "diagnosis", "--help"])
+    assert res_diag.exit_code == 0
+    assert "--release" in res_diag.output
+    assert "--split" in res_diag.output
+    assert "--use-agent" in res_diag.output
