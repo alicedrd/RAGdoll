@@ -1,3 +1,4 @@
+import json
 import logging
 
 logger = logging.getLogger(__name__)
@@ -9,10 +10,8 @@ class AgentTracer:
     """
     
     def record(self, event: str, **data) -> None:
-        logger.info(
-            "agent_event",
-            extra={
-                "event": event,
-                **data,
-            },
-        )
+        if data:
+            payload = json.dumps(data, default=str, ensure_ascii=False)
+            logger.info("agent_event | event=%s | %s", event, payload)
+        else:
+            logger.info("agent_event | event=%s", event)

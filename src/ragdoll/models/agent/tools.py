@@ -17,6 +17,9 @@ class ToolCall(BaseModel):
     id: str | None = None
     name: str
     args: dict[str, Any]
+    # LLM providers' mandatory metadata,
+    # ex : thought_signature for Gemini
+    provider_metadata: dict[str, Any] | None = None
     
     def make_call_key(self) -> str:
         """
@@ -26,6 +29,9 @@ class ToolCall(BaseModel):
         """
         
         normalized_args = json.dumps(self.args, sort_keys=True, default=str)
+        # i do NOT include provider_metadata in the call key since these, 
+        # like thought_signature (Gemini) for example, 
+        # will be different even for an exact same tool call
         return f"{self.name}:{normalized_args}"
     
     

@@ -195,13 +195,15 @@ class GeminiGenerator(BaseGenerator):
                 if msg.text:
                     parts.append(genai.types.Part.from_text(text=msg.text))
                 for tc in msg.tool_calls:
+                    thought_signature = (tc.provider_metadata or {}).get("thought_signature")
                     parts.append(
                         genai.types.Part(
                             function_call=genai.types.FunctionCall(
                                 id=tc.id,
                                 name=tc.name,
                                 args=tc.args,
-                            )
+                            ),
+                            thought_signature=thought_signature,
                         )
                     )
                 if parts:
@@ -251,11 +253,17 @@ class GeminiGenerator(BaseGenerator):
                 if not fc.name:
                     logger.error(f"Gemini returned a function_call without a name: {fc}")
                     raise RemoteFailureError("model returned a tool call without a function name")
+                provider_metadata = (
+                    {"thought_signature": part.thought_signature}
+                    if part.thought_signature is not None
+                    else None
+                )
                 tool_calls.append(
                     ToolCall(
                         id=fc.id,
                         name=fc.name,
                         args=dict(fc.args) if fc.args else {},
+                        provider_metadata=provider_metadata,
                     )
                 )
             elif part.text:

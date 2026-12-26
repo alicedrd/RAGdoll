@@ -71,11 +71,11 @@ class AgentLoop:
                 break
             
             for tc in agent_res.tool_calls:
-                self._tracer.record("tool_called", name=tc.name, args=tc.args)
+                self._tracer.record("tool_called", tool_name=tc.name, tool_args=tc.args)
                 
                 call_key = tc.make_call_key()
                 if call_key in state.seen_calls:
-                    self._tracer.record("duplicate_tool_call", name=tc.name, args=tc.args)
+                    self._tracer.record("duplicate_tool_call", tool_name=tc.name, tool_args=tc.args)
                     tool_res = ToolResult(
                         call_id=tc.id,
                         name=tc.name,
