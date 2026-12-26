@@ -1,3 +1,4 @@
+from itertools import zip_longest
 import logging
 from dataclasses import dataclass
 
@@ -16,7 +17,7 @@ class ContextBuilder:
         a structured incident diagnosis.
 
         Rules:
-        1. Rely ONLY on the provided log events.
+        1. Rely ONLY on the provided log events and .
         Never invent facts, events, services, or causes.
 
         2. Distinguish clearly between:
@@ -74,7 +75,8 @@ class ContextBuilder:
     def build(
         self,
         query: str,
-        search_results: list[SearchResElement],
+        evidence_logs: list[SearchResElement],
+        evidence_docs: list[SearchResElement] | None = None
     ) -> BuiltContext:
         # 1. fixed cost (system prompt + user prompt skeleton + query + framing buffer)
         empty_user_prompt = self._build_user_prompt(query, [])
@@ -94,39 +96,65 @@ class ContextBuilder:
                 f"Consider lowering chat_prompt_limit, increasing context_limit or reducing system prompt size."
             )
 
-        # 2. greedy fill up with max. cumulated skips
+        # 2. greedy fill up with max. cumulated skips for each source
         used_results: list[SearchResElement] = []
         used_tokens = 0
-        cumulated_skips = 0
-
-        # search_results is already sorted by rank 
-        # (index 0 is the most relevant, etc.)
-        for elem in search_results:
+        cumulated_skips_logs = 0
+        cumulated_skips_docs = 0
+        
+        def _count_token_for_evidence(e: SearchResElement) -> int:
             # as only the order of the results will change after sorting,
             # using at each iteration len(used_results) will still give us
             # the exact token budget consumed by the addition of all headers
-            formatted = self._format_search_result(len(used_results), elem)
+            formatted = self._format_search_result(len(used_results), e)
             # the separator between formatted extracts also adds tokens
             separator = "\n\n---\n\n" if used_results else ""
-            elem_tokens = self._generator.count_tokens(
+            return self._generator.count_tokens(
                 f"{separator}{formatted}",
                 fallback_chars_per_token=self._fallback_chars_per_token
             )
 
-            if elem_tokens <= remaining_budget:
-                used_results.append(elem)
-                remaining_budget -= elem_tokens
-                used_tokens += elem_tokens
-            else:
-                cumulated_skips += 1
-                # we can't skip more than max_skips times
-                if cumulated_skips > self._max_skips:
-                    break
+        # evidences are already sorted by rank 
+        # (index 0 is the most relevant, etc.)
+        # zip_longest allows us to keep iterating on the longest list
+        # even when one of the two is already finished
+        for log, doc in zip_longest(evidence_logs, evidence_docs or []):
+            # we try to add a log,
+            # unless we skipped too many 
+            if log is not None and cumulated_skips_logs <= self._max_skips:
+                log_tokens = _count_token_for_evidence(log)
+                if log_tokens <= remaining_budget:
+                    used_results.append(log)
+                    remaining_budget -= log_tokens
+                    used_tokens += log_tokens
+                else:
+                    cumulated_skips_logs += 1
                 
-        if not used_results and search_results:
+            # we try to add a doc extract,
+            # unless we skipped too many 
+            if doc is not None and cumulated_skips_docs <= self._max_skips:
+                doc_tokens = _count_token_for_evidence(doc)
+                if doc_tokens <= remaining_budget:
+                    used_results.append(doc)
+                    remaining_budget -= doc_tokens
+                    used_tokens += doc_tokens
+                else:
+                    cumulated_skips_docs += 1
+            
+            # if both aren't over and we skipped more than max_skips for both, we stop
+            # if both are over, we stop
+            # if only one is over and we skipped too much for the other one, we also stop
+            logs_done = log is None or cumulated_skips_logs > self._max_skips
+            docs_done = doc is None or cumulated_skips_docs > self._max_skips
+            if logs_done and docs_done:
+                break
+            
+        if not used_results and (evidence_logs or evidence_docs):
             raise TokenBudgetExceeded(f"No search result could fit in the token budget of {self.token_limit} tokens.")
-        if cumulated_skips > 0:
-            logger.info("{cumulated_skips} extracts removed from context because of token limit")
+        if cumulated_skips_logs > 0:
+            logger.info(f"{cumulated_skips_logs} log events removed from context because of token limit")
+        if cumulated_skips_docs > 0:
+            logger.info(f"{cumulated_skips_docs} docs extracts removed from context because of token limit")
 
         # 3. chronological sorting
         # this tuple is (False, timestamp) for timestamped events, (True, 0) else
