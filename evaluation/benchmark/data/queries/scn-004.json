@@ -1,0 +1,50 @@
+{
+  "schema_version": "1.0",
+  "scenario_id": "scn-004",
+  "review_status": "approved",
+  "review_notes": null,
+  "generation_metadata": {
+    "model": "gemini-2.5-flash",
+    "prompt_version": "v1.0",
+    "generated_at": "2026-12-26T19:45:15.692500Z",
+    "temperature": 0.7,
+    "stack_name": "acme-commerce",
+    "stack_version": "1.0.67"
+  },
+  "queries": [
+    {
+      "query_id": "q-010",
+      "scenario_id": "scn-004",
+      "question": "What error code was thrown when orders-svc failed to acquire a database connection from the pool during the production incident on 2026-12-13?",
+      "category": "root_cause",
+      "difficulty": "easy",
+      "tags": [
+        "lexical",
+        "metadata_filtered",
+        "temporal"
+      ]
+    },
+    {
+      "query_id": "q-011",
+      "scenario_id": "scn-004",
+      "question": "How did the connection saturation in the inventory database propagate to cause payment gateway timeouts in the checkout service?",
+      "category": "multi_hop",
+      "difficulty": "medium",
+      "tags": [
+        "semantic",
+        "multi_hop"
+      ]
+    },
+    {
+      "query_id": "q-012",
+      "scenario_id": "scn-004",
+      "question": "Which specific engineer authorized the emergency maintenance restart on inventory-db right before the pool saturation occurred?",
+      "category": "insufficient_evidence",
+      "difficulty": "hard",
+      "tags": [
+        "insufficient_evidence",
+        "semantic"
+      ]
+    }
+  ]
+}

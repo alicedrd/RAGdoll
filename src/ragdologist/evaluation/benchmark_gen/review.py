@@ -13,19 +13,28 @@ from pydantic import BaseModel, ValidationError
 
 from ragdologist.evaluation.benchmark_gen.io import (
     load_all_incident_logs,
+    load_all_queries,
     load_all_scenarios,
     load_stack_context,
     save_incident_logs,
+    save_queries,
     save_scenario,
 )
 from ragdologist.evaluation.benchmark_gen.models import (
+    GoldenQueryBatchDraft,
+    GoldenQueryDraft,
     ReviewStatus,
     Scenario,
     ScenarioDraft,
+    ScenarioGoldenQueries,
     ScenarioIncidentLogs,
 )
 from ragdologist.evaluation.benchmark_gen.stages.generate_incident_logs import (
     DEFAULT_INCIDENT_LOGS_DIR,
+)
+from ragdologist.evaluation.benchmark_gen.stages.generate_queries import (
+    DEFAULT_QUERIES_DIR,
+    validate_queries_draft,
 )
 from ragdologist.evaluation.benchmark_gen.stages.generate_scenarios import (
     DEFAULT_SCENARIOS_DIR,
@@ -338,6 +347,103 @@ def review_incident_logs(
         update_review=_update_review,
         render=render_incident_logs,
         save=lambda i: save_incident_logs(i, incident_logs_dir, overwrite=True),
+        validate=_validate_item,
+        status_filter=status_filter,
+        target_id=scenario_id,
+    )
+
+
+def render_queries(item: ScenarioGoldenQueries) -> str:
+    """Format a ScenarioGoldenQueries batch cleanly for terminal review."""
+    meta = item.generation_metadata
+    lines = [
+        f"Scenario:    {item.scenario_id} | Queries: {len(item.queries)}",
+        f"Generated:   model={meta.model}, prompt={meta.prompt_version}",
+        "---",
+    ]
+    for q in item.queries:
+        tags = ", ".join(t.value for t in q.tags)
+        lines.append(
+            f"  [{q.query_id}] {q.category.value} | {q.difficulty.value} | [{tags}]\n"
+            f"           {q.question}"
+        )
+    if item.review_notes:
+        lines.append(f"Notes:       {item.review_notes}")
+    return "\n".join(lines)
+
+
+@review_app.command("queries")
+def review_queries(
+    queries_dir: Annotated[
+        Path,
+        typer.Option("--dir", help="Directory containing Stage 4 query JSON files."),
+    ] = DEFAULT_QUERIES_DIR,
+    scenarios_dir: Annotated[
+        Path,
+        typer.Option("--scenarios-dir", help="Directory containing Stage 1 scenario JSON files."),
+    ] = DEFAULT_SCENARIOS_DIR,
+    incident_logs_dir: Annotated[
+        Path,
+        typer.Option("--incident-logs-dir", help="Directory containing Stage 2 incident log JSON files."),
+    ] = DEFAULT_INCIDENT_LOGS_DIR,
+    status: Annotated[
+        str,
+        typer.Option("--status", help="Filter by review status (pending/approved/rejected/skipped/all)."),
+    ] = ReviewStatus.PENDING.value,
+    scenario_id: Annotated[
+        str | None,
+        typer.Option("--id", help="Review queries for a single scenario ID (e.g., scn-001)."),
+    ] = None,
+) -> None:
+    """Review Stage 4 golden queries (grouped per scenario)."""
+    if status == "all":
+        status_filter: ReviewStatus | None = None
+    else:
+        try:
+            status_filter = ReviewStatus(status)
+        except ValueError as exc:
+            raise typer.BadParameter(
+                f"Invalid status '{status}'. Choose pending, approved, rejected, skipped, or all."
+            ) from exc
+
+    items = load_all_queries(queries_dir)
+    scenarios_by_id = {s.scenario_id: s for s in load_all_scenarios(scenarios_dir)}
+    logs_by_id = {l.scenario_id: l for l in load_all_incident_logs(incident_logs_dir)}
+
+    def _validate_item(item: ScenarioGoldenQueries) -> None:
+        sc = scenarios_by_id.get(item.scenario_id)
+        logs = logs_by_id.get(item.scenario_id)
+        if sc is not None and logs is not None:
+            draft = GoldenQueryBatchDraft(
+                queries=[
+                    GoldenQueryDraft(
+                        question=q.question,
+                        category=q.category,
+                        difficulty=q.difficulty,
+                        tags=q.tags,
+                    )
+                    for q in item.queries
+                ]
+            )
+            validate_queries_draft(draft, sc, logs)
+
+    def _update_review(
+        item: ScenarioGoldenQueries, new_status: ReviewStatus, notes: str | None
+    ) -> ScenarioGoldenQueries:
+        return item.model_copy(
+            update={
+                "review_status": new_status,
+                "review_notes": notes if notes is not None else item.review_notes,
+            }
+        )
+
+    run_review_loop(
+        items,
+        get_id=lambda i: i.scenario_id,
+        get_status=lambda i: i.review_status,
+        update_review=_update_review,
+        render=render_queries,
+        save=lambda i: save_queries(i, queries_dir, overwrite=True),
         validate=_validate_item,
         status_filter=status_filter,
         target_id=scenario_id,

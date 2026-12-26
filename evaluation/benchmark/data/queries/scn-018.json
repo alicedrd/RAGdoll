@@ -1,0 +1,49 @@
+{
+  "schema_version": "1.0",
+  "scenario_id": "scn-018",
+  "review_status": "approved",
+  "review_notes": "Edited q-044: relabeled from multi_hop to impact (single-hop lexical lookup).",
+  "generation_metadata": {
+    "model": "gemini-2.5-flash",
+    "prompt_version": "v1.0",
+    "generated_at": "2026-12-26T19:45:28.120233Z",
+    "temperature": 0.7,
+    "stack_name": "acme-commerce",
+    "stack_version": "1.0.67"
+  },
+  "queries": [
+    {
+      "query_id": "q-043",
+      "scenario_id": "scn-018",
+      "question": "What configuration change triggered the database connection failures in the dev environment?",
+      "category": "root_cause",
+      "difficulty": "easy",
+      "tags": [
+        "semantic",
+        "metadata_filtered"
+      ]
+    },
+    {
+      "query_id": "q-044",
+      "scenario_id": "scn-018",
+      "question": "Which service logged an ECONNREFUSED error when attempting to connect to inventory-db on port 5433 during the December 2nd incident?",
+      "category": "impact",
+      "difficulty": "medium",
+      "tags": [
+        "lexical",
+        "temporal"
+      ]
+    },
+    {
+      "query_id": "q-045",
+      "scenario_id": "scn-018",
+      "question": "What was the exact commit SHA or PR number that introduced the incorrect configuration patch cfg-rev-9924?",
+      "category": "insufficient_evidence",
+      "difficulty": "hard",
+      "tags": [
+        "insufficient_evidence",
+        "metadata_filtered"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "schema_version": "1.0",
+  "scenario_id": "scn-010",
+  "review_status": "approved",
+  "review_notes": "Edited q-028: relabeled from root_cause to impact (normal_operation).",
+  "generation_metadata": {
+    "model": "gemini-2.5-flash",
+    "prompt_version": "v1.0",
+    "generated_at": "2026-12-26T19:45:22.076531Z",
+    "temperature": 0.7,
+    "stack_name": "acme-commerce",
+    "stack_version": "1.0.67"
+  },
+  "queries": [
+    {
+      "query_id": "q-028",
+      "scenario_id": "scn-010",
+      "question": "Did any errors occur during the periodic incremental metadata sync job between catalog-svc and search-indexer on December 25, 2026?",
+      "category": "impact",
+      "difficulty": "easy",
+      "tags": [
+        "semantic",
+        "temporal",
+        "metadata_filtered"
+      ]
+    },
+    {
+      "query_id": "q-029",
+      "scenario_id": "scn-010",
+      "question": "What was the status code and total processing time reported by search-indexer when processing the batch chunk with request_id req-sync-774a?",
+      "category": "root_cause",
+      "difficulty": "medium",
+      "tags": [
+        "lexical",
+        "multi_hop"
+      ]
+    },
+    {
+      "query_id": "q-030",
+      "scenario_id": "scn-010",
+      "question": "Which engineer triggered the routine index synchronization job for job_id sync-incr-9921 in the production environment?",
+      "category": "insufficient_evidence",
+      "difficulty": "hard",
+      "tags": [
+        "metadata_filtered",
+        "insufficient_evidence"
+      ]
+    }
+  ]
+}

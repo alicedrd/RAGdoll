@@ -1,0 +1,49 @@
+{
+  "schema_version": "1.0",
+  "scenario_id": "scn-002",
+  "review_status": "approved",
+  "review_notes": null,
+  "generation_metadata": {
+    "model": "gemini-2.5-flash",
+    "prompt_version": "v1.0",
+    "generated_at": "2026-12-26T19:45:13.442403Z",
+    "temperature": 0.7,
+    "stack_name": "acme-commerce",
+    "stack_version": "1.0.67"
+  },
+  "queries": [
+    {
+      "query_id": "q-004",
+      "scenario_id": "scn-002",
+      "question": "What specific error code and payload version caused the initial parsing failures in the search indexer service on December 6, 2026?",
+      "category": "root_cause",
+      "difficulty": "easy",
+      "tags": [
+        "lexical",
+        "temporal",
+        "metadata_filtered"
+      ]
+    },
+    {
+      "query_id": "q-005",
+      "scenario_id": "scn-002",
+      "question": "Can you trace how the initial indexing failures escalated into connection pool exhaustion and subsequent gateway timeouts across the services?",
+      "category": "multi_hop",
+      "difficulty": "medium",
+      "tags": [
+        "semantic",
+        "multi_hop"
+      ]
+    },
+    {
+      "query_id": "q-006",
+      "scenario_id": "scn-002",
+      "question": "What was the exact Git commit SHA that introduced the hotfix to resolve the payload schema mismatch?",
+      "category": "insufficient_evidence",
+      "difficulty": "hard",
+      "tags": [
+        "insufficient_evidence"
+      ]
+    }
+  ]
+}

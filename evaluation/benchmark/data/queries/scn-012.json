@@ -1,0 +1,50 @@
+{
+  "schema_version": "1.0",
+  "scenario_id": "scn-012",
+  "review_status": "approved",
+  "review_notes": null,
+  "generation_metadata": {
+    "model": "gemini-2.5-flash",
+    "prompt_version": "v1.0",
+    "generated_at": "2026-12-26T19:45:23.102173Z",
+    "temperature": 0.7,
+    "stack_name": "acme-commerce",
+    "stack_version": "1.0.67"
+  },
+  "queries": [
+    {
+      "query_id": "q-031",
+      "scenario_id": "scn-012",
+      "question": "What triggered the initial connection acquisition timeout against inventory-db during the dev load test on 2026-12-04?",
+      "category": "root_cause",
+      "difficulty": "medium",
+      "tags": [
+        "lexical",
+        "temporal",
+        "metadata_filtered"
+      ]
+    },
+    {
+      "query_id": "q-032",
+      "scenario_id": "scn-012",
+      "question": "How did lock contention in the inventory database propagate thread blocking into recommendation-svc and eventually cause gateway timeouts?",
+      "category": "multi_hop",
+      "difficulty": "hard",
+      "tags": [
+        "semantic",
+        "multi_hop"
+      ]
+    },
+    {
+      "query_id": "q-033",
+      "scenario_id": "scn-012",
+      "question": "Can you tell me which specific user or deployment engineer triggered the bulk analytics ingestion batch job that started the incident?",
+      "category": "insufficient_evidence",
+      "difficulty": "easy",
+      "tags": [
+        "insufficient_evidence",
+        "semantic"
+      ]
+    }
+  ]
+}

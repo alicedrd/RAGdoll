@@ -1,0 +1,49 @@
+{
+  "schema_version": "1.0",
+  "scenario_id": "scn-001",
+  "review_status": "approved",
+  "review_notes": null,
+  "generation_metadata": {
+    "model": "gemini-2.5-flash",
+    "prompt_version": "v1.0",
+    "generated_at": "2026-12-26T19:42:33.443442Z",
+    "temperature": 0.7,
+    "stack_name": "acme-commerce",
+    "stack_version": "1.0.67"
+  },
+  "queries": [
+    {
+      "query_id": "q-001",
+      "scenario_id": "scn-001",
+      "question": "What was the exact error code when the orders-svc PostgreSQL connection pool was exhausted in production?",
+      "category": "root_cause",
+      "difficulty": "easy",
+      "tags": [
+        "lexical",
+        "metadata_filtered"
+      ]
+    },
+    {
+      "query_id": "q-002",
+      "scenario_id": "scn-001",
+      "question": "Can you trace the exact sequence of events starting from the traffic surge up until the container process was killed by the OS in the production orders-svc service between 02:25 and 02:30 UTC?",
+      "category": "timeline",
+      "difficulty": "medium",
+      "tags": [
+        "temporal",
+        "metadata_filtered",
+        "multi_hop"
+      ]
+    },
+    {
+      "query_id": "q-003",
+      "scenario_id": "scn-001",
+      "question": "Which specific commit SHA introduced the database connection timeout handling logic that caused the thread queue accumulation in orders-svc?",
+      "category": "insufficient_evidence",
+      "difficulty": "hard",
+      "tags": [
+        "insufficient_evidence"
+      ]
+    }
+  ]
+}

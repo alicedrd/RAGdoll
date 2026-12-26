@@ -9,6 +9,7 @@ from ragdologist.types import JsonValue
 SCENARIO_SCHEMA_VERSION = "1.0"
 INCIDENT_LOGS_SCHEMA_VERSION = "1.0"
 BACKGROUND_LOGS_SCHEMA_VERSION = "1.0"
+QUERIES_SCHEMA_VERSION = "1.0"
 
 
 class ReviewStatus(StrEnum):
@@ -210,3 +211,68 @@ class BackgroundLogsMetadata(BaseModel):
     stack_version: str
     excluded_incident_windows: int
     generated_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
+
+
+class QueryCategory(StrEnum):
+    """Primary investigation intent of a golden query."""
+
+    ROOT_CAUSE = "root_cause"
+    TIMELINE = "timeline"
+    IMPACT = "impact"
+    RECOVERY = "recovery"
+    MULTI_HOP = "multi_hop"
+    INSUFFICIENT_EVIDENCE = "insufficient_evidence"
+
+
+class RetrievalTag(StrEnum):
+    """Retrieval characteristics describing how a query exercises search."""
+
+    SEMANTIC = "semantic"
+    LEXICAL = "lexical"
+    TEMPORAL = "temporal"
+    METADATA_FILTERED = "metadata_filtered"
+    MULTI_HOP = "multi_hop"
+    INSUFFICIENT_EVIDENCE = "insufficient_evidence"
+
+
+class QueryDifficulty(StrEnum):
+    EASY = "easy"
+    MEDIUM = "medium"
+    HARD = "hard"
+
+
+class GoldenQueryDraft(BaseModel):
+    """Single investigation question proposed by the LLM during Stage 4."""
+
+    question: str = Field(..., min_length=8, max_length=300)
+    category: QueryCategory
+    difficulty: QueryDifficulty
+    tags: list[RetrievalTag] = Field(..., min_length=1)
+
+
+class GoldenQueryBatchDraft(BaseModel):
+    """Batch of diverse questions proposed by the LLM for one scenario."""
+
+    queries: list[GoldenQueryDraft] = Field(..., min_length=1)
+
+
+class GoldenQueryRecord(BaseModel):
+    """Persisted Stage 4 golden query (ground truth lives strictly in Stage 5)."""
+
+    query_id: str = Field(..., pattern=r"^q-\d{3,}$")
+    scenario_id: str = Field(..., pattern=r"^scn-\d{3,}$")
+    question: str = Field(..., min_length=8, max_length=300)
+    category: QueryCategory
+    difficulty: QueryDifficulty
+    tags: list[RetrievalTag] = Field(..., min_length=1)
+
+
+class ScenarioGoldenQueries(BaseModel):
+    """Persisted Stage 4 working artifact (one JSON file per scenario)."""
+
+    schema_version: str = QUERIES_SCHEMA_VERSION
+    scenario_id: str = Field(..., pattern=r"^scn-\d{3,}$")
+    review_status: ReviewStatus = ReviewStatus.PENDING
+    review_notes: str | None = None
+    generation_metadata: GenerationMetadata
+    queries: list[GoldenQueryRecord] = Field(..., min_length=1)

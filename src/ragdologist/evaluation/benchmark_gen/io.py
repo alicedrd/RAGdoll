@@ -4,12 +4,14 @@ from pathlib import Path
 
 from ragdologist.evaluation.benchmark_gen.models import (
     Scenario,
+    ScenarioGoldenQueries,
     ScenarioIncidentLogs,
     ScenarioSchedule,
     StackContext,
 )
 
 _SCENARIO_ID_RE = re.compile(r"^scn-(\d+)$")
+_QUERY_ID_RE = re.compile(r"^q-(\d+)$")
 
 
 class BenchmarkIOError(RuntimeError):
@@ -139,6 +141,75 @@ def save_incident_logs(
         )
     target.write_text(
         json.dumps(logs.model_dump(mode="json"), indent=2, ensure_ascii=False) + "\n",
+        encoding="utf-8",
+    )
+    return target
+
+
+def format_query_id(number: int) -> str:
+    if number < 1:
+        raise ValueError(f"Query number must be >= 1, got {number}")
+    return f"q-{number:03d}"
+
+
+def queries_path(queries_dir: Path, scenario_id: str) -> Path:
+    return queries_dir / f"{scenario_id}.json"
+
+
+def load_queries(path: Path) -> ScenarioGoldenQueries:
+    raw = path.read_text(encoding="utf-8")
+    return ScenarioGoldenQueries.model_validate_json(raw)
+
+
+def load_all_queries(queries_dir: Path) -> list[ScenarioGoldenQueries]:
+    if not queries_dir.exists():
+        return []
+    items: list[ScenarioGoldenQueries] = []
+    seen_sids: set[str] = set()
+    seen_qids: set[str] = set()
+    for path in sorted(queries_dir.glob("*.json")):
+        item = load_queries(path)
+        if item.scenario_id in seen_sids:
+            raise BenchmarkIOError(
+                f"Duplicate scenario_id '{item.scenario_id}' found in {path}"
+            )
+        seen_sids.add(item.scenario_id)
+        for q in item.queries:
+            if q.query_id in seen_qids:
+                raise BenchmarkIOError(
+                    f"Duplicate query_id '{q.query_id}' found in {path}"
+                )
+            seen_qids.add(q.query_id)
+        items.append(item)
+    return items
+
+
+def next_query_number(queries_dir: Path) -> int:
+    if not queries_dir.exists():
+        return 1
+    max_num = 0
+    for item in load_all_queries(queries_dir):
+        for q in item.queries:
+            match = _QUERY_ID_RE.match(q.query_id)
+            if match:
+                max_num = max(max_num, int(match.group(1)))
+    return max_num + 1
+
+
+def save_queries(
+    queries: ScenarioGoldenQueries,
+    queries_dir: Path,
+    *,
+    overwrite: bool = False,
+) -> Path:
+    queries_dir.mkdir(parents=True, exist_ok=True)
+    target = queries_path(queries_dir, queries.scenario_id)
+    if target.exists() and not overwrite:
+        raise BenchmarkIOError(
+            f"Queries file already exists: {target}. Pass overwrite=True to replace it."
+        )
+    target.write_text(
+        json.dumps(queries.model_dump(mode="json"), indent=2, ensure_ascii=False) + "\n",
         encoding="utf-8",
     )
     return target

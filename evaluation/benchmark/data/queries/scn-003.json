@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "scenario_id": "scn-003",
+  "review_status": "approved",
+  "review_notes": null,
+  "generation_metadata": {
+    "model": "gemini-2.5-flash",
+    "prompt_version": "v1.0",
+    "generated_at": "2026-12-26T19:45:14.603718Z",
+    "temperature": 0.7,
+    "stack_name": "acme-commerce",
+    "stack_version": "1.0.67"
+  },
+  "queries": [
+    {
+      "query_id": "q-007",
+      "scenario_id": "scn-003",
+      "question": "What specific URL caused DNS resolution failures when the auth-api tried refreshing its JWKS signing keys in the dev environment?",
+      "category": "root_cause",
+      "difficulty": "easy",
+      "tags": [
+        "lexical",
+        "metadata_filtered",
+        "semantic"
+      ]
+    },
+    {
+      "query_id": "q-008",
+      "scenario_id": "scn-003",
+      "question": "Between 03:20 UTC and 03:30 UTC on 2026-12-02, how did the connection string error in catalog-svc cascade to cause failures in orders-svc?",
+      "category": "multi_hop",
+      "difficulty": "hard",
+      "tags": [
+        "temporal",
+        "metadata_filtered",
+        "multi_hop"
+      ]
+    },
+    {
+      "query_id": "q-009",
+      "scenario_id": "scn-003",
+      "question": "What was the exact commit hash or git SHA used for the configuration push that triggered the auth-api and catalog-svc failures?",
+      "category": "insufficient_evidence",
+      "difficulty": "medium",
+      "tags": [
+        "semantic",
+        "insufficient_evidence"
+      ]
+    }
+  ]
+}

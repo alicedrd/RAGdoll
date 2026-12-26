@@ -1,0 +1,50 @@
+{
+  "schema_version": "1.0",
+  "scenario_id": "scn-024",
+  "review_status": "approved",
+  "review_notes": null,
+  "generation_metadata": {
+    "model": "gemini-2.5-flash",
+    "prompt_version": "v1.0",
+    "generated_at": "2026-12-26T19:45:31.302660Z",
+    "temperature": 0.7,
+    "stack_name": "acme-commerce",
+    "stack_version": "1.0.67"
+  },
+  "queries": [
+    {
+      "query_id": "q-052",
+      "scenario_id": "scn-024",
+      "question": "What error code and message were logged when the auth-api failed to acquire a Redis connection for token validation?",
+      "category": "root_cause",
+      "difficulty": "easy",
+      "tags": [
+        "lexical",
+        "metadata_filtered"
+      ]
+    },
+    {
+      "query_id": "q-053",
+      "scenario_id": "scn-024",
+      "question": "Can you trace the cascading failures starting from the auth-api Redis pool exhaustion leading up to the webhook-svc database locking timeout during the dev load test?",
+      "category": "multi_hop",
+      "difficulty": "hard",
+      "tags": [
+        "multi_hop",
+        "metadata_filtered",
+        "temporal"
+      ]
+    },
+    {
+      "query_id": "q-054",
+      "scenario_id": "scn-024",
+      "question": "How many blocked transaction locks were terminated on the inventory database table during the recovery phase on December 11, 2026?",
+      "category": "recovery",
+      "difficulty": "medium",
+      "tags": [
+        "semantic",
+        "temporal"
+      ]
+    }
+  ]
+}

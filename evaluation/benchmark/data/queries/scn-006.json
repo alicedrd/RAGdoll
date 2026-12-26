@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "scenario_id": "scn-006",
+  "review_status": "approved",
+  "review_notes": null,
+  "generation_metadata": {
+    "model": "gemini-2.5-flash",
+    "prompt_version": "v1.0",
+    "generated_at": "2026-12-26T19:45:17.702723Z",
+    "temperature": 0.7,
+    "stack_name": "acme-commerce",
+    "stack_version": "1.0.67"
+  },
+  "queries": [
+    {
+      "query_id": "q-016",
+      "scenario_id": "scn-006",
+      "question": "What error code and table name were logged when inventory-db encountered deadlocks during concurrent rollback operations in the dev environment?",
+      "category": "root_cause",
+      "difficulty": "easy",
+      "tags": [
+        "lexical",
+        "metadata_filtered"
+      ]
+    },
+    {
+      "query_id": "q-017",
+      "scenario_id": "scn-006",
+      "question": "How did the latency injection in the payment gateway propagate into connection pool exhaustion and pod restarts for orders-svc between 03:50 UTC and 04:15 UTC?",
+      "category": "multi_hop",
+      "difficulty": "hard",
+      "tags": [
+        "semantic",
+        "temporal",
+        "multi_hop",
+        "metadata_filtered"
+      ]
+    },
+    {
+      "query_id": "q-018",
+      "scenario_id": "scn-006",
+      "question": "What exact deployment version was specified when the operator initiated the deployment rollback during the incident?",
+      "category": "insufficient_evidence",
+      "difficulty": "medium",
+      "tags": [
+        "insufficient_evidence",
+        "metadata_filtered"
+      ]
+    }
+  ]
+}

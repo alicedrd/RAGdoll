@@ -1,0 +1,52 @@
+{
+  "schema_version": "1.0",
+  "scenario_id": "scn-025",
+  "review_status": "approved",
+  "review_notes": "Edited q-055: relabeled from root_cause to impact (normal_operation).",
+  "generation_metadata": {
+    "model": "gemini-2.5-flash",
+    "prompt_version": "v1.0",
+    "generated_at": "2026-12-26T19:45:32.317605Z",
+    "temperature": 0.7,
+    "stack_name": "acme-commerce",
+    "stack_version": "1.0.67"
+  },
+  "queries": [
+    {
+      "query_id": "q-055",
+      "scenario_id": "scn-025",
+      "question": "Did any errors occur in catalog-svc or search-indexer during the production incremental sync cron_sync_9941?",
+      "category": "impact",
+      "difficulty": "easy",
+      "tags": [
+        "semantic",
+        "metadata_filtered",
+        "lexical"
+      ]
+    },
+    {
+      "query_id": "q-056",
+      "scenario_id": "scn-025",
+      "question": "What was the total duration and document count processed when search-indexer ingested updates from catalog-svc on 2026-12-23?",
+      "category": "timeline",
+      "difficulty": "medium",
+      "tags": [
+        "temporal",
+        "metadata_filtered",
+        "multi_hop"
+      ]
+    },
+    {
+      "query_id": "q-057",
+      "scenario_id": "scn-025",
+      "question": "Which specific engineer authorized the cron_sync_9941 synchronization job executed in prod?",
+      "category": "insufficient_evidence",
+      "difficulty": "hard",
+      "tags": [
+        "insufficient_evidence",
+        "metadata_filtered",
+        "lexical"
+      ]
+    }
+  ]
+}

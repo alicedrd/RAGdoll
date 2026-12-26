@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "scenario_id": "scn-008",
+  "review_status": "approved",
+  "review_notes": null,
+  "generation_metadata": {
+    "model": "gemini-2.5-flash",
+    "prompt_version": "v1.0",
+    "generated_at": "2026-12-26T19:45:19.756171Z",
+    "temperature": 0.7,
+    "stack_name": "acme-commerce",
+    "stack_version": "1.0.67"
+  },
+  "queries": [
+    {
+      "query_id": "q-022",
+      "scenario_id": "scn-008",
+      "question": "What error code and configuration value caused the orders-svc to fail fetching JWKS during staging checkout requests?",
+      "category": "root_cause",
+      "difficulty": "easy",
+      "tags": [
+        "lexical",
+        "metadata_filtered",
+        "semantic"
+      ]
+    },
+    {
+      "query_id": "q-023",
+      "scenario_id": "scn-008",
+      "question": "Between 15:57 and 16:20 UTC on December 5, 2026, what configuration change and subsequent service logs indicate that the checkout authentication issue in staging was successfully resolved?",
+      "category": "recovery",
+      "difficulty": "medium",
+      "tags": [
+        "temporal",
+        "metadata_filtered",
+        "multi_hop"
+      ]
+    },
+    {
+      "query_id": "q-024",
+      "scenario_id": "scn-008",
+      "question": "Which specific engineer authorized the rolling restart and configuration patch that updated the ORDERS_AUTH_JWKS_URL environment variable?",
+      "category": "insufficient_evidence",
+      "difficulty": "hard",
+      "tags": [
+        "insufficient_evidence",
+        "semantic"
+      ]
+    }
+  ]
+}

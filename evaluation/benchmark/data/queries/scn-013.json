@@ -1,0 +1,52 @@
+{
+  "schema_version": "1.0",
+  "scenario_id": "scn-013",
+  "review_status": "approved",
+  "review_notes": null,
+  "generation_metadata": {
+    "model": "gemini-2.5-flash",
+    "prompt_version": "v1.0",
+    "generated_at": "2026-12-26T19:45:24.942128Z",
+    "temperature": 0.7,
+    "stack_name": "acme-commerce",
+    "stack_version": "1.0.67"
+  },
+  "queries": [
+    {
+      "query_id": "q-034",
+      "scenario_id": "scn-013",
+      "question": "What error code and upstream URL were logged by orders-svc when attempting to connect to the shipping service during the checkout failure in production?",
+      "category": "root_cause",
+      "difficulty": "easy",
+      "tags": [
+        "lexical",
+        "metadata_filtered",
+        "semantic"
+      ]
+    },
+    {
+      "query_id": "q-035",
+      "scenario_id": "scn-013",
+      "question": "Between 21:05 and 21:08 UTC, what configuration and service recovery actions were executed to resolve the checkout errors?",
+      "category": "recovery",
+      "difficulty": "medium",
+      "tags": [
+        "temporal",
+        "metadata_filtered",
+        "semantic"
+      ]
+    },
+    {
+      "query_id": "q-036",
+      "scenario_id": "scn-013",
+      "question": "How did the connection failure in orders-svc propagate through to the api-gateway for checkout request chk-994821a?",
+      "category": "multi_hop",
+      "difficulty": "hard",
+      "tags": [
+        "multi_hop",
+        "lexical",
+        "semantic"
+      ]
+    }
+  ]
+}
