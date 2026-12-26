@@ -237,6 +237,7 @@ def test_cli_eval_commands_help():
     assert res_ret.exit_code == 0
     assert "--release" in res_ret.output
     assert "--split" in res_ret.output
+    assert "--rrf-k" in res_ret.output
 
     res_diag = runner.invoke(root_app, ["eval", "diagnosis", "--help"])
     assert res_diag.exit_code == 0

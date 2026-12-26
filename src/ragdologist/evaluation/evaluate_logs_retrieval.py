@@ -34,6 +34,7 @@ class RetrieverSummary:
 @dataclass(frozen=True)
 class EvaluationSummary:
     top_k_values: tuple[int, ...]
+    rrf_k: int
     retrievers: dict[str, RetrieverSummary]
 
 
@@ -104,7 +105,11 @@ def aggregate_results(results: list[RetrievalEvalResult]) -> AggregatedRetrieval
     )
 
 
-def evaluate_retrieval(corpus_path: Path, golden_dataset_path: Path) -> EvaluationSummary:
+def evaluate_retrieval(
+    corpus_path: Path,
+    golden_dataset_path: Path,
+    rrf_k: int = 60,
+) -> EvaluationSummary:
     all_queries = load_golden_dataset(golden_dataset_path, GoldenBenchmarkRecord)
     # Recall@K and MRR are undefined when a query has 0 relevant logs (e.g., some insufficient_evidence cases).
     golden_queries = [q for q in all_queries if q.relevant_record_ids]
@@ -113,7 +118,7 @@ def evaluate_retrieval(corpus_path: Path, golden_dataset_path: Path) -> Evaluati
         print(f"Skipping {skipped} query(ies) with empty relevant_record_ids.")
     results_by_retriever: dict[str, list[RetrievalEvalResult]] = {}
 
-    with temp_retrievers_with_corpus(DocumentType.LOGS, corpus_path) as services:
+    with temp_retrievers_with_corpus(DocumentType.LOGS, corpus_path, rrf_k=rrf_k) as services:
         for retr_name, retr in zip(
             ["bm25", "chromadb", "rrf"],
             [services.bm25, services.chroma, services.rrf],
@@ -125,6 +130,7 @@ def evaluate_retrieval(corpus_path: Path, golden_dataset_path: Path) -> Evaluati
 
     return EvaluationSummary(
         top_k_values=TOP_K_FOR_EVAL,
+        rrf_k=rrf_k,
         retrievers={
             name: RetrieverSummary(
                 overall=aggregate_results(results),
@@ -173,11 +179,13 @@ def main() -> None:
     )
     parser.add_argument("--corpus", type=Path, required=True)
     parser.add_argument("--golden", type=Path, required=True)
+    parser.add_argument("--rrf-k", type=int, default=60)
     parser.add_argument("--output", type=Path)
     args = parser.parse_args()
     summary = evaluate_retrieval(
         corpus_path=args.corpus,
         golden_dataset_path=args.golden,
+        rrf_k=args.rrf_k,
     )
     print_summary(summary)
     if args.output:

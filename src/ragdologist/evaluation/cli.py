@@ -67,6 +67,10 @@ def run_retrieval(
         Path | None,
         typer.Option("--output", "-o", help="Optional output JSON report path."),
     ] = None,
+    rrf_k: Annotated[
+        int,
+        typer.Option("--rrf-k", min=1, help="Reciprocal Rank Fusion constant k."),
+    ] = 60,
 ) -> None:
     """Evaluate BM25, ChromaDB, and RRF retrieval on a benchmark release."""
     from dataclasses import asdict
@@ -83,6 +87,7 @@ def run_retrieval(
     summary = evaluate_retrieval(
         corpus_path=corpus_path,
         golden_dataset_path=golden_path,
+        rrf_k=rrf_k,
     )
     print_summary(summary)
     save_json_report(asdict(summary), out_path)
