@@ -7,7 +7,7 @@ from sqlalchemy import func, select, update
 from ragdologist.core.config import get_settings
 from ragdologist.core.exceptions import MissingSettingsError, TextQueryEvalError
 from ragdologist.core.sqldb import get_sessionmaker
-from ragdologist.models.eval.eval_result import TextQueryEvalResult
+from evaluation.models.text_query_eval_result import TextQueryEvalResult
 from ragdologist.models.registry.query_record import QueryRecord
 
 from .ragas.diagnosis_ragas_evaluator import DiagnosisRagasEvaluator

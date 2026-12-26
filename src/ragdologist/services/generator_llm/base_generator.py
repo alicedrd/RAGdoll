@@ -1,6 +1,8 @@
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
 
+from pydantic import BaseModel
+
 from ragdologist.models.agent.agent_state import AgentMessage
 from ragdologist.models.agent.response import AgentResponse
 from ragdologist.models.agent.tools import ToolDefinition
@@ -36,6 +38,14 @@ class BaseGenerator(ABC):
     ) -> AgentResponse:
         pass
     
+    @abstractmethod
+    def generate_structured[TModel: BaseModel](
+        self,
+        context: BuiltContext,
+        response_schema: type[TModel],
+    ) -> TModel:
+        pass
+
     @abstractmethod
     def generate_diagnosis(self, context: BuiltContext) -> RawLLMIncidentDiagnosis:
         pass

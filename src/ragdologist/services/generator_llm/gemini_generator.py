@@ -150,15 +150,29 @@ class GeminiGenerator(BaseGenerator):
     def ask(self, context: BuiltContext) -> str:
         return self._send_and_expect_text(context)
     
+    # generic structured Pydantic output generation
+    @override
+    def generate_structured[TModel: BaseModel](
+        self,
+        context: BuiltContext,
+        response_schema: type[TModel],
+    ) -> TModel:
+        raw = self._send_and_expect_text(context, response_schema=response_schema)
+        try:
+            return response_schema.model_validate_json(raw)
+        except ValidationError as e:
+            logger.warning(
+                f"model returned invalid JSON schema for {response_schema.__name__}: {raw}",
+                exc_info=True,
+            )
+            raise RemoteFailureError(
+                f"Model returned an invalid {response_schema.__name__} format"
+            ) from e
+
     # asking for diagnosis
     @override
     def generate_diagnosis(self, context: BuiltContext) -> RawLLMIncidentDiagnosis:
-        raw = self._send_and_expect_text(context, response_schema=RawLLMIncidentDiagnosis)
-        try:
-            return RawLLMIncidentDiagnosis.model_validate_json(raw)
-        except ValidationError as e:
-            logger.warning(f"model returned invalid JSON schema: {raw}", exc_info=True)
-            raise RemoteFailureError("Model returned an invalid diagnosis format") from e
+        return self.generate_structured(context, RawLLMIncidentDiagnosis)
         
     #### tool calling related
     def _tool_definitions_to_gemini_tools(

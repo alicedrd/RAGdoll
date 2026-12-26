@@ -1,0 +1,26 @@
+{
+  "title": "Uncaught NullPointerException in user-profile-svc during avatar serialization",
+  "description": "An application crash in the user-profile-svc caused persistent 500 Internal Server Errors for all requests fetching user profiles containing null avatar metadata.",
+  "category": "application_incident",
+  "complexity": "simple",
+  "environment": "prod",
+  "services": [
+    "user-profile-svc",
+    "api-gateway"
+  ],
+  "incident_context": "Following the deployment of version 2.4.1 of user-profile-svc, users who never uploaded a profile picture triggered an unhandled NullPointerException during the JSON serialization phase of the avatar metadata object. This resulted in immediate pod crashes and restarts, bubbling up 500 errors through the api-gateway.",
+  "expected_behavior": "The user-profile-svc should gracefully handle null avatar references by returning a default placeholder or omitting the avatar field without throwing an exception or crashing the process.",
+  "temporal_pattern": "Sudden onset immediately following the v2.4.1 deployment, continuing until a hotfix patch v2.4.2 was deployed.",
+  "has_recovery": true,
+  "is_incident": true,
+  "schema_version": "1.0",
+  "scenario_id": "scn-001",
+  "review_status": "pending",
+  "review_notes": null,
+  "generation_metadata": {
+    "model": "gemini-2.5-flash",
+    "prompt_version": "v1.0",
+    "generated_at": "2026-12-26T17:54:53.640745Z",
+    "temperature": 0.2
+  }
+}

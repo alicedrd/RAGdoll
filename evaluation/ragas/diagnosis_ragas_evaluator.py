@@ -6,7 +6,7 @@ from dataclasses import dataclass
 from ragas.metrics.collections import FactualCorrectness, Faithfulness
 
 from ragdologist.models.api.diagnosis import DiagnosisConfidence, IncidentDiagnosis
-from ragdologist.models.eval.eval_result import DiagnosisEvalResult
+from evaluation.models.diagnosis_eval_result import DiagnosisEvalResult
 
 logger = logging.getLogger(__name__)
 

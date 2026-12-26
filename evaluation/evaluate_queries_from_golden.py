@@ -34,7 +34,7 @@ from ragdologist.core.exceptions import (
 )
 from ragdologist.models.api.diagnosis import DiagnosisConfidence
 from ragdologist.models.api.search import SearchResElement
-from ragdologist.models.eval.eval_result import DiagnosisEvalResult
+from evaluation.models.diagnosis_eval_result import DiagnosisEvalResult
 from ragdologist.models.registry.fts_record import FTSTableName
 from ragdologist.services.generator_llm import get_generator
 from ragdologist.services.generator_llm.retry_policy import global_retry_policy

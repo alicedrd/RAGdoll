@@ -10,8 +10,8 @@ from evaluation.eval_utils import (
     save_json_report,
     temp_retrievers_with_corpus,
 )
-from ragdologist.models.eval.eval_result import RetrievalEvalResult
-from ragdologist.models.eval.golden_query import GoldenLogsQuery
+from evaluation.models.golden_logs_query import GoldenLogsQuery
+from evaluation.models.retrieval_eval_result import RetrievalEvalResult
 from ragdologist.services.retriever.base_retriever import BaseRetriever
 from ragdologist.types import DocumentType
 

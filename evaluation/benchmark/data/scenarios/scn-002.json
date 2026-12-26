@@ -1,0 +1,27 @@
+{
+  "title": "Connection pool exhaustion in inventory-db caused by slow downstream fulfillment-api queries",
+  "description": "The inventory-svc experienced severe latency and connection timeouts when interacting with inventory-db due to unreleased database connections waiting on slow responses from the fulfillment-api service.",
+  "category": "service_degradation",
+  "complexity": "moderate",
+  "environment": "prod",
+  "services": [
+    "inventory-svc",
+    "inventory-db",
+    "fulfillment-api"
+  ],
+  "incident_context": "At 14:22 UTC, fulfillment-api experienced internal garbage collection pauses, causing its response time to degrade from 45ms to over 2500ms. Because inventory-svc holds database connections open while awaiting synchronous fulfillment status checks, its connection pool quickly saturated. This caused incoming inventory queries to queue up, resulting in elevated HTTP 504 Gateway Timeouts for client requests originating from the checkout-api.",
+  "expected_behavior": "inventory-svc should execute queries and fulfillment checks within bounded timeouts, releasing database connections rapidly and failing fast or utilizing fallback caches when downstream dependencies degrade, preserving total pool availability.",
+  "temporal_pattern": "Sudden latency spike beginning at 14:22 UTC, escalating pool saturation over 8 minutes, followed by partial recovery after downstream fulfillment-api pods were restarted at 14:35 UTC.",
+  "has_recovery": true,
+  "is_incident": true,
+  "schema_version": "1.0",
+  "scenario_id": "scn-002",
+  "review_status": "pending",
+  "review_notes": null,
+  "generation_metadata": {
+    "model": "gemini-2.5-flash",
+    "prompt_version": "v1.0",
+    "generated_at": "2026-12-26T17:54:55.336016Z",
+    "temperature": 0.2
+  }
+}
