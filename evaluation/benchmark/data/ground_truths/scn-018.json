@@ -1,0 +1,80 @@
+{
+  "schema_version": "1.0",
+  "scenario_id": "scn-018",
+  "review_status": "approved",
+  "review_notes": null,
+  "generation_metadata": {
+    "model": "gemini-2.5-flash",
+    "prompt_version": "v1.0",
+    "generated_at": "2026-12-26T19:56:20.195598Z",
+    "temperature": 0.1,
+    "stack_name": "acme-commerce",
+    "stack_version": "1.0.67"
+  },
+  "ground_truths": [
+    {
+      "query_id": "q-043",
+      "scenario_id": "scn-018",
+      "relevant_record_ids": [
+        "inc-scn-018-001",
+        "inc-scn-018-002"
+      ],
+      "expected_findings": [
+        "A developer configuration patch refresh (patch_id cfg-rev-9924) was received for the dev environment routing and backend secrets.",
+        "The inventory-db configuration reload resulted in a port mismatch where it listened on port 5432 while configured for port 5433, triggering connection failures."
+      ],
+      "expected_affected_services": [
+        "api-gateway",
+        "inventory-db"
+      ],
+      "expected_constraints": {
+        "metadata_filters": {
+          "environment": "dev"
+        },
+        "start_time": null,
+        "end_time": null
+      },
+      "expected_insufficient_evidence": false
+    },
+    {
+      "query_id": "q-044",
+      "scenario_id": "scn-018",
+      "relevant_record_ids": [
+        "inc-scn-018-003"
+      ],
+      "expected_findings": [
+        "auth-api logged an ECONNREFUSED error when attempting to connect to inventory-db at port 5433."
+      ],
+      "expected_affected_services": [
+        "auth-api",
+        "inventory-db"
+      ],
+      "expected_constraints": {
+        "metadata_filters": {},
+        "start_time": "2026-12-02T08:32:00Z",
+        "end_time": "2026-12-02T09:32:00Z"
+      },
+      "expected_insufficient_evidence": false
+    },
+    {
+      "query_id": "q-045",
+      "scenario_id": "scn-018",
+      "relevant_record_ids": [
+        "inc-scn-018-001"
+      ],
+      "expected_findings": [
+        "The available logs mention configuration patch patch_id cfg-rev-9924.",
+        "The exact commit SHA or PR number that introduced the configuration patch is not present in the logs."
+      ],
+      "expected_affected_services": [],
+      "expected_constraints": {
+        "metadata_filters": {
+          "environment": "dev"
+        },
+        "start_time": null,
+        "end_time": null
+      },
+      "expected_insufficient_evidence": true
+    }
+  ]
+}

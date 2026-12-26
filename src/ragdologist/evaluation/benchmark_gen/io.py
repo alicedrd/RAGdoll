@@ -5,6 +5,7 @@ from pathlib import Path
 from ragdologist.evaluation.benchmark_gen.models import (
     Scenario,
     ScenarioGoldenQueries,
+    ScenarioGroundTruths,
     ScenarioIncidentLogs,
     ScenarioSchedule,
     StackContext,
@@ -210,6 +211,58 @@ def save_queries(
         )
     target.write_text(
         json.dumps(queries.model_dump(mode="json"), indent=2, ensure_ascii=False) + "\n",
+        encoding="utf-8",
+    )
+    return target
+
+
+def ground_truths_path(ground_truths_dir: Path, scenario_id: str) -> Path:
+    return ground_truths_dir / f"{scenario_id}.json"
+
+
+def load_ground_truths(path: Path) -> ScenarioGroundTruths:
+    raw = path.read_text(encoding="utf-8")
+    return ScenarioGroundTruths.model_validate_json(raw)
+
+
+def load_all_ground_truths(ground_truths_dir: Path) -> list[ScenarioGroundTruths]:
+    if not ground_truths_dir.exists():
+        return []
+    items: list[ScenarioGroundTruths] = []
+    seen_sids: set[str] = set()
+    seen_qids: set[str] = set()
+    for path in sorted(ground_truths_dir.glob("*.json")):
+        item = load_ground_truths(path)
+        if item.scenario_id in seen_sids:
+            raise BenchmarkIOError(
+                f"Duplicate scenario_id '{item.scenario_id}' found in {path}"
+            )
+        seen_sids.add(item.scenario_id)
+        for gt in item.ground_truths:
+            if gt.query_id in seen_qids:
+                raise BenchmarkIOError(
+                    f"Duplicate query_id '{gt.query_id}' found in {path}"
+                )
+            seen_qids.add(gt.query_id)
+        items.append(item)
+    return items
+
+
+def save_ground_truths(
+    ground_truths: ScenarioGroundTruths,
+    ground_truths_dir: Path,
+    *,
+    overwrite: bool = False,
+) -> Path:
+    ground_truths_dir.mkdir(parents=True, exist_ok=True)
+    target = ground_truths_path(ground_truths_dir, ground_truths.scenario_id)
+    if target.exists() and not overwrite:
+        raise BenchmarkIOError(
+            f"Ground truths file already exists: {target}. Pass overwrite=True to replace it."
+        )
+    target.write_text(
+        json.dumps(ground_truths.model_dump(mode="json"), indent=2, ensure_ascii=False)
+        + "\n",
         encoding="utf-8",
     )
     return target

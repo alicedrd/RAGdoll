@@ -1,0 +1,84 @@
+{
+  "schema_version": "1.0",
+  "scenario_id": "scn-008",
+  "review_status": "approved",
+  "review_notes": null,
+  "generation_metadata": {
+    "model": "gemini-2.5-flash",
+    "prompt_version": "v1.0",
+    "generated_at": "2026-12-26T19:56:08.017490Z",
+    "temperature": 0.1,
+    "stack_name": "acme-commerce",
+    "stack_version": "1.0.67"
+  },
+  "ground_truths": [
+    {
+      "query_id": "q-022",
+      "scenario_id": "scn-008",
+      "relevant_record_ids": [
+        "inc-scn-008-001",
+        "inc-scn-008-003"
+      ],
+      "expected_findings": [
+        "The error code when failing to fetch JWKS was ECONNREFUSED.",
+        "The configuration property ORDERS_AUTH_JWKS_URL was incorrectly set to http://auth-api-legacy.internal:8080/.well-known/jwks.json."
+      ],
+      "expected_affected_services": [
+        "orders-svc"
+      ],
+      "expected_constraints": {
+        "metadata_filters": {},
+        "start_time": null,
+        "end_time": null
+      },
+      "expected_insufficient_evidence": false
+    },
+    {
+      "query_id": "q-023",
+      "scenario_id": "scn-008",
+      "relevant_record_ids": [
+        "inc-scn-008-008",
+        "inc-scn-008-009",
+        "inc-scn-008-010",
+        "inc-scn-008-011"
+      ],
+      "expected_findings": [
+        "A configuration patch updated ORDERS_AUTH_JWKS_URL to http://auth-api.internal:8000/.well-known/jwks.json via a rolling restart.",
+        "auth-api successfully served JWKS public signing keys to orders-svc with a 200 status code.",
+        "orders-svc successfully fetched and cached 2 JWKS signing keys from the active endpoint.",
+        "api-gateway successfully processed incoming POST /api/v1/checkout requests with a 200 status code."
+      ],
+      "expected_affected_services": [
+        "orders-svc",
+        "auth-api",
+        "api-gateway"
+      ],
+      "expected_constraints": {
+        "metadata_filters": {},
+        "start_time": "2026-12-05T15:57:00Z",
+        "end_time": "2026-12-05T16:20:00Z"
+      },
+      "expected_insufficient_evidence": false
+    },
+    {
+      "query_id": "q-024",
+      "scenario_id": "scn-008",
+      "relevant_record_ids": [
+        "inc-scn-008-008"
+      ],
+      "expected_findings": [
+        "The logs indicate that orders-svc received a configuration patch for ORDERS_AUTH_JWKS_URL via rolling restart.",
+        "The available logs do not contain any information regarding which specific engineer authorized the rolling restart and configuration patch."
+      ],
+      "expected_affected_services": [
+        "orders-svc"
+      ],
+      "expected_constraints": {
+        "metadata_filters": {},
+        "start_time": null,
+        "end_time": null
+      },
+      "expected_insufficient_evidence": true
+    }
+  ]
+}

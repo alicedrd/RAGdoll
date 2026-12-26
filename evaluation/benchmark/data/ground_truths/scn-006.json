@@ -1,0 +1,84 @@
+{
+  "schema_version": "1.0",
+  "scenario_id": "scn-006",
+  "review_status": "approved",
+  "review_notes": null,
+  "generation_metadata": {
+    "model": "gemini-2.5-flash",
+    "prompt_version": "v1.0",
+    "generated_at": "2026-12-26T19:56:04.560495Z",
+    "temperature": 0.1,
+    "stack_name": "acme-commerce",
+    "stack_version": "1.0.67"
+  },
+  "ground_truths": [
+    {
+      "query_id": "q-016",
+      "scenario_id": "scn-006",
+      "relevant_record_ids": [
+        "inc-scn-006-004"
+      ],
+      "expected_findings": [
+        "inventory-db logged a deadlock on the stock reservation table during concurrent rollback operations with sql_state 40P01 and table_name stock_holds."
+      ],
+      "expected_affected_services": [
+        "inventory-db"
+      ],
+      "expected_constraints": {
+        "metadata_filters": {
+          "environment": "dev"
+        },
+        "start_time": null,
+        "end_time": null
+      },
+      "expected_insufficient_evidence": false
+    },
+    {
+      "query_id": "q-017",
+      "scenario_id": "scn-006",
+      "relevant_record_ids": [
+        "inc-scn-006-003",
+        "inc-scn-006-005",
+        "inc-scn-006-006",
+        "inc-scn-006-007",
+        "inc-scn-006-009"
+      ],
+      "expected_findings": [
+        "An injected latency of 5000ms was triggered for the stripe_eu payment authorization request in payment-gateway.",
+        "orders-svc experienced an HTTP client timeout communicating with payment-gateway during checkout (status code 504).",
+        "orders-svc encountered an unhandled exception for pool exhaustion with active connections reaching max_connections (50), leading to an operational error.",
+        "orders-svc suffered a worker process crash due to deadlock correlation with exit code 1, triggering pod restarts.",
+        "orders-svc entered a pod crash loop backoff state after repeated connection pool exhaustion crashes."
+      ],
+      "expected_affected_services": [
+        "payment-gateway",
+        "orders-svc"
+      ],
+      "expected_constraints": {
+        "metadata_filters": {},
+        "start_time": "2026-12-11T03:50:00Z",
+        "end_time": "2026-12-11T04:15:00Z"
+      },
+      "expected_insufficient_evidence": false
+    },
+    {
+      "query_id": "q-018",
+      "scenario_id": "scn-006",
+      "relevant_record_ids": [
+        "inc-scn-006-012"
+      ],
+      "expected_findings": [
+        "The deployment version specified when the operator initiated the deployment rollback was v2.1.1-hotfix."
+      ],
+      "expected_affected_services": [
+        "orders-svc"
+      ],
+      "expected_constraints": {
+        "metadata_filters": {},
+        "start_time": null,
+        "end_time": null
+      },
+      "expected_insufficient_evidence": false
+    }
+  ]
+}

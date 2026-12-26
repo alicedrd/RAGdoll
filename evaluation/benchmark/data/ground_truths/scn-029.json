@@ -1,0 +1,93 @@
+{
+  "schema_version": "1.0",
+  "scenario_id": "scn-029",
+  "review_status": "approved",
+  "review_notes": null,
+  "generation_metadata": {
+    "model": "gemini-2.5-flash",
+    "prompt_version": "v1.0",
+    "generated_at": "2026-12-26T19:56:29.728501Z",
+    "temperature": 0.1,
+    "stack_name": "acme-commerce",
+    "stack_version": "1.0.67"
+  },
+  "ground_truths": [
+    {
+      "query_id": "q-058",
+      "scenario_id": "scn-029",
+      "relevant_record_ids": [
+        "inc-scn-029-006"
+      ],
+      "expected_findings": [
+        "The inventory database logged error code 53300 when fatal connection slot exhaustion occurred.",
+        "The active connection count reached 100 when the fatal connection slot exhaustion occurred."
+      ],
+      "expected_affected_services": [
+        "inventory-db"
+      ],
+      "expected_constraints": {
+        "metadata_filters": {
+          "environment": "staging"
+        },
+        "start_time": "2026-12-28T09:33:00Z",
+        "end_time": "2026-12-28T10:03:00Z"
+      },
+      "expected_insufficient_evidence": false
+    },
+    {
+      "query_id": "q-059",
+      "scenario_id": "scn-029",
+      "relevant_record_ids": [
+        "inc-scn-029-001",
+        "inc-scn-029-002",
+        "inc-scn-029-004",
+        "inc-scn-029-006",
+        "inc-scn-029-007",
+        "inc-scn-029-008"
+      ],
+      "expected_findings": [
+        "A Redis cache eviction storm in auth-api caused high cache miss rates following a scheduled key flush.",
+        "auth-api fell back to querying the inventory-db for user role resolution due to JWT cache misses.",
+        "Database query timeouts occurred on the inventory-db during user table queries from auth-api.",
+        "The inventory-db experienced active connection exhaustion reaching 100 connections and fatal connection slot errors.",
+        "catalog-svc suffered database connection pool exhaustion while fetching stock availability.",
+        "The api-gateway returned HTTP 504 Gateway Timeout errors due to upstream timeouts connecting to downstream services."
+      ],
+      "expected_affected_services": [
+        "auth-api",
+        "inventory-db",
+        "catalog-svc",
+        "orders-svc",
+        "api-gateway"
+      ],
+      "expected_constraints": {
+        "metadata_filters": {},
+        "start_time": null,
+        "end_time": null
+      },
+      "expected_insufficient_evidence": false
+    },
+    {
+      "query_id": "q-060",
+      "scenario_id": "scn-029",
+      "relevant_record_ids": [
+        "inc-scn-029-001"
+      ],
+      "expected_findings": [
+        "The available logs confirm that a Redis cache eviction storm occurred in auth-api following a scheduled key flush.",
+        "The logs do not contain any information regarding which engineer or code commit introduced the scheduled key flush."
+      ],
+      "expected_affected_services": [
+        "auth-api"
+      ],
+      "expected_constraints": {
+        "metadata_filters": {
+          "environment": "staging"
+        },
+        "start_time": null,
+        "end_time": null
+      },
+      "expected_insufficient_evidence": true
+    }
+  ]
+}

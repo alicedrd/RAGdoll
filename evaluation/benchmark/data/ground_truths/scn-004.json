@@ -1,0 +1,78 @@
+{
+  "schema_version": "1.0",
+  "scenario_id": "scn-004",
+  "review_status": "approved",
+  "review_notes": null,
+  "generation_metadata": {
+    "model": "gemini-2.5-flash",
+    "prompt_version": "v1.0",
+    "generated_at": "2026-12-26T19:51:59.186537Z",
+    "temperature": 0.1,
+    "stack_name": "acme-commerce",
+    "stack_version": "1.0.67"
+  },
+  "ground_truths": [
+    {
+      "query_id": "q-010",
+      "scenario_id": "scn-004",
+      "relevant_record_ids": [
+        "inc-scn-004-002"
+      ],
+      "expected_findings": [
+        "orders-svc threw the error code POOL_EXHAUSTED when it failed to acquire a database connection from the pool within the 5000ms timeout."
+      ],
+      "expected_affected_services": [
+        "orders-svc"
+      ],
+      "expected_constraints": {
+        "metadata_filters": {
+          "environment": "prod",
+          "service": "orders-svc"
+        },
+        "start_time": "2026-12-13T00:00:00Z",
+        "end_time": "2026-12-13T23:59:59Z"
+      },
+      "expected_insufficient_evidence": false
+    },
+    {
+      "query_id": "q-011",
+      "scenario_id": "scn-004",
+      "relevant_record_ids": [
+        "inc-scn-004-001",
+        "inc-scn-004-002",
+        "inc-scn-004-004"
+      ],
+      "expected_findings": [
+        "inventory-db connection pool reached 95 percent capacity after a routine maintenance restart.",
+        "orders-svc failed to acquire database connections from the pool due to timeout, leading to checkout transaction retries and database saturation.",
+        "payment-gateway authorization request queue stalled because no new checkout charges were received from orders-svc during the database saturation, resulting in 504 gateway timeouts."
+      ],
+      "expected_affected_services": [
+        "inventory-db",
+        "orders-svc",
+        "payment-gateway"
+      ],
+      "expected_constraints": {
+        "metadata_filters": {},
+        "start_time": null,
+        "end_time": null
+      },
+      "expected_insufficient_evidence": false
+    },
+    {
+      "query_id": "q-012",
+      "scenario_id": "scn-004",
+      "relevant_record_ids": [],
+      "expected_findings": [
+        "The available logs mention that inventory-db experienced connection pool saturation after routine maintenance restart, but do not contain any information regarding which specific engineer authorized the maintenance."
+      ],
+      "expected_affected_services": [],
+      "expected_constraints": {
+        "metadata_filters": {},
+        "start_time": null,
+        "end_time": null
+      },
+      "expected_insufficient_evidence": true
+    }
+  ]
+}

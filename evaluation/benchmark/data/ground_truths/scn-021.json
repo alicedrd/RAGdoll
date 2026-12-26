@@ -1,0 +1,81 @@
+{
+  "schema_version": "1.0",
+  "scenario_id": "scn-021",
+  "review_status": "approved",
+  "review_notes": "Edited q-046: widened 0-second window (06:20:13Z) to 06:20:00Z..06:21:00Z.",
+  "generation_metadata": {
+    "model": "gemini-2.5-flash",
+    "prompt_version": "v1.0",
+    "generated_at": "2026-12-26T19:56:21.944837Z",
+    "temperature": 0.1,
+    "stack_name": "acme-commerce",
+    "stack_version": "1.0.67"
+  },
+  "ground_truths": [
+    {
+      "query_id": "q-046",
+      "scenario_id": "scn-021",
+      "relevant_record_ids": [
+        "inc-scn-021-004"
+      ],
+      "expected_findings": [
+        "An unhandled TypeError occurred in orders-svc during asynchronous transaction rollback due to datetime parsing failure.",
+        "The error code associated with this failure was ERR_TYPE_MISMATCH."
+      ],
+      "expected_affected_services": [
+        "orders-svc"
+      ],
+      "expected_constraints": {
+        "metadata_filters": {
+          "service": "orders-svc"
+        },
+        "start_time": "2026-12-05T06:20:00Z",
+        "end_time": "2026-12-05T06:21:00Z"
+      },
+      "expected_insufficient_evidence": false
+    },
+    {
+      "query_id": "q-047",
+      "scenario_id": "scn-021",
+      "relevant_record_ids": [
+        "inc-scn-021-012"
+      ],
+      "expected_findings": [
+        "A manual orphan reservation sweep purged exactly 854 stale inventory locks from the stock_allocations table."
+      ],
+      "expected_affected_services": [
+        "inventory-db"
+      ],
+      "expected_constraints": {
+        "metadata_filters": {
+          "environment": "dev"
+        },
+        "start_time": null,
+        "end_time": null
+      },
+      "expected_insufficient_evidence": false
+    },
+    {
+      "query_id": "q-048",
+      "scenario_id": "scn-021",
+      "relevant_record_ids": [
+        "inc-scn-021-011"
+      ],
+      "expected_findings": [
+        "The available logs confirm that version v1.4.2 of orders-svc was deployed as a hotfix to add a robust try-except wrapper around external payment timestamp parsing.",
+        "The logs do not mention which engineer authorized or triggered the v1.4.2 hotfix deployment."
+      ],
+      "expected_affected_services": [
+        "orders-svc"
+      ],
+      "expected_constraints": {
+        "metadata_filters": {
+          "service": "orders-svc"
+        },
+        "start_time": null,
+        "end_time": null
+      },
+      "expected_insufficient_evidence": true
+    }
+  ]
+}

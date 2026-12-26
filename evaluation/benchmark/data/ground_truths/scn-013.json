@@ -1,0 +1,94 @@
+{
+  "schema_version": "1.0",
+  "scenario_id": "scn-013",
+  "review_status": "approved",
+  "review_notes": null,
+  "generation_metadata": {
+    "model": "gemini-2.5-flash",
+    "prompt_version": "v1.0",
+    "generated_at": "2026-12-26T19:56:15.292055Z",
+    "temperature": 0.1,
+    "stack_name": "acme-commerce",
+    "stack_version": "1.0.67"
+  },
+  "ground_truths": [
+    {
+      "query_id": "q-034",
+      "scenario_id": "scn-013",
+      "relevant_record_ids": [
+        "inc-scn-013-002"
+      ],
+      "expected_findings": [
+        "orders-svc logged error code ECONNREFUSED when attempting to connect to upstream shipping-svc",
+        "The upstream URL used by orders-svc was http://shipping-svc.staging.internal:8080/calculate"
+      ],
+      "expected_affected_services": [
+        "orders-svc",
+        "shipping-svc"
+      ],
+      "expected_constraints": {
+        "metadata_filters": {
+          "environment": "prod"
+        },
+        "start_time": null,
+        "end_time": null
+      },
+      "expected_insufficient_evidence": false
+    },
+    {
+      "query_id": "q-035",
+      "scenario_id": "scn-013",
+      "relevant_record_ids": [
+        "inc-scn-013-005",
+        "inc-scn-013-006",
+        "inc-scn-013-007",
+        "inc-scn-013-008"
+      ],
+      "expected_findings": [
+        "A configuration rollback was performed on orders-svc updating the SHIPPING_SVC_URL environment variable to the production internal cluster endpoint",
+        "shipping-svc successfully initialized a carrier session for dhl_eu rate quote calculation",
+        "api-gateway successfully received and processed a POST /checkout request returning status code 200",
+        "orders-svc successfully fetched delivery rates from shipping-svc and completed the checkout transaction"
+      ],
+      "expected_affected_services": [
+        "orders-svc",
+        "shipping-svc",
+        "api-gateway"
+      ],
+      "expected_constraints": {
+        "metadata_filters": {},
+        "start_time": "2026-12-27T21:05:00Z",
+        "end_time": "2026-12-27T21:08:00Z"
+      },
+      "expected_insufficient_evidence": false
+    },
+    {
+      "query_id": "q-036",
+      "scenario_id": "scn-013",
+      "relevant_record_ids": [
+        "inc-scn-013-001",
+        "inc-scn-013-002",
+        "inc-scn-013-003",
+        "inc-scn-013-004"
+      ],
+      "expected_findings": [
+        "api-gateway received POST /checkout request chk-994821a which resulted in a 502 status code",
+        "orders-svc failed to connect to upstream shipping-svc with error ECONNREFUSED and retried the operation",
+        "api-gateway reached an upstream gateway timeout waiting for orders-svc response on POST /checkout with a latency of 5004ms and status code 502"
+      ],
+      "expected_affected_services": [
+        "api-gateway",
+        "orders-svc",
+        "shipping-svc"
+      ],
+      "expected_constraints": {
+        "metadata_filters": {
+          "request_id": "chk-994821a"
+        },
+        "start_time": null,
+        "end_time": null
+      },
+      "expected_insufficient_evidence": false
+    }
+  ]
+}

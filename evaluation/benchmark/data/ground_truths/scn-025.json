@@ -1,0 +1,82 @@
+{
+  "schema_version": "1.0",
+  "scenario_id": "scn-025",
+  "review_status": "approved",
+  "review_notes": null,
+  "generation_metadata": {
+    "model": "gemini-2.5-flash",
+    "prompt_version": "v1.0",
+    "generated_at": "2026-12-26T19:56:27.782534Z",
+    "temperature": 0.1,
+    "stack_name": "acme-commerce",
+    "stack_version": "1.0.67"
+  },
+  "ground_truths": [
+    {
+      "query_id": "q-055",
+      "scenario_id": "scn-025",
+      "relevant_record_ids": [
+        "inc-scn-025-001",
+        "inc-scn-025-003",
+        "inc-scn-025-004",
+        "inc-scn-025-006"
+      ],
+      "expected_findings": [
+        "Catalog-svc scheduled and successfully executed incremental metadata synchronization cron job cron_sync_9941 with zero errors.",
+        "Search-indexer successfully received and committed document updates from catalog-svc with a status code of 200 and no errors."
+      ],
+      "expected_affected_services": [],
+      "expected_constraints": {
+        "metadata_filters": {
+          "environment": "prod",
+          "job_id": "cron_sync_9941"
+        },
+        "start_time": null,
+        "end_time": null
+      },
+      "expected_insufficient_evidence": false
+    },
+    {
+      "query_id": "q-056",
+      "scenario_id": "scn-025",
+      "relevant_record_ids": [
+        "inc-scn-025-004",
+        "inc-scn-025-006"
+      ],
+      "expected_findings": [
+        "Search-indexer ingested a document count of 42 updates from catalog-svc.",
+        "The incremental synchronization job completed with a total duration of 1410 ms."
+      ],
+      "expected_affected_services": [],
+      "expected_constraints": {
+        "metadata_filters": {
+          "environment": "prod"
+        },
+        "start_time": "2026-12-23T00:00:00Z",
+        "end_time": "2026-12-23T23:59:59Z"
+      },
+      "expected_insufficient_evidence": false
+    },
+    {
+      "query_id": "q-057",
+      "scenario_id": "scn-025",
+      "relevant_record_ids": [
+        "inc-scn-025-001"
+      ],
+      "expected_findings": [
+        "The logs show that cron_sync_9941 was triggered successfully as a scheduled incremental metadata synchronization cron job.",
+        "The available logs do not contain any information regarding specific engineers who authorized the synchronization job."
+      ],
+      "expected_affected_services": [],
+      "expected_constraints": {
+        "metadata_filters": {
+          "environment": "prod",
+          "job_id": "cron_sync_9941"
+        },
+        "start_time": null,
+        "end_time": null
+      },
+      "expected_insufficient_evidence": true
+    }
+  ]
+}

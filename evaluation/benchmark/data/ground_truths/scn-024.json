@@ -1,0 +1,90 @@
+{
+  "schema_version": "1.0",
+  "scenario_id": "scn-024",
+  "review_status": "approved",
+  "review_notes": null,
+  "generation_metadata": {
+    "model": "gemini-2.5-flash",
+    "prompt_version": "v1.0",
+    "generated_at": "2026-12-26T19:56:25.941738Z",
+    "temperature": 0.1,
+    "stack_name": "acme-commerce",
+    "stack_version": "1.0.67"
+  },
+  "ground_truths": [
+    {
+      "query_id": "q-052",
+      "scenario_id": "scn-024",
+      "relevant_record_ids": [
+        "inc-scn-024-003"
+      ],
+      "expected_findings": [
+        "The auth-api logged error code REDIS_POOL_TIMEOUT when it failed to acquire a Redis connection for token validation lookup."
+      ],
+      "expected_affected_services": [
+        "auth-api"
+      ],
+      "expected_constraints": {
+        "metadata_filters": {
+          "service": "auth-api"
+        },
+        "start_time": null,
+        "end_time": null
+      },
+      "expected_insufficient_evidence": false
+    },
+    {
+      "query_id": "q-053",
+      "scenario_id": "scn-024",
+      "relevant_record_ids": [
+        "inc-scn-024-002",
+        "inc-scn-024-003",
+        "inc-scn-024-004",
+        "inc-scn-024-005",
+        "inc-scn-024-006",
+        "inc-scn-024-007"
+      ],
+      "expected_findings": [
+        "The auth-api Redis connection pool was exhausted, reaching its maximum limit of 100 connections.",
+        "The auth-api failed to acquire Redis connections for token validation, resulting in REDIS_POOL_TIMEOUT errors.",
+        "High lock contention occurred on the inventory_items table in the inventory-db.",
+        "The orders-svc experienced PostgreSQL connection pool saturation during checkout transaction commits.",
+        "The orders-svc attempted to retry database transactions for order reservations after lock timeouts.",
+        "The webhook-svc failed to flush its delivery queue due to upstream database locking timeout with error code DB_LOCK_TIMEOUT."
+      ],
+      "expected_affected_services": [
+        "auth-api",
+        "inventory-db",
+        "orders-svc",
+        "webhook-svc"
+      ],
+      "expected_constraints": {
+        "metadata_filters": {
+          "environment": "dev"
+        },
+        "start_time": "2026-12-11T14:07:00Z",
+        "end_time": "2026-12-11T15:07:00Z"
+      },
+      "expected_insufficient_evidence": false
+    },
+    {
+      "query_id": "q-054",
+      "scenario_id": "scn-024",
+      "relevant_record_ids": [
+        "inc-scn-024-012"
+      ],
+      "expected_findings": [
+        "34 blocked transaction locks were terminated on the inventory_items table via administrative intervention during the recovery phase."
+      ],
+      "expected_affected_services": [
+        "inventory-db"
+      ],
+      "expected_constraints": {
+        "metadata_filters": {},
+        "start_time": "2026-12-11T00:00:00Z",
+        "end_time": "2026-12-11T23:59:59Z"
+      },
+      "expected_insufficient_evidence": false
+    }
+  ]
+}

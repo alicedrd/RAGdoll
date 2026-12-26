@@ -1,0 +1,85 @@
+{
+  "schema_version": "1.0",
+  "scenario_id": "scn-014",
+  "review_status": "approved",
+  "review_notes": null,
+  "generation_metadata": {
+    "model": "gemini-2.5-flash",
+    "prompt_version": "v1.0",
+    "generated_at": "2026-12-26T19:56:17.030597Z",
+    "temperature": 0.1,
+    "stack_name": "acme-commerce",
+    "stack_version": "1.0.67"
+  },
+  "ground_truths": [
+    {
+      "query_id": "q-037",
+      "scenario_id": "scn-014",
+      "relevant_record_ids": [
+        "inc-scn-014-003"
+      ],
+      "expected_findings": [
+        "Database authentication failed for user 'app_user' with error code '28P01' due to a password mismatch against inventory-db."
+      ],
+      "expected_affected_services": [
+        "auth-api",
+        "inventory-db"
+      ],
+      "expected_constraints": {
+        "metadata_filters": {
+          "environment": "staging"
+        },
+        "start_time": null,
+        "end_time": null
+      },
+      "expected_insufficient_evidence": false
+    },
+    {
+      "query_id": "q-038",
+      "scenario_id": "scn-014",
+      "relevant_record_ids": [
+        "inc-scn-014-001",
+        "inc-scn-014-003",
+        "inc-scn-014-005",
+        "inc-scn-014-006",
+        "inc-scn-014-007"
+      ],
+      "expected_findings": [
+        "Automated secret rotation payload for DB_PASSWORD was received by auth-api.",
+        "Auth-api experienced database authentication failures against inventory-db due to password mismatch.",
+        "Inventory-db connection pool became exhausted, reaching its maximum of 100 connections due to rejected and retrying incoming sockets.",
+        "Auth-api failed to acquire database connections from the pool with timeouts and failed requests.",
+        "Api-gateway experienced upstream service timeouts (502 status code) while waiting for responses from auth-api."
+      ],
+      "expected_affected_services": [
+        "api-gateway",
+        "auth-api",
+        "inventory-db"
+      ],
+      "expected_constraints": {
+        "metadata_filters": {},
+        "start_time": null,
+        "end_time": null
+      },
+      "expected_insufficient_evidence": false
+    },
+    {
+      "query_id": "q-039",
+      "scenario_id": "scn-014",
+      "relevant_record_ids": [
+        "inc-scn-014-001"
+      ],
+      "expected_findings": [
+        "The available logs state that an automated secret rotation payload was received for environment variable DB_PASSWORD.",
+        "The available logs do not contain any information about Git commit SHAs that introduced the secrets rotation payload."
+      ],
+      "expected_affected_services": [],
+      "expected_constraints": {
+        "metadata_filters": {},
+        "start_time": null,
+        "end_time": null
+      },
+      "expected_insufficient_evidence": true
+    }
+  ]
+}

@@ -1,0 +1,80 @@
+{
+  "schema_version": "1.0",
+  "scenario_id": "scn-003",
+  "review_status": "approved",
+  "review_notes": null,
+  "generation_metadata": {
+    "model": "gemini-2.5-flash",
+    "prompt_version": "v1.0",
+    "generated_at": "2026-12-26T19:51:57.547806Z",
+    "temperature": 0.1,
+    "stack_name": "acme-commerce",
+    "stack_version": "1.0.67"
+  },
+  "ground_truths": [
+    {
+      "query_id": "q-007",
+      "scenario_id": "scn-003",
+      "relevant_record_ids": [
+        "inc-scn-003-002"
+      ],
+      "expected_findings": [
+        "The auth-api experienced DNS resolution failure when trying to refresh its JWKS signing keys from the obsolete endpoint http://auth-legacy-internal.local/jwks."
+      ],
+      "expected_affected_services": [
+        "auth-api"
+      ],
+      "expected_constraints": {
+        "metadata_filters": {
+          "environment": "dev"
+        },
+        "start_time": null,
+        "end_time": null
+      },
+      "expected_insufficient_evidence": false
+    },
+    {
+      "query_id": "q-008",
+      "scenario_id": "scn-003",
+      "relevant_record_ids": [
+        "inc-scn-003-003",
+        "inc-scn-003-004",
+        "inc-scn-003-008"
+      ],
+      "expected_findings": [
+        "catalog-svc suffered a database connection string parsing failure due to a missing sslmode parameter for inventory-db.",
+        "api-gateway experienced requests returning 500 Internal Server Error because of a catalog-svc pool timeout.",
+        "orders-svc failed checkout transactions because the downstream dependency catalog-svc was unavailable."
+      ],
+      "expected_affected_services": [
+        "catalog-svc",
+        "api-gateway",
+        "orders-svc"
+      ],
+      "expected_constraints": {
+        "metadata_filters": {},
+        "start_time": "2026-12-02T03:20:00Z",
+        "end_time": "2026-12-02T03:30:00Z"
+      },
+      "expected_insufficient_evidence": false
+    },
+    {
+      "query_id": "q-009",
+      "scenario_id": "scn-003",
+      "relevant_record_ids": [
+        "inc-scn-003-001"
+      ],
+      "expected_findings": [
+        "The logs mention manifest version v4.12 for the deployment configuration sync notification.",
+        "The exact commit hash or git SHA used for the configuration push is not present in the available logs."
+      ],
+      "expected_affected_services": [],
+      "expected_constraints": {
+        "metadata_filters": {},
+        "start_time": null,
+        "end_time": null
+      },
+      "expected_insufficient_evidence": true
+    }
+  ]
+}

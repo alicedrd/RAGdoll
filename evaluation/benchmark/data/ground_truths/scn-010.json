@@ -1,0 +1,76 @@
+{
+  "schema_version": "1.0",
+  "scenario_id": "scn-010",
+  "review_status": "approved",
+  "review_notes": null,
+  "generation_metadata": {
+    "model": "gemini-2.5-flash",
+    "prompt_version": "v1.0",
+    "generated_at": "2026-12-26T19:56:11.395157Z",
+    "temperature": 0.1,
+    "stack_name": "acme-commerce",
+    "stack_version": "1.0.67"
+  },
+  "ground_truths": [
+    {
+      "query_id": "q-028",
+      "scenario_id": "scn-010",
+      "relevant_record_ids": [
+        "inc-scn-010-001",
+        "inc-scn-010-007"
+      ],
+      "expected_findings": [
+        "The periodic incremental metadata sync job between catalog-svc and search-indexer completed successfully with zero errors."
+      ],
+      "expected_affected_services": [],
+      "expected_constraints": {
+        "metadata_filters": {
+          "environment": "prod"
+        },
+        "start_time": "2026-12-25T19:41:00Z",
+        "end_time": "2026-12-25T19:56:00Z"
+      },
+      "expected_insufficient_evidence": false
+    },
+    {
+      "query_id": "q-029",
+      "scenario_id": "scn-010",
+      "relevant_record_ids": [
+        "inc-scn-010-006"
+      ],
+      "expected_findings": [
+        "The search-indexer reported a status code of 200 and a total processing time of 812 ms when processing request_id req-sync-774a."
+      ],
+      "expected_affected_services": [],
+      "expected_constraints": {
+        "metadata_filters": {
+          "request_id": "req-sync-774a"
+        },
+        "start_time": null,
+        "end_time": null
+      },
+      "expected_insufficient_evidence": false
+    },
+    {
+      "query_id": "q-030",
+      "scenario_id": "scn-010",
+      "relevant_record_ids": [
+        "inc-scn-010-001"
+      ],
+      "expected_findings": [
+        "The logs indicate that the periodic incremental metadata sync job is a scheduled job.",
+        "The available logs do not contain any information about which engineer triggered the job."
+      ],
+      "expected_affected_services": [],
+      "expected_constraints": {
+        "metadata_filters": {
+          "environment": "prod",
+          "job_id": "sync-incr-9921"
+        },
+        "start_time": null,
+        "end_time": null
+      },
+      "expected_insufficient_evidence": true
+    }
+  ]
+}

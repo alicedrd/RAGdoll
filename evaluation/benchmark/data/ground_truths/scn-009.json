@@ -1,0 +1,83 @@
+{
+  "schema_version": "1.0",
+  "scenario_id": "scn-009",
+  "review_status": "approved",
+  "review_notes": null,
+  "generation_metadata": {
+    "model": "gemini-2.5-flash",
+    "prompt_version": "v1.0",
+    "generated_at": "2026-12-26T19:56:09.756351Z",
+    "temperature": 0.1,
+    "stack_name": "acme-commerce",
+    "stack_version": "1.0.67"
+  },
+  "ground_truths": [
+    {
+      "query_id": "q-025",
+      "scenario_id": "scn-009",
+      "relevant_record_ids": [
+        "inc-scn-009-003"
+      ],
+      "expected_findings": [
+        "The inventory-db threw error code 53300 when it ran out of connection slots.",
+        "The error message stated that remaining connection slots were reserved for non-replication superuser connections with 100 active connections."
+      ],
+      "expected_affected_services": [
+        "inventory-db"
+      ],
+      "expected_constraints": {
+        "metadata_filters": {
+          "environment": "dev"
+        },
+        "start_time": "2026-12-31T19:08:00Z",
+        "end_time": "2026-12-31T20:08:00Z"
+      },
+      "expected_insufficient_evidence": false
+    },
+    {
+      "query_id": "q-026",
+      "scenario_id": "scn-009",
+      "relevant_record_ids": [
+        "inc-scn-009-003",
+        "inc-scn-009-005",
+        "inc-scn-009-007"
+      ],
+      "expected_findings": [
+        "inventory-db ran out of connection slots with error code 53300.",
+        "auth-api token validation health checks failed due to downstream exhaustion of inventory-db, returning status code 503.",
+        "api-gateway suffered upstream service timeout connecting to auth-api during the JWT validation hook, returning status code 504."
+      ],
+      "expected_affected_services": [
+        "inventory-db",
+        "auth-api",
+        "api-gateway"
+      ],
+      "expected_constraints": {
+        "metadata_filters": {},
+        "start_time": null,
+        "end_time": null
+      },
+      "expected_insufficient_evidence": false
+    },
+    {
+      "query_id": "q-027",
+      "scenario_id": "scn-009",
+      "relevant_record_ids": [
+        "inc-scn-009-011"
+      ],
+      "expected_findings": [
+        "Manual intervention was initiated on inventory-db to terminate idle backend processes and reset connection limits.",
+        "The available logs state that manual intervention was initiated but do not contain any information regarding which specific engineer authorized it."
+      ],
+      "expected_affected_services": [
+        "inventory-db"
+      ],
+      "expected_constraints": {
+        "metadata_filters": {},
+        "start_time": null,
+        "end_time": null
+      },
+      "expected_insufficient_evidence": true
+    }
+  ]
+}

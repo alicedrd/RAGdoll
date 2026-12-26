@@ -1,0 +1,82 @@
+{
+  "schema_version": "1.0",
+  "scenario_id": "scn-007",
+  "review_status": "approved",
+  "review_notes": null,
+  "generation_metadata": {
+    "model": "gemini-2.5-flash",
+    "prompt_version": "v1.0",
+    "generated_at": "2026-12-26T19:56:06.254310Z",
+    "temperature": 0.1,
+    "stack_name": "acme-commerce",
+    "stack_version": "1.0.67"
+  },
+  "ground_truths": [
+    {
+      "query_id": "q-019",
+      "scenario_id": "scn-007",
+      "relevant_record_ids": [
+        "inc-scn-007-001",
+        "inc-scn-007-002"
+      ],
+      "expected_findings": [
+        "The connection pool worker slot saturation on catalog-svc was triggered by search-indexer initiating a bulk document ingestion and semantic vector refresh batch with 150 concurrent threads."
+      ],
+      "expected_affected_services": [
+        "catalog-svc",
+        "search-indexer"
+      ],
+      "expected_constraints": {
+        "metadata_filters": {
+          "environment": "prod"
+        },
+        "start_time": "2026-12-07T08:24:00Z",
+        "end_time": "2026-12-07T08:39:00Z"
+      },
+      "expected_insufficient_evidence": false
+    },
+    {
+      "query_id": "q-020",
+      "scenario_id": "scn-007",
+      "relevant_record_ids": [
+        "inc-scn-007-001",
+        "inc-scn-007-004"
+      ],
+      "expected_findings": [
+        "Initial bulk document ingestion began at 2026-12-07T08:24:15Z.",
+        "Api-gateway encountered the first HTTP 504 Gateway Timeout error at 2026-12-07T08:27:45Z.",
+        "It took 3 minutes and 30 seconds for api-gateway to start throwing HTTP 504 errors after the initial bulk document ingestion began."
+      ],
+      "expected_affected_services": [
+        "api-gateway",
+        "search-indexer"
+      ],
+      "expected_constraints": {
+        "metadata_filters": {},
+        "start_time": null,
+        "end_time": null
+      },
+      "expected_insufficient_evidence": false
+    },
+    {
+      "query_id": "q-021",
+      "scenario_id": "scn-007",
+      "relevant_record_ids": [
+        "inc-scn-007-006"
+      ],
+      "expected_findings": [
+        "The logs indicate that search-indexer applied a dynamic rate limiter to background worker threads automatically.",
+        "The logs do not contain any information about a specific engineer approving or triggering the configuration change."
+      ],
+      "expected_affected_services": [
+        "search-indexer"
+      ],
+      "expected_constraints": {
+        "metadata_filters": {},
+        "start_time": null,
+        "end_time": null
+      },
+      "expected_insufficient_evidence": true
+    }
+  ]
+}

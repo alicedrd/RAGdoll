@@ -1,0 +1,91 @@
+{
+  "schema_version": "1.0",
+  "scenario_id": "scn-022",
+  "review_status": "approved",
+  "review_notes": null,
+  "generation_metadata": {
+    "model": "gemini-2.5-flash",
+    "prompt_version": "v1.0",
+    "generated_at": "2026-12-26T19:56:24.095486Z",
+    "temperature": 0.1,
+    "stack_name": "acme-commerce",
+    "stack_version": "1.0.67"
+  },
+  "ground_truths": [
+    {
+      "query_id": "q-049",
+      "scenario_id": "scn-022",
+      "relevant_record_ids": [
+        "inc-scn-022-003"
+      ],
+      "expected_findings": [
+        "An error involving sequential scan execution due to unindexed relational filters was logged.",
+        "The affected table name is inventory."
+      ],
+      "expected_affected_services": [
+        "inventory-db"
+      ],
+      "expected_constraints": {
+        "metadata_filters": {
+          "environment": "prod"
+        },
+        "start_time": null,
+        "end_time": null
+      },
+      "expected_insufficient_evidence": false
+    },
+    {
+      "query_id": "q-050",
+      "scenario_id": "scn-022",
+      "relevant_record_ids": [
+        "inc-scn-022-001",
+        "inc-scn-022-002",
+        "inc-scn-022-003",
+        "inc-scn-022-004",
+        "inc-scn-022-005",
+        "inc-scn-022-006",
+        "inc-scn-022-007",
+        "inc-scn-022-008"
+      ],
+      "expected_findings": [
+        "At 22:48:15 UTC, an incoming mobile traffic surge from the EU storefront was detected with active connections exceeding 15000/s.",
+        "At 22:50:30 UTC, high query latency was detected on catalog-svc for the availability endpoint.",
+        "At 22:53:12 UTC, inventory-db logged a sequential scan on the inventory table due to unindexed relational filters.",
+        "At 22:55:40 UTC, catalog-svc worker thread pool became saturated waiting for inventory-db.",
+        "At 22:57:05 UTC, api-gateway encountered an upstream timeout reaching catalog-svc, returning HTTP 504.",
+        "At 22:59:15 UTC, catalog-svc attempted to retry database connection pool acquisition.",
+        "At 23:01:20 UTC, inventory-db performance was restored after applying dynamic query hints and dropping heavy analytical filters.",
+        "At 23:02:45 UTC, api-gateway upstream latency normalized and HTTP 504 rates dropped to 0.0%."
+      ],
+      "expected_affected_services": [
+        "api-gateway",
+        "catalog-svc",
+        "inventory-db"
+      ],
+      "expected_constraints": {
+        "metadata_filters": {},
+        "start_time": "2026-12-10T22:48:00Z",
+        "end_time": "2026-12-10T23:03:00Z"
+      },
+      "expected_insufficient_evidence": false
+    },
+    {
+      "query_id": "q-051",
+      "scenario_id": "scn-022",
+      "relevant_record_ids": [
+        "inc-scn-022-007"
+      ],
+      "expected_findings": [
+        "The logs indicate that a dynamic query hint was applied and heavy analytical filters were dropped, restoring performance.",
+        "The available logs do not contain any information regarding which engineer authorized the dynamic query optimization."
+      ],
+      "expected_affected_services": [],
+      "expected_constraints": {
+        "metadata_filters": {},
+        "start_time": null,
+        "end_time": null
+      },
+      "expected_insufficient_evidence": true
+    }
+  ]
+}

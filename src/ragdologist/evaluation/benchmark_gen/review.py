@@ -12,10 +12,12 @@ import typer
 from pydantic import BaseModel, ValidationError
 
 from ragdologist.evaluation.benchmark_gen.io import (
+    load_all_ground_truths,
     load_all_incident_logs,
     load_all_queries,
     load_all_scenarios,
     load_stack_context,
+    save_ground_truths,
     save_incident_logs,
     save_queries,
     save_scenario,
@@ -27,7 +29,12 @@ from ragdologist.evaluation.benchmark_gen.models import (
     Scenario,
     ScenarioDraft,
     ScenarioGoldenQueries,
+    ScenarioGroundTruths,
     ScenarioIncidentLogs,
+)
+from ragdologist.evaluation.benchmark_gen.stages.generate_ground_truths import (
+    DEFAULT_GROUND_TRUTHS_DIR,
+    validate_ground_truths_records,
 )
 from ragdologist.evaluation.benchmark_gen.stages.generate_incident_logs import (
     DEFAULT_INCIDENT_LOGS_DIR,
@@ -444,6 +451,101 @@ def review_queries(
         update_review=_update_review,
         render=render_queries,
         save=lambda i: save_queries(i, queries_dir, overwrite=True),
+        validate=_validate_item,
+        status_filter=status_filter,
+        target_id=scenario_id,
+    )
+
+
+def render_ground_truths(item: ScenarioGroundTruths) -> str:
+    """Format a ScenarioGroundTruths batch cleanly for terminal review."""
+    meta = item.generation_metadata
+    lines = [
+        f"Scenario:    {item.scenario_id} | Ground truths: {len(item.ground_truths)}",
+        f"Generated:   model={meta.model}, prompt={meta.prompt_version}",
+        "---",
+    ]
+    for gt in item.ground_truths:
+        rids = ", ".join(gt.relevant_record_ids) or "none"
+        svcs = ", ".join(gt.expected_affected_services) or "none"
+        lines.append(
+            f"  [{gt.query_id}] insufficient_evidence={gt.expected_insufficient_evidence} | "
+            f"records=[{rids}] | services=[{svcs}]"
+        )
+        for fact in gt.expected_findings:
+            lines.append(f"      - {fact}")
+    if item.review_notes:
+        lines.append(f"Notes:       {item.review_notes}")
+    return "\n".join(lines)
+
+
+@review_app.command("ground-truths")
+def review_ground_truths(
+    ground_truths_dir: Annotated[
+        Path,
+        typer.Option("--dir", help="Directory containing Stage 5 ground truth JSON files."),
+    ] = DEFAULT_GROUND_TRUTHS_DIR,
+    scenarios_dir: Annotated[
+        Path,
+        typer.Option("--scenarios-dir", help="Directory containing Stage 1 scenario JSON files."),
+    ] = DEFAULT_SCENARIOS_DIR,
+    incident_logs_dir: Annotated[
+        Path,
+        typer.Option("--incident-logs-dir", help="Directory containing Stage 2 incident log JSON files."),
+    ] = DEFAULT_INCIDENT_LOGS_DIR,
+    queries_dir: Annotated[
+        Path,
+        typer.Option("--queries-dir", help="Directory containing Stage 4 query JSON files."),
+    ] = DEFAULT_QUERIES_DIR,
+    status: Annotated[
+        str,
+        typer.Option("--status", help="Filter by review status (pending/approved/rejected/skipped/all)."),
+    ] = ReviewStatus.PENDING.value,
+    scenario_id: Annotated[
+        str | None,
+        typer.Option("--id", help="Review ground truths for a single scenario ID (e.g., scn-001)."),
+    ] = None,
+) -> None:
+    """Review Stage 5 ground truths (grouped per scenario)."""
+    if status == "all":
+        status_filter: ReviewStatus | None = None
+    else:
+        try:
+            status_filter = ReviewStatus(status)
+        except ValueError as exc:
+            raise typer.BadParameter(
+                f"Invalid status '{status}'. Choose pending, approved, rejected, skipped, or all."
+            ) from exc
+
+    items = load_all_ground_truths(ground_truths_dir)
+    scenarios_by_id = {s.scenario_id: s for s in load_all_scenarios(scenarios_dir)}
+    logs_by_id = {l.scenario_id: l for l in load_all_incident_logs(incident_logs_dir)}
+    queries_by_id = {q.scenario_id: q for q in load_all_queries(queries_dir)}
+
+    def _validate_item(item: ScenarioGroundTruths) -> None:
+        sc = scenarios_by_id.get(item.scenario_id)
+        logs = logs_by_id.get(item.scenario_id)
+        qs = queries_by_id.get(item.scenario_id)
+        if sc is not None and logs is not None and qs is not None:
+            validate_ground_truths_records(item.ground_truths, sc, logs, qs)
+
+    def _update_review(
+        item: ScenarioGroundTruths, new_status: ReviewStatus, notes: str | None
+    ) -> ScenarioGroundTruths:
+        return item.model_copy(
+            update={
+                "review_status": new_status,
+                "review_notes": notes if notes is not None else item.review_notes,
+            }
+        )
+
+    run_review_loop(
+        items,
+        get_id=lambda i: i.scenario_id,
+        get_status=lambda i: i.review_status,
+        update_review=_update_review,
+        render=render_ground_truths,
+        save=lambda i: save_ground_truths(i, ground_truths_dir, overwrite=True),
         validate=_validate_item,
         status_filter=status_filter,
         target_id=scenario_id,

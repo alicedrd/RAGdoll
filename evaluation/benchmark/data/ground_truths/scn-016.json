@@ -1,0 +1,81 @@
+{
+  "schema_version": "1.0",
+  "scenario_id": "scn-016",
+  "review_status": "approved",
+  "review_notes": null,
+  "generation_metadata": {
+    "model": "gemini-2.5-flash",
+    "prompt_version": "v1.0",
+    "generated_at": "2026-12-26T19:56:18.564338Z",
+    "temperature": 0.1,
+    "stack_name": "acme-commerce",
+    "stack_version": "1.0.67"
+  },
+  "ground_truths": [
+    {
+      "query_id": "q-040",
+      "scenario_id": "scn-016",
+      "relevant_record_ids": [
+        "inc-scn-016-003",
+        "inc-scn-016-004"
+      ],
+      "expected_findings": [
+        "Worker processes crashed due to an unhandled KeyError: 'deferred_metadata' while parsing response from payment-gateway.",
+        "The exception led to uncaught exceptions causing worker process pid=4921 to crash and exit with status 1."
+      ],
+      "expected_affected_services": [
+        "orders-svc"
+      ],
+      "expected_constraints": {
+        "metadata_filters": {
+          "service": "orders-svc",
+          "environment": "prod"
+        },
+        "start_time": null,
+        "end_time": null
+      },
+      "expected_insufficient_evidence": false
+    },
+    {
+      "query_id": "q-041",
+      "scenario_id": "scn-016",
+      "relevant_record_ids": [
+        "inc-scn-016-003"
+      ],
+      "expected_findings": [
+        "The exact exception thrown was KeyError: 'deferred_metadata' while parsing response from payment-gateway."
+      ],
+      "expected_affected_services": [
+        "orders-svc",
+        "payment-gateway"
+      ],
+      "expected_constraints": {
+        "metadata_filters": {},
+        "start_time": "2026-12-02T10:42:00Z",
+        "end_time": "2026-12-02T10:43:00Z"
+      },
+      "expected_insufficient_evidence": false
+    },
+    {
+      "query_id": "q-042",
+      "scenario_id": "scn-016",
+      "relevant_record_ids": [
+        "inc-scn-016-007"
+      ],
+      "expected_findings": [
+        "Hotfix version v1.4.2 and deployment ID dep_9981 were deployed to gracefully handle missing deferred payload fields."
+      ],
+      "expected_affected_services": [
+        "orders-svc"
+      ],
+      "expected_constraints": {
+        "metadata_filters": {
+          "environment": "prod"
+        },
+        "start_time": null,
+        "end_time": null
+      },
+      "expected_insufficient_evidence": false
+    }
+  ]
+}

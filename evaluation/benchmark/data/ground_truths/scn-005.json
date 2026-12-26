@@ -1,0 +1,83 @@
+{
+  "schema_version": "1.0",
+  "scenario_id": "scn-005",
+  "review_status": "approved",
+  "review_notes": null,
+  "generation_metadata": {
+    "model": "gemini-2.5-flash",
+    "prompt_version": "v1.0",
+    "generated_at": "2026-12-26T19:52:00.958648Z",
+    "temperature": 0.1,
+    "stack_name": "acme-commerce",
+    "stack_version": "1.0.67"
+  },
+  "ground_truths": [
+    {
+      "query_id": "q-013",
+      "scenario_id": "scn-005",
+      "relevant_record_ids": [
+        "inc-scn-005-001",
+        "inc-scn-005-008",
+        "inc-scn-005-010",
+        "inc-scn-005-011"
+      ],
+      "expected_findings": [
+        "The nightly batch synchronization window ran normally under staging environment.",
+        "No errors or disruptions occurred during the synchronization, with the bulk synchronization stream successfully consumed and cache rebuild completed without errors."
+      ],
+      "expected_affected_services": [],
+      "expected_constraints": {
+        "metadata_filters": {
+          "environment": "staging"
+        },
+        "start_time": "2026-12-12T03:29:00Z",
+        "end_time": "2026-12-12T03:59:00Z"
+      },
+      "expected_insufficient_evidence": false
+    },
+    {
+      "query_id": "q-014",
+      "scenario_id": "scn-005",
+      "relevant_record_ids": [
+        "inc-scn-005-008"
+      ],
+      "expected_findings": [
+        "The bulk synchronization stream identified by batch_id batch-20261212-0330 was successfully consumed by all registered clients with status completed."
+      ],
+      "expected_affected_services": [],
+      "expected_constraints": {
+        "metadata_filters": {
+          "batch_id": "batch-20261212-0330"
+        },
+        "start_time": null,
+        "end_time": null
+      },
+      "expected_insufficient_evidence": false
+    },
+    {
+      "query_id": "q-015",
+      "scenario_id": "scn-005",
+      "relevant_record_ids": [
+        "inc-scn-005-002",
+        "inc-scn-005-003",
+        "inc-scn-005-004",
+        "inc-scn-005-006",
+        "inc-scn-005-007",
+        "inc-scn-005-009",
+        "inc-scn-005-011"
+      ],
+      "expected_findings": [
+        "search-indexer polled the catalog-svc endpoint for full-text and vector field updates and processed vector re-indexing chunks.",
+        "recommendation-svc fetched fresh item details from catalog-svc to recalculate user affinities and updated recommendation cache layers.",
+        "Both services successfully completed their data ingestion and index flushing or cache rebuild routines following catalog-svc's export."
+      ],
+      "expected_affected_services": [],
+      "expected_constraints": {
+        "metadata_filters": {},
+        "start_time": "2026-12-12T03:29:00Z",
+        "end_time": "2026-12-12T03:59:00Z"
+      },
+      "expected_insufficient_evidence": false
+    }
+  ]
+}

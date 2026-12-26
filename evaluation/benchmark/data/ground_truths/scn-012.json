@@ -1,0 +1,92 @@
+{
+  "schema_version": "1.0",
+  "scenario_id": "scn-012",
+  "review_status": "approved",
+  "review_notes": null,
+  "generation_metadata": {
+    "model": "gemini-2.5-flash",
+    "prompt_version": "v1.0",
+    "generated_at": "2026-12-26T19:56:13.344525Z",
+    "temperature": 0.1,
+    "stack_name": "acme-commerce",
+    "stack_version": "1.0.67"
+  },
+  "ground_truths": [
+    {
+      "query_id": "q-031",
+      "scenario_id": "scn-012",
+      "relevant_record_ids": [
+        "inc-scn-012-001",
+        "inc-scn-012-002",
+        "inc-scn-012-003"
+      ],
+      "expected_findings": [
+        "A scheduled bulk analytics ingestion and KPI aggregation batch job (batch_analytics_9912, batch size 50000) was initiated by analytics-svc.",
+        "The active PostgreSQL connection pool utilization on inventory-db reached 92 percent capacity.",
+        "analytics-svc encountered a database connection acquisition timeout while running bulk inventory aggregation queries against inventory-db."
+      ],
+      "expected_affected_services": [
+        "analytics-svc",
+        "inventory-db"
+      ],
+      "expected_constraints": {
+        "metadata_filters": {
+          "environment": "dev"
+        },
+        "start_time": "2026-12-04T00:00:00Z",
+        "end_time": "2026-12-04T23:59:59Z"
+      },
+      "expected_insufficient_evidence": false
+    },
+    {
+      "query_id": "q-032",
+      "scenario_id": "scn-012",
+      "relevant_record_ids": [
+        "inc-scn-012-003",
+        "inc-scn-012-004",
+        "inc-scn-012-005",
+        "inc-scn-012-006",
+        "inc-scn-012-007",
+        "inc-scn-012-008"
+      ],
+      "expected_findings": [
+        "Heavy queries from analytics-svc caused connection timeouts and lock contention on inventory-db.",
+        "recommendation-svc experienced a worker thread pool queue depth spike due to slow upstream dependency responses, eventually exceeding thread blocking limits during synchronous cache miss fallback queries blocked on inventory-db locks.",
+        "orders-svc exhausted its HTTP client connection pool while attempting synchronization with inventory-db and recommendation-svc.",
+        "api-gateway suffered upstream service timeouts (504 Gateway Timeouts) while routing requests for the orders checkout flow and across multiple route endpoints."
+      ],
+      "expected_affected_services": [
+        "inventory-db",
+        "recommendation-svc",
+        "orders-svc",
+        "api-gateway"
+      ],
+      "expected_constraints": {
+        "metadata_filters": {},
+        "start_time": null,
+        "end_time": null
+      },
+      "expected_insufficient_evidence": false
+    },
+    {
+      "query_id": "q-033",
+      "scenario_id": "scn-012",
+      "relevant_record_ids": [
+        "inc-scn-012-001"
+      ],
+      "expected_findings": [
+        "The logs indicate that the bulk analytics ingestion batch job was initiated as a scheduled batch job (job_id: batch_analytics_9912).",
+        "The logs do not contain any information regarding a specific user or deployment engineer who triggered the job."
+      ],
+      "expected_affected_services": [
+        "analytics-svc"
+      ],
+      "expected_constraints": {
+        "metadata_filters": {},
+        "start_time": null,
+        "end_time": null
+      },
+      "expected_insufficient_evidence": true
+    }
+  ]
+}

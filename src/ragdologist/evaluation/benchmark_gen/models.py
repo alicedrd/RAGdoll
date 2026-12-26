@@ -10,6 +10,7 @@ SCENARIO_SCHEMA_VERSION = "1.0"
 INCIDENT_LOGS_SCHEMA_VERSION = "1.0"
 BACKGROUND_LOGS_SCHEMA_VERSION = "1.0"
 QUERIES_SCHEMA_VERSION = "1.0"
+GROUND_TRUTHS_SCHEMA_VERSION = "1.0"
 
 
 class ReviewStatus(StrEnum):
@@ -276,3 +277,63 @@ class ScenarioGoldenQueries(BaseModel):
     review_notes: str | None = None
     generation_metadata: GenerationMetadata
     queries: list[GoldenQueryRecord] = Field(..., min_length=1)
+
+
+class ExpectedConstraintsDraft(BaseModel):
+    """Explicit temporal and metadata filters implied by a question (Gemini-safe)."""
+
+    metadata_filters: list[LogMetadataEntry] = Field(default_factory=list)
+    start_time: datetime | None = None
+    end_time: datetime | None = None
+
+
+class ExpectedConstraints(BaseModel):
+    """Persisted expected temporal and metadata constraints for a query."""
+
+    metadata_filters: dict[str, JsonValue] = Field(default_factory=dict)
+    start_time: datetime | None = None
+    end_time: datetime | None = None
+
+
+class GroundTruthDraft(BaseModel):
+    """Ground truth annotation proposed by the LLM for one golden query."""
+
+    query_id: str = Field(..., pattern=r"^q-\d{3,}$")
+    relevant_record_ids: list[str] = Field(default_factory=list)
+    expected_findings: list[str] = Field(..., min_length=1)
+    expected_affected_services: list[str] = Field(default_factory=list)
+    expected_constraints: ExpectedConstraintsDraft = Field(
+        default_factory=ExpectedConstraintsDraft
+    )
+    expected_insufficient_evidence: bool
+
+
+class GroundTruthBatchDraft(BaseModel):
+    """Batch of ground truth proposals for all queries of a single scenario."""
+
+    ground_truths: list[GroundTruthDraft] = Field(..., min_length=1)
+
+
+class GroundTruthRecord(BaseModel):
+    """Persisted Stage 5 ground truth annotation (uses expected_findings list, no ground_truth str)."""
+
+    query_id: str = Field(..., pattern=r"^q-\d{3,}$")
+    scenario_id: str = Field(..., pattern=r"^scn-\d{3,}$")
+    relevant_record_ids: list[str] = Field(default_factory=list)
+    expected_findings: list[str] = Field(..., min_length=1)
+    expected_affected_services: list[str] = Field(default_factory=list)
+    expected_constraints: ExpectedConstraints = Field(
+        default_factory=ExpectedConstraints
+    )
+    expected_insufficient_evidence: bool
+
+
+class ScenarioGroundTruths(BaseModel):
+    """Persisted Stage 5 working artifact (one JSON file per scenario)."""
+
+    schema_version: str = GROUND_TRUTHS_SCHEMA_VERSION
+    scenario_id: str = Field(..., pattern=r"^scn-\d{3,}$")
+    review_status: ReviewStatus = ReviewStatus.PENDING
+    review_notes: str | None = None
+    generation_metadata: GenerationMetadata
+    ground_truths: list[GroundTruthRecord] = Field(..., min_length=1)
