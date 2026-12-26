@@ -8,7 +8,7 @@ test:
 	uv run pytest -vv tests/
 
 synthetic_logs:
-	uv run python -m evaluation.generate_eval_logs \
+	uv run python -m ragdologist.evaluation.generate_eval_logs \
 	--incidents evaluation/datasets/synthetic_logs/incidents.jsonl \
 	--golden evaluation/datasets/synthetic_logs/golden_dataset.json \
 	--hard-negatives evaluation/datasets/synthetic_logs/hard_negatives_template.json \
@@ -18,13 +18,13 @@ synthetic_logs:
 	--seed 42
 
 eval_retrieval:
-	uv run python -m evaluation.evaluate_logs_retrieval \
+	uv run python -m ragdologist.evaluation.evaluate_logs_retrieval \
 	--corpus evaluation/datasets/synthetic_logs/corpus.jsonl \
 	--golden evaluation/datasets/synthetic_logs/golden_dataset_retrieval.json \
 	--output evaluation/results/retrieval.json
 
 eval_golden:
-	uv run python -m evaluation.evaluate_queries_from_golden \
+	uv run python -m ragdologist.evaluation.evaluate_queries_from_golden \
 	--corpus evaluation/datasets/synthetic_logs/corpus.jsonl \
 	--golden evaluation/datasets/synthetic_logs/golden_dataset_diagnosis.json \
 	--output evaluation/results/diagnosis_golden.json \

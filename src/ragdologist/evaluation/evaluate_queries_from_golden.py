@@ -17,7 +17,7 @@ from tenacity import (
     wait_exponential,
 )
 
-from evaluation.eval_utils import (
+from ragdologist.evaluation.eval_utils import (
     aggregate_by_tag,
     load_golden_dataset,
     mean_optional,
@@ -25,7 +25,7 @@ from evaluation.eval_utils import (
     rate_optional,
     save_json_report,
 )
-from evaluation.ragas.evaluator_llm import get_evaluator_llm
+from ragdologist.evaluation.ragas.evaluator_llm import get_evaluator_llm
 from ragdologist.core.config import get_settings
 from ragdologist.core.exceptions import (
     MissingSettingsError,
@@ -34,7 +34,7 @@ from ragdologist.core.exceptions import (
 )
 from ragdologist.models.api.diagnosis import DiagnosisConfidence
 from ragdologist.models.api.search import SearchResElement
-from evaluation.models.diagnosis_eval_result import DiagnosisEvalResult
+from ragdologist.evaluation.models.diagnosis_eval_result import DiagnosisEvalResult
 from ragdologist.models.registry.fts_record import FTSTableName
 from ragdologist.services.generator_llm import get_generator
 from ragdologist.services.generator_llm.retry_policy import global_retry_policy

@@ -1,16 +1,18 @@
-import argparse
 import logging
 from collections.abc import Sequence
 from pathlib import Path
+from typing import Annotated
 
-from evaluation.benchmark.io import (
+import typer
+
+from ragdologist.evaluation.benchmark_gen.io import (
     format_scenario_id,
     load_all_scenarios,
     load_stack_context,
     next_scenario_number,
     save_scenario,
 )
-from evaluation.benchmark.models import (
+from ragdologist.evaluation.benchmark_gen.models import (
     GenerationMetadata,
     ReviewStatus,
     Scenario,
@@ -19,7 +21,7 @@ from evaluation.benchmark.models import (
     ScenarioDraft,
     StackContext,
 )
-from evaluation.benchmark.prompts.scenario_prompts import (
+from ragdologist.evaluation.benchmark_gen.prompts.scenario_prompts import (
     PROMPT_VERSION,
     build_scenario_context,
 )
@@ -151,86 +153,54 @@ def generate_scenarios(
     return saved_paths
 
 
-def parse_args() -> argparse.Namespace:
-    parser = argparse.ArgumentParser(
-        description="Stage 1: Generate structured synthetic benchmark scenarios via LLM."
-    )
-    parser.add_argument(
-        "--count",
-        type=int,
-        default=5,
-        help="Number of scenarios to generate (default: 5).",
-    )
-    parser.add_argument(
-        "--output-dir",
-        type=Path,
-        default=DEFAULT_SCENARIOS_DIR,
-        help=f"Directory for scenario JSON files (default: {DEFAULT_SCENARIOS_DIR}).",
-    )
-    parser.add_argument(
-        "--stack",
-        type=Path,
-        default=DEFAULT_STACK_PATH,
-        help=f"Path to shared stack context JSON (default: {DEFAULT_STACK_PATH}).",
-    )
-    parser.add_argument(
-        "--categories",
-        nargs="+",
-        choices=[c.value for c in ScenarioCategory],
-        default=None,
-        help="Optional subset of scenario categories to cycle through.",
-    )
-    parser.add_argument(
-        "--complexities",
-        nargs="+",
-        choices=[c.value for c in ScenarioComplexity],
-        default=None,
-        help="Optional subset of complexity levels to cycle through.",
-    )
-    parser.add_argument(
-        "--environments",
-        nargs="+",
-        default=None,
-        help="Optional list of environments to cycle through.",
-    )
-    return parser.parse_args()
-
-
-def main() -> None:
+def run(
+    count: Annotated[
+        int,
+        typer.Option("--count", "-n", min=1, help="Number of scenarios to generate."),
+    ] = 5,
+    output_dir: Annotated[
+        Path,
+        typer.Option("--output-dir", help="Directory for scenario JSON files."),
+    ] = DEFAULT_SCENARIOS_DIR,
+    stack_path: Annotated[
+        Path,
+        typer.Option("--stack", help="Path to shared stack context JSON."),
+    ] = DEFAULT_STACK_PATH,
+    categories: Annotated[
+        list[ScenarioCategory] | None,
+        typer.Option("--category", "-c", help="Scenario category to cycle through (repeatable)."),
+    ] = None,
+    complexities: Annotated[
+        list[ScenarioComplexity] | None,
+        typer.Option("--complexity", help="Scenario complexity level to cycle through (repeatable)."),
+    ] = None,
+    environments: Annotated[
+        list[str] | None,
+        typer.Option("--env", "-e", help="Environment to cycle through (repeatable)."),
+    ] = None,
+) -> None:
+    """Stage 1: Generate structured synthetic benchmark scenarios via LLM."""
     logging.basicConfig(level=logging.INFO)
-    args = parse_args()
 
     settings = get_settings()
     llm_config = settings.rag_llm
     generator = get_generator(llm_config)
-    stack = load_stack_context(args.stack)
-
-    categories = (
-        [ScenarioCategory(c) for c in args.categories]
-        if args.categories
-        else DEFAULT_CATEGORIES
-    )
-    complexities = (
-        [ScenarioComplexity(c) for c in args.complexities]
-        if args.complexities
-        else DEFAULT_COMPLEXITIES
-    )
-    environments = args.environments if args.environments else stack.environments
+    stack = load_stack_context(stack_path)
 
     saved = generate_scenarios(
         generator,
         stack=stack,
-        count=args.count,
-        output_dir=args.output_dir,
-        categories=categories,
-        complexities=complexities,
-        environments=environments,
+        count=count,
+        output_dir=output_dir,
+        categories=categories if categories else DEFAULT_CATEGORIES,
+        complexities=complexities if complexities else DEFAULT_COMPLEXITIES,
+        environments=environments if environments else stack.environments,
         temperature=llm_config.temperature,
     )
-    print(f"Generated {len(saved)} scenario(s):")
+    typer.echo(f"Generated {len(saved)} scenario(s):")
     for path in saved:
-        print(f"  - {path}")
+        typer.echo(f"  - {path}")
 
 
 if __name__ == "__main__":
-    main()
+    typer.run(run)

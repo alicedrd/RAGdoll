@@ -2,8 +2,9 @@ from pathlib import Path
 from unittest.mock import MagicMock
 
 import pytest
+from typer.testing import CliRunner
 
-from evaluation.benchmark.io import (
+from ragdologist.evaluation.benchmark_gen.io import (
     BenchmarkIOError,
     format_scenario_id,
     load_all_scenarios,
@@ -12,7 +13,8 @@ from evaluation.benchmark.io import (
     next_scenario_number,
     save_scenario,
 )
-from evaluation.benchmark.models import (
+from ragdologist.cli import app as root_app
+from ragdologist.evaluation.benchmark_gen.models import (
     ReviewStatus,
     Scenario,
     ScenarioCategory,
@@ -20,8 +22,8 @@ from evaluation.benchmark.models import (
     ScenarioDraft,
     StackContext,
 )
-from evaluation.benchmark.prompts.scenario_prompts import PROMPT_VERSION
-from evaluation.benchmark.stages.generate_scenarios import (
+from ragdologist.evaluation.benchmark_gen.prompts.scenario_prompts import PROMPT_VERSION
+from ragdologist.evaluation.benchmark_gen.stages.generate_scenarios import (
     DEFAULT_STACK_PATH,
     generate_scenario,
     generate_scenarios,
@@ -221,3 +223,12 @@ def test_save_scenario_refuses_overwrite_by_default(tmp_path: Path, stack: Stack
     save_scenario(scenario, tmp_path)
     with pytest.raises(BenchmarkIOError, match="already exists"):
         save_scenario(scenario, tmp_path)
+
+
+def test_cli_generate_scenarios_help():
+    runner = CliRunner()
+    result = runner.invoke(root_app, ["eval", "generate", "scenarios", "--help"])
+    assert result.exit_code == 0
+    assert "--count" in result.output
+    assert "--stack" in result.output
+    assert "--category" in result.output

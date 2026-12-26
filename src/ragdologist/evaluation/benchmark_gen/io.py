@@ -2,7 +2,7 @@ import json
 import re
 from pathlib import Path
 
-from evaluation.benchmark.models import Scenario, StackContext
+from ragdologist.evaluation.benchmark_gen.models import Scenario, StackContext
 
 _SCENARIO_ID_RE = re.compile(r"^scn-(\d+)$")
 

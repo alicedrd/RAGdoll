@@ -4,14 +4,14 @@ from dataclasses import asdict, dataclass
 from pathlib import Path
 from statistics import mean
 
-from evaluation.eval_utils import (
+from ragdologist.evaluation.eval_utils import (
     aggregate_by_tag,
     load_golden_dataset,
     save_json_report,
     temp_retrievers_with_corpus,
 )
-from evaluation.models.golden_logs_query import GoldenLogsQuery
-from evaluation.models.retrieval_eval_result import RetrievalEvalResult
+from ragdologist.evaluation.models.golden_logs_query import GoldenLogsQuery
+from ragdologist.evaluation.models.retrieval_eval_result import RetrievalEvalResult
 from ragdologist.services.retriever.base_retriever import BaseRetriever
 from ragdologist.types import DocumentType
 

@@ -1,4 +1,4 @@
-from evaluation.benchmark.models import ScenarioCategory, ScenarioComplexity, StackContext
+from ragdologist.evaluation.benchmark_gen.models import ScenarioCategory, ScenarioComplexity, StackContext
 from ragdologist.models.api.llm_context import BuiltContext
 
 PROMPT_VERSION = "v1.1"
