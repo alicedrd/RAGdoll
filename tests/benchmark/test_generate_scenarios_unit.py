@@ -98,6 +98,7 @@ def test_generate_scenario_attaches_metadata_and_pending_status(stack: StackCont
     assert scenario.generation_metadata.stack_name == stack.name
     assert scenario.generation_metadata.stack_version == stack.version
     assert scenario.title == draft.title
+    assert gen.generate_structured.call_args.kwargs["temperature"] == 0.2
 
 
 def test_generate_scenario_rejects_unknown_service(stack: StackContext):

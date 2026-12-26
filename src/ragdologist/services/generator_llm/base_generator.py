@@ -43,6 +43,8 @@ class BaseGenerator(ABC):
         self,
         context: BuiltContext,
         response_schema: type[TModel],
+        *,
+        temperature: float | None = None,
     ) -> TModel:
         pass
 

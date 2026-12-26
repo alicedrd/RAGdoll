@@ -60,17 +60,19 @@ class GenerationMetadata(BaseModel):
 class ScenarioDraft(BaseModel):
     """Structured output schema proposed by the LLM during Stage 1."""
 
-    title: str = Field(..., min_length=5, max_length=160)
-    description: str = Field(..., min_length=20)
     category: ScenarioCategory
     complexity: ScenarioComplexity
     environment: str = Field(..., min_length=1)
     services: list[str] = Field(..., min_length=1)
     incident_context: str = Field(..., min_length=10)
+    description: str = Field(..., min_length=20)
     expected_behavior: str = Field(..., min_length=10)
     temporal_pattern: str = Field(..., min_length=5)
     has_recovery: bool
     is_incident: bool
+    # Generated last so the title summarizes the grounded services & context
+    # instead of committing to an ungrounded name/exception up front.
+    title: str = Field(..., min_length=5, max_length=160)
 
 
 class Scenario(ScenarioDraft):

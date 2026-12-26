@@ -125,10 +125,11 @@ class GeminiGenerator(BaseGenerator):
         self,
         context: BuiltContext,
         response_schema: type[BaseModel] | None = None,
+        temperature: float | None = None,
     ) -> str:
         config = genai.types.GenerateContentConfig(
             system_instruction=context.system_prompt,
-            temperature=self._TEMPERATURE,
+            temperature=self._TEMPERATURE if temperature is None else temperature,
             automatic_function_calling=genai.types.AutomaticFunctionCallingConfig(disable=True),
             **(
                 {"response_mime_type": "application/json", "response_schema": response_schema}
@@ -156,8 +157,14 @@ class GeminiGenerator(BaseGenerator):
         self,
         context: BuiltContext,
         response_schema: type[TModel],
+        *,
+        temperature: float | None = None,
     ) -> TModel:
-        raw = self._send_and_expect_text(context, response_schema=response_schema)
+        raw = self._send_and_expect_text(
+            context,
+            response_schema=response_schema,
+            temperature=temperature,
+        )
         try:
             return response_schema.model_validate_json(raw)
         except ValidationError as e:

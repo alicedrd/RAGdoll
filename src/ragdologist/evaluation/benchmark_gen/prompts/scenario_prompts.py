@@ -1,7 +1,7 @@
 from ragdologist.evaluation.benchmark_gen.models import ScenarioCategory, ScenarioComplexity, StackContext
 from ragdologist.models.api.llm_context import BuiltContext
 
-PROMPT_VERSION = "v1.1"
+PROMPT_VERSION = "v1.2"
 
 SYSTEM_PROMPT = """You are a senior Site Reliability Engineer (SRE) designing realistic technical scenarios for an incident investigation benchmark.
 
@@ -13,6 +13,7 @@ Rules:
 - Keep the scenario self-contained and internally consistent: timeline, root cause or normal behavior, affected services, and expected behavior must agree.
 - For normal_operation scenarios, set is_incident=false and describe benign, realistic operational activity (e.g., routine rotation, healthy retry, harmless warning, maintenance job) that does NOT represent an actual incident.
 - For incident scenarios, set is_incident=true and clearly describe initial symptoms, progression, retries or propagation, and whether recovery occurred.
+- Do not invent absolute dates or clock times (e.g., "14:22 UTC", "2026-12-18") anywhere in the scenario. In `temporal_pattern` and `incident_context`, describe only relative timing, phase progression, and approximate durations (e.g., "sudden onset after deploy, sustained errors for ~15 minutes, gradual recovery over 5 minutes").
 - Do not copy generic textbook definitions; write grounded, specific engineering context.
 """
 

@@ -32,6 +32,7 @@ logger = logging.getLogger(__name__)
 
 DEFAULT_SCENARIOS_DIR = Path("evaluation/benchmark/data/scenarios")
 DEFAULT_STACK_PATH = Path("evaluation/benchmark/config/stack_context.json")
+DEFAULT_SCENARIO_TEMPERATURE = 0.8
 DEFAULT_ENVIRONMENTS: tuple[str, ...] = ("prod", "prod", "staging", "dev")
 DEFAULT_CATEGORIES: tuple[ScenarioCategory, ...] = tuple(ScenarioCategory)
 DEFAULT_COMPLEXITIES: tuple[ScenarioComplexity, ...] = tuple(ScenarioComplexity)
@@ -78,7 +79,11 @@ def generate_scenario(
         environment=environment,
         existing_titles=existing_titles,
     )
-    draft = generator.generate_structured(context, ScenarioDraft)
+    draft = generator.generate_structured(
+        context,
+        ScenarioDraft,
+        temperature=temperature,
+    )
     _validate_draft_consistency(draft, stack)
 
     metadata = GenerationMetadata(
@@ -178,6 +183,16 @@ def run(
         list[str] | None,
         typer.Option("--env", "-e", help="Environment to cycle through (repeatable)."),
     ] = None,
+    temperature: Annotated[
+        float,
+        typer.Option(
+            "--temperature",
+            "-t",
+            min=0.0,
+            max=2.0,
+            help="Sampling temperature override for creative scenario generation.",
+        ),
+    ] = DEFAULT_SCENARIO_TEMPERATURE,
 ) -> None:
     """Stage 1: Generate structured synthetic benchmark scenarios via LLM."""
     logging.basicConfig(level=logging.INFO)
@@ -195,7 +210,7 @@ def run(
         categories=categories if categories else DEFAULT_CATEGORIES,
         complexities=complexities if complexities else DEFAULT_COMPLEXITIES,
         environments=environments if environments else stack.environments,
-        temperature=llm_config.temperature,
+        temperature=temperature,
     )
     typer.echo(f"Generated {len(saved)} scenario(s):")
     for path in saved:
