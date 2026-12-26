@@ -34,6 +34,7 @@ from ragdologist.evaluation.benchmark_gen.stages.generate_incident_logs import (
 from ragdologist.evaluation.benchmark_gen.stages.generate_scenarios import (
     DEFAULT_SCENARIOS_DIR,
 )
+from ragdologist.evaluation.progress import configure_rich_logging, make_progress
 from ragdologist.services.generator_llm import BaseGenerator, get_generator
 
 logger = logging.getLogger(__name__)
@@ -148,6 +149,7 @@ def generate_queries_batch(
     per_scenario: int = DEFAULT_PER_SCENARIO,
     temperature: float | None = DEFAULT_QUERY_TEMPERATURE,
     overwrite: bool = False,
+    show_progress: bool = False,
 ) -> list[Path]:
     """Generate golden queries for approved scenarios with approved incident logs."""
     approved_scenarios = {
@@ -173,20 +175,30 @@ def generate_queries_batch(
 
     next_num = next_query_number(output_dir)
     saved_paths: list[Path] = []
-    for sid in candidates:
-        logger.info("Generating %d golden queries for %s", per_scenario, sid)
-        result = generate_queries_for_scenario(
-            generator,
-            scenario=approved_scenarios[sid],
-            incident_logs=approved_logs[sid],
-            start_query_num=next_num,
-            per_scenario=per_scenario,
-            temperature=temperature,
-        )
-        next_num += len(result.queries)
-        path = save_queries(result, output_dir, overwrite=overwrite)
-        saved_paths.append(path)
-        logger.info("Saved %d queries for %s -> %s", len(result.queries), sid, path)
+    progress = make_progress() if (show_progress and candidates) else None
+    if progress is not None:
+        progress.start()
+        task_id = progress.add_task("Generating queries", total=len(candidates))
+    try:
+        for sid in candidates:
+            logger.info("Generating %d golden queries for %s", per_scenario, sid)
+            result = generate_queries_for_scenario(
+                generator,
+                scenario=approved_scenarios[sid],
+                incident_logs=approved_logs[sid],
+                start_query_num=next_num,
+                per_scenario=per_scenario,
+                temperature=temperature,
+            )
+            next_num += len(result.queries)
+            path = save_queries(result, output_dir, overwrite=overwrite)
+            saved_paths.append(path)
+            logger.info("Saved %d queries for %s -> %s", len(result.queries), sid, path)
+            if progress is not None:
+                progress.update(task_id, advance=1, description=f"Queries ({sid})")
+    finally:
+        if progress is not None:
+            progress.stop()
     return saved_paths
 
 
@@ -225,7 +237,7 @@ def run(
     ] = False,
 ) -> None:
     """Stage 4: Generate diverse golden investigation queries from approved scenarios and logs."""
-    logging.basicConfig(level=logging.INFO)
+    configure_rich_logging()
 
     settings = get_settings()
     generator = get_generator(settings.rag_llm)
@@ -240,6 +252,7 @@ def run(
         per_scenario=per_scenario,
         temperature=temperature,
         overwrite=overwrite,
+        show_progress=True,
     )
     if not saved:
         typer.echo("No eligible approved scenario/log pairs found for query generation.")

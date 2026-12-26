@@ -38,6 +38,7 @@ from ragdologist.evaluation.benchmark_gen.stages.generate_queries import (
 from ragdologist.evaluation.benchmark_gen.stages.generate_scenarios import (
     DEFAULT_SCENARIOS_DIR,
 )
+from ragdologist.evaluation.progress import configure_rich_logging, make_progress
 from ragdologist.services.generator_llm import BaseGenerator, get_generator
 from ragdologist.services.parser.logs.log_event_normalize import normalize_timestamp
 
@@ -183,6 +184,7 @@ def generate_ground_truths_batch(
     count: int | None = None,
     temperature: float | None = DEFAULT_GROUND_TRUTH_TEMPERATURE,
     overwrite: bool = False,
+    show_progress: bool = False,
 ) -> list[Path]:
     """Generate ground truths for approved (scenario, incident_logs, queries) triples."""
     approved_scenarios = {
@@ -214,23 +216,35 @@ def generate_ground_truths_batch(
         candidates = candidates[:count]
 
     saved_paths: list[Path] = []
-    for sid in candidates:
-        logger.info("Generating ground truths for %s", sid)
-        result = generate_ground_truths_for_scenario(
-            generator,
-            scenario=approved_scenarios[sid],
-            incident_logs=approved_logs[sid],
-            queries=approved_queries[sid],
-            temperature=temperature,
-        )
-        path = save_ground_truths(result, output_dir, overwrite=overwrite)
-        saved_paths.append(path)
-        logger.info(
-            "Saved %d ground truth(s) for %s -> %s",
-            len(result.ground_truths),
-            sid,
-            path,
-        )
+    progress = make_progress() if (show_progress and candidates) else None
+    if progress is not None:
+        progress.start()
+        task_id = progress.add_task("Generating ground truths", total=len(candidates))
+    try:
+        for sid in candidates:
+            logger.info("Generating ground truths for %s", sid)
+            result = generate_ground_truths_for_scenario(
+                generator,
+                scenario=approved_scenarios[sid],
+                incident_logs=approved_logs[sid],
+                queries=approved_queries[sid],
+                temperature=temperature,
+            )
+            path = save_ground_truths(result, output_dir, overwrite=overwrite)
+            saved_paths.append(path)
+            logger.info(
+                "Saved %d ground truth(s) for %s -> %s",
+                len(result.ground_truths),
+                sid,
+                path,
+            )
+            if progress is not None:
+                progress.update(
+                    task_id, advance=1, description=f"Ground truths ({sid})"
+                )
+    finally:
+        if progress is not None:
+            progress.stop()
     return saved_paths
 
 
@@ -269,7 +283,7 @@ def run(
     ] = False,
 ) -> None:
     """Stage 5: Propose and deterministically validate ground truths for approved queries."""
-    logging.basicConfig(level=logging.INFO)
+    configure_rich_logging()
 
     settings = get_settings()
     generator = get_generator(settings.rag_llm)
@@ -284,6 +298,7 @@ def run(
         count=count,
         temperature=temperature,
         overwrite=overwrite,
+        show_progress=True,
     )
     if not saved:
         typer.echo("No eligible approved scenario/log/query triples found for ground truth generation.")

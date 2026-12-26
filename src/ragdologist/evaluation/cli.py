@@ -1,5 +1,5 @@
 import asyncio
-import logging
+from ragdologist.evaluation.progress import configure_rich_logging
 from pathlib import Path
 from typing import Annotated
 
@@ -119,16 +119,16 @@ def run_diagnosis(
     max_concurrency: Annotated[
         int,
         typer.Option("--max-concurrency", min=1, help="Max concurrent evaluations."),
-    ] = 1,
+    ] = 4,
     delay: Annotated[
         float,
         typer.Option("--delay", min=0.0, help="Delay in seconds between requests."),
-    ] = 16.0,
+    ] = 0.0,
 ) -> None:
     """Evaluate Classic RAG or Agentic RAG diagnosis on a benchmark release."""
     from ragdologist.evaluation.evaluate_queries_from_golden import run_golden_eval
 
-    logging.basicConfig(level=logging.INFO)
+    configure_rich_logging()
     corpus_path, golden_path = _resolve_release_paths(release, split, releases_dir)
     mode = "agent" if use_agent else ("rag" if use_agent is False else "default")
     out_path = output or (DEFAULT_RESULTS_DIR / f"{release}_{split}_diagnosis_{mode}.json")

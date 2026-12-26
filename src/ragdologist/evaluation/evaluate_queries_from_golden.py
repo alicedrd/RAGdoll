@@ -36,6 +36,7 @@ from ragdologist.models.api.diagnosis import DiagnosisConfidence
 from ragdologist.models.api.search import SearchResElement
 from ragdologist.evaluation.models.diagnosis_eval_result import DiagnosisEvalResult
 from ragdologist.evaluation.models.golden_benchmark_record import GoldenBenchmarkRecord
+from ragdologist.evaluation.progress import make_progress
 from ragdologist.models.registry.fts_record import FTSTableName
 from ragdologist.services.generator_llm import get_generator
 from ragdologist.services.generator_llm.retry_policy import global_retry_policy
@@ -80,8 +81,8 @@ async def evaluate_golden_diagnoses(
     cases: list[GoldenBenchmarkRecord],
     rag_engine: RagEngine,
     evaluator: DiagnosisRagasEvaluator,
-    max_concurrency: int = 1,
-    delay_seconds: float = 16.0,
+    max_concurrency: int = 4,
+    delay_seconds: float = 0.0,
 ) -> list[DiagnosisCaseResult]:
     semaphore = asyncio.Semaphore(max_concurrency)
 
@@ -127,7 +128,19 @@ async def evaluate_golden_diagnoses(
                 result=result,
             )
 
-    return await asyncio.gather(*[_eval_one(case) for case in cases])
+    order = {case.query_id: idx for idx, case in enumerate(cases)}
+    results: list[DiagnosisCaseResult] = []
+    tasks = [asyncio.create_task(_eval_one(case)) for case in cases]
+    with make_progress() as progress:
+        task_id = progress.add_task("Evaluating diagnoses", total=len(tasks))
+        for coro in asyncio.as_completed(tasks):
+            res = await coro
+            results.append(res)
+            progress.update(
+                task_id, advance=1, description=f"Diagnoses ({res.query_id})"
+            )
+    results.sort(key=lambda r: order[r.query_id])
+    return results
 
 
 def aggregate_diagnosis_results(
@@ -202,8 +215,8 @@ async def run_golden_eval(
     corpus_path: Path,
     dataset_path: Path,
     output_path: Path,
-    max_concurrency: int = 1,
-    delay_seconds: float = 16.0,
+    max_concurrency: int = 4,
+    delay_seconds: float = 0.0,
     enable_agent: bool | None = None
 ) -> None:
     settings = get_settings()
@@ -266,8 +279,8 @@ def main() -> None:
     parser.add_argument("--corpus", type=Path, required=True)
     parser.add_argument("--golden", type=Path, required=True)
     parser.add_argument("--output", type=Path, required=True)
-    parser.add_argument("--max-concurrency", type=int, default=1)
-    parser.add_argument("--delay", type=float, default=16.0)
+    parser.add_argument("--max-concurrency", type=int, default=4)
+    parser.add_argument("--delay", type=float, default=0.0)
     parser.add_argument(
         "--use-agent",
         action=argparse.BooleanOptionalAction,

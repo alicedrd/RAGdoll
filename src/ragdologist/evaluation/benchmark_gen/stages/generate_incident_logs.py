@@ -38,6 +38,7 @@ from ragdologist.evaluation.benchmark_gen.stages.generate_scenarios import (
     DEFAULT_SCENARIOS_DIR,
     DEFAULT_STACK_PATH,
 )
+from ragdologist.evaluation.progress import configure_rich_logging, make_progress
 from ragdologist.models.logs.log_event import LogEvent, LogSeverity
 from ragdologist.services.generator_llm import BaseGenerator, get_generator
 from ragdologist.services.parser.logs.log_event_normalize import normalize_timestamp
@@ -153,6 +154,7 @@ def generate_incident_logs_batch(
     cooldown_minutes: int = DEFAULT_COOLDOWN_MINUTES,
     temperature: float | None = DEFAULT_LOG_TEMPERATURE,
     overwrite: bool = False,
+    show_progress: bool = False,
 ) -> list[Path]:
     """Schedule approved scenarios and generate incident logs for eligible ones."""
     all_scenarios = load_all_scenarios(scenarios_dir)
@@ -179,29 +181,41 @@ def generate_incident_logs_batch(
         candidates = candidates[:count]
 
     saved_paths: list[Path] = []
-    for scenario in candidates:
-        window = schedule.windows[scenario.scenario_id]
-        logger.info(
-            "Generating incident logs for %s in [%s, %s]",
-            scenario.scenario_id,
-            window.window_start.isoformat(),
-            window.window_end.isoformat(),
-        )
-        incident_logs = generate_incident_logs_for_scenario(
-            generator,
-            scenario=scenario,
-            window=window,
-            stack=stack,
-            temperature=temperature,
-        )
-        path = save_incident_logs(incident_logs, output_dir, overwrite=overwrite)
-        saved_paths.append(path)
-        logger.info(
-            "Saved %d log records for %s -> %s",
-            len(incident_logs.records),
-            scenario.scenario_id,
-            path,
-        )
+    progress = make_progress() if (show_progress and candidates) else None
+    if progress is not None:
+        progress.start()
+        task_id = progress.add_task("Generating incident logs", total=len(candidates))
+    try:
+        for scenario in candidates:
+            window = schedule.windows[scenario.scenario_id]
+            logger.info(
+                "Generating incident logs for %s in [%s, %s]",
+                scenario.scenario_id,
+                window.window_start.isoformat(),
+                window.window_end.isoformat(),
+            )
+            incident_logs = generate_incident_logs_for_scenario(
+                generator,
+                scenario=scenario,
+                window=window,
+                stack=stack,
+                temperature=temperature,
+            )
+            path = save_incident_logs(incident_logs, output_dir, overwrite=overwrite)
+            saved_paths.append(path)
+            logger.info(
+                "Saved %d log records for %s -> %s",
+                len(incident_logs.records),
+                scenario.scenario_id,
+                path,
+            )
+            if progress is not None:
+                progress.update(
+                    task_id, advance=1, description=f"Incident logs ({scenario.scenario_id})"
+                )
+    finally:
+        if progress is not None:
+            progress.stop()
     return saved_paths
 
 
@@ -248,7 +262,7 @@ def run(
     ] = False,
 ) -> None:
     """Stage 2: Schedule approved scenarios and generate incident log sequences via LLM."""
-    logging.basicConfig(level=logging.INFO)
+    configure_rich_logging()
 
     settings = get_settings()
     generator = get_generator(settings.rag_llm)
@@ -266,6 +280,7 @@ def run(
         cooldown_minutes=cooldown_minutes,
         temperature=temperature,
         overwrite=overwrite,
+        show_progress=True,
     )
     if not saved:
         typer.echo("No eligible approved scenarios found for incident log generation.")

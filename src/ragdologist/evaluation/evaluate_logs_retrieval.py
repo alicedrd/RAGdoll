@@ -12,6 +12,7 @@ from ragdologist.evaluation.eval_utils import (
 )
 from ragdologist.evaluation.models.golden_benchmark_record import GoldenBenchmarkRecord
 from ragdologist.evaluation.models.retrieval_eval_result import RetrievalEvalResult
+from ragdologist.evaluation.progress import make_progress
 from ragdologist.services.retriever.base_retriever import BaseRetriever
 from ragdologist.types import DocumentType
 
@@ -119,14 +120,22 @@ def evaluate_retrieval(
     results_by_retriever: dict[str, list[RetrievalEvalResult]] = {}
 
     with temp_retrievers_with_corpus(DocumentType.LOGS, corpus_path, rrf_k=rrf_k) as services:
-        for retr_name, retr in zip(
-            ["bm25", "chromadb", "rrf"],
-            [services.bm25, services.chroma, services.rrf],
-        ):
-            results_by_retriever[retr_name] = [
-                evaluate_query(retr, q)
-                for q in golden_queries
-            ]
+        pairs = [
+            ("bm25", services.bm25),
+            ("chromadb", services.chroma),
+            ("rrf", services.rrf),
+        ]
+        with make_progress() as progress:
+            task_id = progress.add_task(
+                "Evaluating retrieval", total=len(pairs) * len(golden_queries)
+            )
+            for retr_name, retr in pairs:
+                progress.update(task_id, description=f"Retrieval ({retr_name})")
+                retr_results: list[RetrievalEvalResult] = []
+                for q in golden_queries:
+                    retr_results.append(evaluate_query(retr, q))
+                    progress.update(task_id, advance=1)
+                results_by_retriever[retr_name] = retr_results
 
     return EvaluationSummary(
         top_k_values=TOP_K_FOR_EVAL,

@@ -26,6 +26,7 @@ from ragdologist.evaluation.benchmark_gen.prompts.scenario_prompts import (
     build_scenario_context,
 )
 from ragdologist.core.config import get_settings
+from ragdologist.evaluation.progress import configure_rich_logging, make_progress
 from ragdologist.services.generator_llm import BaseGenerator, get_generator
 
 logger = logging.getLogger(__name__)
@@ -115,6 +116,7 @@ def generate_scenarios(
     complexities: Sequence[ScenarioComplexity] = DEFAULT_COMPLEXITIES,
     environments: Sequence[str] = DEFAULT_ENVIRONMENTS,
     temperature: float | None = None,
+    show_progress: bool = False,
 ) -> list[Path]:
     """Generate `count` scenarios, cycling through specs, and save one JSON file per scenario."""
     if count < 1:
@@ -131,33 +133,43 @@ def generate_scenarios(
     next_num = next_scenario_number(output_dir)
 
     saved_paths: list[Path] = []
-    for idx in range(count):
-        scenario_id = format_scenario_id(next_num + idx)
-        category = categories[idx % len(categories)]
-        complexity = complexities[idx % len(complexities)]
-        environment = environments[idx % len(environments)]
+    progress = make_progress() if show_progress else None
+    if progress is not None:
+        progress.start()
+        task_id = progress.add_task("Generating scenarios", total=count)
+    try:
+        for idx in range(count):
+            scenario_id = format_scenario_id(next_num + idx)
+            category = categories[idx % len(categories)]
+            complexity = complexities[idx % len(complexities)]
+            environment = environments[idx % len(environments)]
 
-        logger.info(
-            "Generating %s (category=%s, complexity=%s, environment=%s)",
-            scenario_id,
-            category.value,
-            complexity.value,
-            environment,
-        )
-        scenario = generate_scenario(
-            generator,
-            stack=stack,
-            scenario_id=scenario_id,
-            category=category,
-            complexity=complexity,
-            environment=environment,
-            existing_titles=existing_titles,
-            temperature=temperature,
-        )
-        path = save_scenario(scenario, output_dir)
-        saved_paths.append(path)
-        existing_titles.append(scenario.title)
-        logger.info("Saved scenario %s -> %s", scenario_id, path)
+            logger.info(
+                "Generating %s (category=%s, complexity=%s, environment=%s)",
+                scenario_id,
+                category.value,
+                complexity.value,
+                environment,
+            )
+            scenario = generate_scenario(
+                generator,
+                stack=stack,
+                scenario_id=scenario_id,
+                category=category,
+                complexity=complexity,
+                environment=environment,
+                existing_titles=existing_titles,
+                temperature=temperature,
+            )
+            path = save_scenario(scenario, output_dir)
+            saved_paths.append(path)
+            existing_titles.append(scenario.title)
+            logger.info("Saved scenario %s -> %s", scenario_id, path)
+            if progress is not None:
+                progress.update(task_id, advance=1, description=f"Scenarios ({scenario_id})")
+    finally:
+        if progress is not None:
+            progress.stop()
 
     return saved_paths
 
@@ -199,7 +211,7 @@ def run(
     ] = DEFAULT_SCENARIO_TEMPERATURE,
 ) -> None:
     """Stage 1: Generate structured synthetic benchmark scenarios via LLM."""
-    logging.basicConfig(level=logging.INFO)
+    configure_rich_logging()
 
     settings = get_settings()
     llm_config = settings.rag_llm
@@ -215,6 +227,7 @@ def run(
         complexities=complexities if complexities else DEFAULT_COMPLEXITIES,
         environments=environments if environments else stack.environments,
         temperature=temperature,
+        show_progress=True,
     )
     typer.echo(f"Generated {len(saved)} scenario(s):")
     for path in saved:
