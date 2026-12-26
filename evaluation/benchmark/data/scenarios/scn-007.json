@@ -15,7 +15,7 @@
   "is_incident": true,
   "schema_version": "1.0",
   "scenario_id": "scn-007",
-  "review_status": "pending",
+  "review_status": "approved",
   "review_notes": null,
   "generation_metadata": {
     "model": "gemini-2.5-flash",
