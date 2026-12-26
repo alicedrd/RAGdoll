@@ -9,7 +9,7 @@ from ragdoll.core.config import get_settings
 from ragdoll.core.exceptions import ToolCallingError
 from ragdoll.models.agent.tools import ToolResult
 from ragdoll.services.agent.tool_catalog.base_tool import BaseTool
-from ragdoll.services.rag import RagEngine
+from ragdoll.services.retriever.base_retriever import BaseRetriever
 from ragdoll.types import DocumentType
 
 logger = logging.getLogger(__name__)
@@ -22,8 +22,8 @@ class IncidentTimelineArgs(BaseModel):
     end_time: datetime | None = None
 
 class IncidentTimelineTool(BaseTool):
-    def __init__(self, rag_engine: RagEngine):
-        self.rag_engine = rag_engine
+    def __init__(self, retr: BaseRetriever):
+        self._retriever = retr
 
     @property
     def name(self) -> str:
@@ -51,7 +51,7 @@ class IncidentTimelineTool(BaseTool):
             metadata_filters["severity"] = args.severity
             
         try:
-            results = self.rag_engine.get_incident_timeline(
+            results = self._retriever.get_incident_timeline(
                 metadata_filters=metadata_filters,
                 start_time=args.start_time.timestamp() if args.start_time else None,
                 end_time=args.end_time.timestamp() if args.end_time else None

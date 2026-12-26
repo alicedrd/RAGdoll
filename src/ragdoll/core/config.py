@@ -1,4 +1,5 @@
 from functools import lru_cache
+from tkinter.tix import Tree
 
 from pydantic import Field
 from pydantic_settings import BaseSettings, SettingsConfigDict
@@ -40,6 +41,10 @@ class RagSettings(BaseSettings):
     # generation settings
     rag_llm: LLMConfig = Field(default = ...)
     context_limit: int = 4000
+    
+    # agent settings
+    agent_enabled: bool = True
+    agent_loop_max_iterations: int = 5
     
     # query settings
     chat_query_max_length: int = 2000

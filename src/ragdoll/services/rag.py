@@ -93,9 +93,9 @@ class RagEngine:
             self._tool_runner = ToolRunner(registry=self._tool_registry)
             
     def _register_tools(self) -> None:
-        self._tool_registry.register(SearchDocsTool(self))
-        self._tool_registry.register(SearchLogsTool(self))
-        self._tool_registry.register(IncidentTimelineTool(self))
+        self._tool_registry.register(SearchDocsTool(self._docs_retriever))
+        self._tool_registry.register(SearchLogsTool(self._log_retriever))
+        self._tool_registry.register(IncidentTimelineTool(self._log_retriever))
         
     def _get_retriever_from_type(self, type: DocumentType) -> BaseRetriever:
         if type == DocumentType.LOGS:
@@ -323,7 +323,7 @@ class RagEngine:
                     tool_runner=self._tool_runner,
                     max_loop_iterations=self.max_agent_loop_iterations
                 )
-                final_state = loop.run(question, system_prompt="")
+                final_state = loop.run(question)
                 evidence_logs = final_state.evidence_logs
                 evidence_docs = final_state.evidence_docs
             else:

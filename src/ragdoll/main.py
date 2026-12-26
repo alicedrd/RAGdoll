@@ -64,7 +64,9 @@ async def lifespan(app: FastAPI):
             log_retriever=app.state.log_retriever, 
             docs_retriever=app.state.docs_retriever,
             generator=generator,
-            context_token_limit=get_settings().context_limit
+            context_token_limit=get_settings().context_limit,
+            agent_enabled=get_settings().agent_enabled,
+            max_agent_loop_iterations=get_settings().agent_loop_max_iterations
         )
 
         if get_settings().eval_llm:
