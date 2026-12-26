@@ -23,6 +23,7 @@ from ragdologist.services.parser.logs.log_serializer import (
 from ragdologist.services.retriever.bm25_retriever import BM25Retriever
 from ragdologist.services.retriever.chromadb_retriever import ChromaDBRetriever
 from ragdologist.services.retriever.rrf_retriever import RRFRetriever
+from ragdologist.types import DocumentType
 
 
 class HasTags(Protocol):
@@ -92,7 +93,8 @@ def load_and_serialize_corpus(corpus_path: Path) -> PreparedCorpus:
     )
 
 
-def init_all_retrievers_in_ram(
+def init_all_temp_retrievers(
+    doc_type: DocumentType,
     tmp_path: str,
     rrf_k: int = 60,
 ) -> RetrievalEvalServices:
@@ -100,16 +102,14 @@ def init_all_retrievers_in_ram(
     Returns all services needed for evaluation:
     all retrievers and the SQLAlchemy engine to dispose it at eval end.
     """
-    engine = create_engine(
-        "sqlite:///:memory:",
-        connect_args={"check_same_thread": False},
-        # without StaticPool sqlite creates a DB for each new session
-        poolclass=StaticPool,
-    )
+    
+    db_path = Path(tmp_path) / "evalsql.db"
+    engine = create_engine(f"sqlite:///{db_path!s}")
     maker = sessionmaker(bind=engine)
-    bm25 = BM25Retriever(sessionmaker=maker, table_name=FTSTableName.LOGS)
+    bm25 = BM25Retriever(doc_type=doc_type, sessionmaker=maker, table_name=FTSTableName.LOGS)
 
     chroma = ChromaDBRetriever(
+        doc_type=doc_type,
         db_path=tmp_path,
         collection_name="eval",
     )
@@ -127,7 +127,8 @@ def init_all_retrievers_in_ram(
 
 
 @contextmanager
-def ram_retrievers_with_corpus(
+def temp_retrievers_with_corpus(
+    doc_type: DocumentType,
     corpus_path: Path,
     rrf_k: int = 60,
 ) -> Generator[RetrievalEvalServices]:
@@ -139,7 +140,7 @@ def ram_retrievers_with_corpus(
     
     corpus = load_and_serialize_corpus(corpus_path)
     with tempfile.TemporaryDirectory(prefix="eval_") as tmp_path:
-        services = init_all_retrievers_in_ram(tmp_path=tmp_path, rrf_k=rrf_k)
+        services = init_all_temp_retrievers(doc_type=doc_type, tmp_path=tmp_path, rrf_k=rrf_k)
         try:
             services.rrf.add_records(
                 doc_id=str(uuid4()),

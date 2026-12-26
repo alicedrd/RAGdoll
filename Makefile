@@ -18,7 +18,7 @@ synthetic_logs:
 	--seed 42
 
 eval_retrieval:
-	uv run python -m evaluation.evaluate_retrieval \
+	uv run python -m evaluation.evaluate_logs_retrieval \
 	--corpus evaluation/datasets/synthetic_logs/corpus.jsonl \
 	--golden evaluation/datasets/synthetic_logs/golden_dataset_retrieval.json \
 	--output evaluation/results/retrieval.json
@@ -27,7 +27,10 @@ eval_golden:
 	uv run python -m evaluation.evaluate_queries_from_golden \
 	--corpus evaluation/datasets/synthetic_logs/corpus.jsonl \
 	--golden evaluation/datasets/synthetic_logs/golden_dataset_diagnosis.json \
-	--output evaluation/results/diagnosis_golden.json
+	--output evaluation/results/diagnosis_golden.json \
+	--max-concurrency 4 \
+	--delay 0.0 \
+	--no-use-agent
 
 tree:
 	tree -P "*.py" --prune -I "__pycache__|.venv|venv|.git"

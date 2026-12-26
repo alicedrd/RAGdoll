@@ -1,66 +1,902 @@
 {
   "overall": {
-    "count": 1,
-    "mean_faithfulness": null,
-    "mean_factual_correctness": 1.0,
+    "count": 22,
+    "mean_faithfulness": 0.692,
+    "mean_factual_correctness": 0.614,
     "mean_affected_services_precision": null,
     "mean_affected_services_recall": null,
-    "confidence_coherent_rate": 1.0,
-    "evidences_in_context_rate": 1.0,
-    "insufficient_evidence_match_rate": null,
-    "confidence_match_rate": null
+    "insufficient_evidence_match_rate": null
   },
   "by_tag": {
     "hard_negative": {
       "count": 1,
-      "mean_faithfulness": null,
-      "mean_factual_correctness": 1.0,
+      "mean_faithfulness": 0.667,
+      "mean_factual_correctness": 0.0,
       "mean_affected_services_precision": null,
       "mean_affected_services_recall": null,
-      "confidence_coherent_rate": 1.0,
-      "evidences_in_context_rate": 1.0,
-      "insufficient_evidence_match_rate": null,
-      "confidence_match_rate": null
+      "insufficient_evidence_match_rate": null
     },
     "lexical": {
-      "count": 1,
-      "mean_faithfulness": null,
-      "mean_factual_correctness": 1.0,
+      "count": 3,
+      "mean_faithfulness": 0.389,
+      "mean_factual_correctness": 0.223,
       "mean_affected_services_precision": null,
       "mean_affected_services_recall": null,
-      "confidence_coherent_rate": 1.0,
-      "evidences_in_context_rate": 1.0,
-      "insufficient_evidence_match_rate": null,
-      "confidence_match_rate": null
+      "insufficient_evidence_match_rate": null
     },
     "metadata_filter": {
-      "count": 1,
-      "mean_faithfulness": null,
-      "mean_factual_correctness": 1.0,
+      "count": 12,
+      "mean_faithfulness": 0.726,
+      "mean_factual_correctness": 0.459,
       "mean_affected_services_precision": null,
       "mean_affected_services_recall": null,
-      "confidence_coherent_rate": 1.0,
-      "evidences_in_context_rate": 1.0,
-      "insufficient_evidence_match_rate": null,
-      "confidence_match_rate": null
+      "insufficient_evidence_match_rate": null
+    },
+    "multi_hop": {
+      "count": 15,
+      "mean_faithfulness": 0.72,
+      "mean_factual_correctness": 0.789,
+      "mean_affected_services_precision": null,
+      "mean_affected_services_recall": null,
+      "insufficient_evidence_match_rate": null
+    },
+    "semantic": {
+      "count": 18,
+      "mean_faithfulness": 0.725,
+      "mean_factual_correctness": 0.713,
+      "mean_affected_services_precision": null,
+      "mean_affected_services_recall": null,
+      "insufficient_evidence_match_rate": null
+    },
+    "temporal_filter": {
+      "count": 18,
+      "mean_faithfulness": 0.703,
+      "mean_factual_correctness": 0.686,
+      "mean_affected_services_precision": null,
+      "mean_affected_services_recall": null,
+      "insufficient_evidence_match_rate": null
     }
   },
   "cases": [
     {
-      "query_id": "q-14",
-      "tags": [
-        "lexical",
-        "metadata_filter",
-        "hard_negative"
+      "query_id": "q-01",
+      "case": {
+        "query_id": "q-01",
+        "query": "What issue affected payment-gateway on December 18?",
+        "metadata_filters": {
+          "environment": "prod"
+        },
+        "start_time": "2026-12-18T00:00:00Z",
+        "end_time": "2026-12-18T23:59:59Z",
+        "relevant_record_ids": [
+          "inc-001",
+          "inc-002"
+        ],
+        "ground_truth": "On December 18, payment-gateway hit a 5000ms upstream timeout calling stripe_eu (HTTP 504), which succeeded on retry #1 with elevated latency.",
+        "tags": [
+          "temporal_filter",
+          "metadata_filter"
+        ],
+        "expected_affected_services": null,
+        "expected_insufficient_evidence": null,
+        "expected_confidence": null
+      },
+      "used_extracts": [
+        "Service: payment-gateway\nSeverity: INFO\nMessage: POST /v1/search returned 201 OK",
+        "Service: payment-gateway\nSeverity: INFO\nMessage: Scheduled backup snapshot uploaded for payment-gateway",
+        "Service: payment-gateway\nSeverity: ERROR\nMessage: Upstream timeout calling provider stripe_eu after 5000ms on charge ch_99a8b",
+        "Service: payment-gateway\nSeverity: INFO\nMessage: Healthcheck successful for payment-gateway (upstream OK)",
+        "Service: payment-gateway\nSeverity: INFO\nMessage: Connection established and authenticated to payment-gateway pool"
       ],
-      "faithfulness": null,
-      "factual_correctness": 1.0,
-      "confidence_coherent": true,
-      "evidences_in_context": true,
-      "insufficient_evidence_match": null,
-      "confidence_match": null,
-      "affected_services_precision": null,
-      "affected_services_recall": null
+      "result": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.0,
+        "insufficient_evidence_match": null,
+        "affected_services_precision": null,
+        "affected_services_recall": null
+      }
+    },
+    {
+      "query_id": "q-03",
+      "case": {
+        "query_id": "q-03",
+        "query": "Why were outbound emails deferred to the retry queue on December 18?",
+        "metadata_filters": {
+          "service": "notification-svc"
+        },
+        "start_time": "2026-12-18T10:00:00Z",
+        "end_time": "2026-12-18T11:00:00Z",
+        "relevant_record_ids": [
+          "inc-003",
+          "inc-004"
+        ],
+        "ground_truth": "185 outbound emails were deferred because notification-svc could not reach smtp-relay.internal due to a DNS lookup failure (ERR_DNS_NXDOMAIN).",
+        "tags": [
+          "semantic",
+          "temporal_filter",
+          "metadata_filter",
+          "multi_hop"
+        ],
+        "expected_affected_services": null,
+        "expected_insufficient_evidence": null,
+        "expected_confidence": null
+      },
+      "used_extracts": [
+        "Service: notification-svc\nSeverity: ERROR\nMessage: SMTP delivery failed: DNS lookup failed for smtp-relay.internal (ERR_DNS_NXDOMAIN)",
+        "Service: notification-svc\nSeverity: WARNING\nMessage: Deferred 185 outbound emails to retry queue due to unreachable SMTP host"
+      ],
+      "result": {
+        "faithfulness": 1.0,
+        "factual_correctness": 1.0,
+        "insufficient_evidence_match": null,
+        "affected_services_precision": null,
+        "affected_services_recall": null
+      }
+    },
+    {
+      "query_id": "q-05",
+      "case": {
+        "query_id": "q-05",
+        "query": "Why did checkout requests time out waiting for database connections on December 18?",
+        "metadata_filters": {
+          "environment": "prod"
+        },
+        "start_time": "2026-12-18T12:00:00Z",
+        "end_time": "2026-12-18T13:00:00Z",
+        "relevant_record_ids": [
+          "inc-005",
+          "inc-006"
+        ],
+        "ground_truth": "inventory-db ran out of connection slots (max_connections=100), causing orders-svc checkout requests to fail after waiting 3000ms for a free connection in pool_size=20.",
+        "tags": [
+          "semantic",
+          "temporal_filter",
+          "multi_hop"
+        ],
+        "expected_affected_services": null,
+        "expected_insufficient_evidence": null,
+        "expected_confidence": null
+      },
+      "used_extracts": [
+        "Service: notification-svc\nSeverity: INFO\nMessage: Healthcheck successful for notification-svc (upstream OK)",
+        "Service: search-indexer\nSeverity: INFO\nMessage: Healthcheck successful for search-indexer (upstream OK)",
+        "Service: auth-api\nSeverity: INFO\nMessage: Scheduled backup snapshot uploaded for auth-api",
+        "Service: inventory-db\nSeverity: ERROR\nMessage: FATAL: remaining connection slots are reserved for non-replication superuser connections (max_connections=100)",
+        "Service: orders-svc\nSeverity: ERROR\nMessage: Checkout request failed after 3000ms waiting for free DB connection in pool (pool_size=20)"
+      ],
+      "result": {
+        "faithfulness": 1.0,
+        "factual_correctness": 1.0,
+        "insufficient_evidence_match": null,
+        "affected_services_precision": null,
+        "affected_services_recall": null
+      }
+    },
+    {
+      "query_id": "q-07",
+      "case": {
+        "query_id": "q-07",
+        "query": "What happened to the concurrent transaction for sku-8821 after the deadlock?",
+        "metadata_filters": {
+          "environment": "prod"
+        },
+        "start_time": "2026-12-18T15:00:00Z",
+        "end_time": "2026-12-18T15:10:00Z",
+        "relevant_record_ids": [
+          "inc-007",
+          "inc-008"
+        ],
+        "ground_truth": "After a deadlock on stock_reservations, the concurrent transaction for sku-8821 on orders-svc was aborted and succeeded automatically on retry attempt 2.",
+        "tags": [
+          "semantic",
+          "temporal_filter",
+          "multi_hop"
+        ],
+        "expected_affected_services": null,
+        "expected_insufficient_evidence": null,
+        "expected_confidence": null
+      },
+      "used_extracts": [
+        "Service: payment-gateway\nSeverity: INFO\nMessage: Healthcheck successful for payment-gateway (upstream OK)",
+        "Service: inventory-db\nSeverity: ERROR\nMessage: ERROR: deadlock detected on table stock_reservations (SQLSTATE 40P01)",
+        "Service: orders-svc\nSeverity: WARNING\nMessage: Aborted concurrent transaction for sku-8821; automatic retry succeeded on attempt 2"
+      ],
+      "result": {
+        "faithfulness": 0.833,
+        "factual_correctness": 1.0,
+        "insufficient_evidence_match": null,
+        "affected_services_precision": null,
+        "affected_services_recall": null
+      }
+    },
+    {
+      "query_id": "q-09",
+      "case": {
+        "query_id": "q-09",
+        "query": "Why did the search-indexer pod enter CrashLoopBackOff in staging?",
+        "metadata_filters": {
+          "environment": "staging"
+        },
+        "start_time": "2026-12-18T16:00:00Z",
+        "end_time": "2026-12-18T17:30:00Z",
+        "relevant_record_ids": [
+          "inc-009",
+          "inc-010"
+        ],
+        "ground_truth": "Pod search-indexer-7d9f entered CrashLoopBackOff after 5 restarts in staging because EMBEDDING_API_KEY was missing at startup.",
+        "tags": [
+          "semantic",
+          "temporal_filter",
+          "metadata_filter",
+          "multi_hop"
+        ],
+        "expected_affected_services": null,
+        "expected_insufficient_evidence": null,
+        "expected_confidence": null
+      },
+      "used_extracts": [
+        "Service: inventory-db\nSeverity: WARNING\nMessage: Disk usage reached 82% on staging replica; scheduled pruning freed 18GB",
+        "Service: search-indexer\nSeverity: CRITICAL\nMessage: Startup aborted: missing required environment variable EMBEDDING_API_KEY",
+        "Service: search-indexer\nSeverity: ERROR\nMessage: Pod search-indexer-7d9f entered CrashLoopBackOff after 5 consecutive restarts",
+        "Service: payment-gateway\nSeverity: INFO\nMessage: POST /v1/search returned 201 OK",
+        "Service: inventory-db\nSeverity: INFO\nMessage: Maintenance job completed cleanly: index compaction"
+      ],
+      "result": {
+        "faithfulness": 0.75,
+        "factual_correctness": 0.67,
+        "insufficient_evidence_match": null,
+        "affected_services_precision": null,
+        "affected_services_recall": null
+      }
+    },
+    {
+      "query_id": "q-11",
+      "case": {
+        "query_id": "q-11",
+        "query": "Why was shipment label generation paused for dhl_eu?",
+        "metadata_filters": {
+          "service": "shipping-svc"
+        },
+        "start_time": "2026-12-18T19:00:00Z",
+        "end_time": "2026-12-18T20:00:00Z",
+        "relevant_record_ids": [
+          "inc-011",
+          "inc-012"
+        ],
+        "ground_truth": "Shipment label generation for dhl_eu was paused because the hourly quota was exhausted, causing HTTP 429 responses.",
+        "tags": [
+          "semantic",
+          "temporal_filter",
+          "metadata_filter",
+          "multi_hop"
+        ],
+        "expected_affected_services": null,
+        "expected_insufficient_evidence": null,
+        "expected_confidence": null
+      },
+      "used_extracts": [
+        "Service: shipping-svc\nSeverity: INFO\nMessage: Maintenance job completed cleanly: cache cleanup",
+        "Service: shipping-svc\nSeverity: ERROR\nMessage: Carrier API dhl_eu returned HTTP 429 Too Many Requests (Retry-After: 60s)",
+        "Service: shipping-svc\nSeverity: WARNING\nMessage: Shipment label generation paused for dhl_eu due to exhausted hourly quota"
+      ],
+      "result": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.5,
+        "insufficient_evidence_match": null,
+        "affected_services_precision": null,
+        "affected_services_recall": null
+      }
+    },
+    {
+      "query_id": "q-12",
+      "case": {
+        "query_id": "q-12",
+        "query": "Connection refused upstream catalog-svc:8080",
+        "metadata_filters": {
+          "environment": "prod"
+        },
+        "start_time": null,
+        "end_time": null,
+        "relevant_record_ids": [
+          "inc-013"
+        ],
+        "ground_truth": "api-gateway failed with HTTP 502 Connection refused (111) while connecting to upstream catalog-svc:8080.",
+        "tags": [
+          "lexical",
+          "metadata_filter"
+        ],
+        "expected_affected_services": null,
+        "expected_insufficient_evidence": null,
+        "expected_confidence": null
+      },
+      "used_extracts": [
+        "Service: catalog-svc\nSeverity: INFO\nMessage: Connection established and authenticated to catalog-svc pool",
+        "Service: catalog-svc\nSeverity: INFO\nMessage: Healthcheck successful for catalog-svc (upstream OK)",
+        "Service: catalog-svc\nSeverity: INFO\nMessage: Healthcheck successful for catalog-svc (upstream OK)",
+        "Service: api-gateway\nSeverity: ERROR\nMessage: connect() failed (111: Connection refused) while connecting to upstream catalog-svc:8080",
+        "Service: catalog-svc\nSeverity: INFO\nMessage: Connection established and authenticated to catalog-svc pool"
+      ],
+      "result": {
+        "faithfulness": 0.5,
+        "factual_correctness": 0.67,
+        "insufficient_evidence_match": null,
+        "affected_services_precision": null,
+        "affected_services_recall": null
+      }
+    },
+    {
+      "query_id": "q-13",
+      "case": {
+        "query_id": "q-13",
+        "query": "What caused catalog-svc errors during the v2.14.0 rolling deployment?",
+        "metadata_filters": {
+          "environment": "prod"
+        },
+        "start_time": "2026-12-19T08:00:00Z",
+        "end_time": "2026-12-19T09:00:00Z",
+        "relevant_record_ids": [
+          "inc-013",
+          "inc-014"
+        ],
+        "ground_truth": "During rolling deployment v2.14.0, catalog-svc failed its /readyz readiness probe due to incomplete index warm-up, leading to 502 Connection refused errors at api-gateway.",
+        "tags": [
+          "semantic",
+          "temporal_filter",
+          "multi_hop"
+        ],
+        "expected_affected_services": null,
+        "expected_insufficient_evidence": null,
+        "expected_confidence": null
+      },
+      "used_extracts": [
+        "Service: catalog-svc\nSeverity: INFO\nMessage: User session refreshed successfully",
+        "Service: api-gateway\nSeverity: ERROR\nMessage: connect() failed (111: Connection refused) while connecting to upstream catalog-svc:8080",
+        "Service: catalog-svc\nSeverity: WARNING\nMessage: Readiness probe failed on /readyz: index warm-up incomplete during rolling deployment v2.14.0",
+        "Service: catalog-svc\nSeverity: INFO\nMessage: Connection established and authenticated to catalog-svc pool",
+        "Service: analytics-svc\nSeverity: INFO\nMessage: Scheduled backup snapshot uploaded for analytics-svc"
+      ],
+      "result": {
+        "faithfulness": 0.429,
+        "factual_correctness": 0.75,
+        "insufficient_evidence_match": null,
+        "affected_services_precision": null,
+        "affected_services_recall": null
+      }
+    },
+    {
+      "query_id": "q-14",
+      "case": {
+        "query_id": "q-14",
+        "query": "Why did JWT validations trigger ERR_JWT_KID_401?",
+        "metadata_filters": {
+          "environment": "staging"
+        },
+        "start_time": null,
+        "end_time": null,
+        "relevant_record_ids": [
+          "inc-015"
+        ],
+        "ground_truth": "In staging, the ERR_JWT_KID_401 rejection occurred during a key rotation drill.",
+        "tags": [
+          "lexical",
+          "metadata_filter",
+          "hard_negative"
+        ],
+        "expected_affected_services": null,
+        "expected_insufficient_evidence": null,
+        "expected_confidence": null
+      },
+      "used_extracts": [
+        "Service: api-gateway\nSeverity: INFO\nMessage: POST /v1/auth/session returned 201 OK",
+        "Service: webhook-svc\nSeverity: INFO\nMessage: Connection established and authenticated to webhook-svc pool",
+        "Service: api-gateway\nSeverity: INFO\nMessage: POST /v1/auth/session returned 201 OK",
+        "Service: auth-api\nSeverity: WARNING\nMessage: Invalid token signature rejected during rotation drill (ERR_JWT_KID_401)",
+        "Service: auth-api\nSeverity: INFO\nMessage: Batch job finished with 0 discrepancies"
+      ],
+      "result": {
+        "faithfulness": 0.667,
+        "factual_correctness": 0.0,
+        "insufficient_evidence_match": null,
+        "affected_services_precision": null,
+        "affected_services_recall": null
+      }
+    },
+    {
+      "query_id": "q-17",
+      "case": {
+        "query_id": "q-17",
+        "query": "Why was the daily KPI dashboard marked incomplete on December 19?",
+        "metadata_filters": {
+          "environment": "prod"
+        },
+        "start_time": "2026-12-19T11:30:00Z",
+        "end_time": "2026-12-19T12:30:00Z",
+        "relevant_record_ids": [
+          "inc-018",
+          "inc-019"
+        ],
+        "ground_truth": "The daily KPI dashboard failed to complete after a revenue aggregation query timed out at 15000ms scanning events_2026_12 without an index on created_at.",
+        "tags": [
+          "semantic",
+          "temporal_filter",
+          "multi_hop"
+        ],
+        "expected_affected_services": null,
+        "expected_insufficient_evidence": null,
+        "expected_confidence": null
+      },
+      "used_extracts": [
+        "Service: api-gateway\nSeverity: INFO\nMessage: Maintenance job completed cleanly: log rotation",
+        "Service: webhook-svc\nSeverity: INFO\nMessage: Configuration reload completed without errors",
+        "Service: analytics-svc\nSeverity: ERROR\nMessage: Query exceeded statement_timeout of 15000ms while scanning table events_2026_12 (missing index on created_at)",
+        "Service: analytics-svc\nSeverity: WARNING\nMessage: Daily KPI dashboard generation marked incomplete after timeout on revenue aggregation",
+        "Service: api-gateway\nSeverity: INFO\nMessage: Maintenance job completed cleanly: cache cleanup"
+      ],
+      "result": {
+        "faithfulness": 0.0,
+        "factual_correctness": 0.5,
+        "insufficient_evidence_match": null,
+        "affected_services_precision": null,
+        "affected_services_recall": null
+      }
+    },
+    {
+      "query_id": "q-18",
+      "case": {
+        "query_id": "q-18",
+        "query": "Database storage ran out of space, what did that block for orders?",
+        "metadata_filters": {
+          "environment": "prod"
+        },
+        "start_time": null,
+        "end_time": null,
+        "relevant_record_ids": [
+          "inc-020",
+          "inc-021"
+        ],
+        "ground_truth": "inventory-db disk reached 100%, preventing WAL writes and putting the database into read-only recovery mode, which aborted stock reservation transactions on orders-svc.",
+        "tags": [
+          "semantic",
+          "multi_hop"
+        ],
+        "expected_affected_services": null,
+        "expected_insufficient_evidence": null,
+        "expected_confidence": null
+      },
+      "used_extracts": [
+        "Service: orders-svc\nSeverity: INFO\nMessage: Scheduled backup snapshot uploaded for orders-svc",
+        "Service: inventory-db\nSeverity: CRITICAL\nMessage: PANIC: could not write to WAL segment /var/lib/pgdata/pg_wal: No space left on device",
+        "Service: orders-svc\nSeverity: ERROR\nMessage: Transaction aborted while persisting stock reservation: database entered read-only recovery mode",
+        "Service: inventory-db\nSeverity: WARNING\nMessage: Old archive logs pruned manually; disk usage dropped to 74%",
+        "Service: inventory-db\nSeverity: INFO\nMessage: POST /v1/orders returned 201 OK"
+      ],
+      "result": {
+        "faithfulness": 0.4,
+        "factual_correctness": 0.5,
+        "insufficient_evidence_match": null,
+        "affected_services_precision": null,
+        "affected_services_recall": null
+      }
+    },
+    {
+      "query_id": "q-19",
+      "case": {
+        "query_id": "q-19",
+        "query": "How was disk space freed on the database after the critical alert?",
+        "metadata_filters": {
+          "service": "inventory-db"
+        },
+        "start_time": "2026-12-19T14:00:00Z",
+        "end_time": "2026-12-19T15:00:00Z",
+        "relevant_record_ids": [
+          "inc-022"
+        ],
+        "ground_truth": "Old archive logs were pruned manually on inventory-db, bringing disk usage down to 74%.",
+        "tags": [
+          "semantic",
+          "metadata_filter",
+          "temporal_filter"
+        ],
+        "expected_affected_services": null,
+        "expected_insufficient_evidence": null,
+        "expected_confidence": null
+      },
+      "used_extracts": [
+        "Service: inventory-db\nSeverity: CRITICAL\nMessage: PANIC: could not write to WAL segment /var/lib/pgdata/pg_wal: No space left on device",
+        "Service: inventory-db\nSeverity: WARNING\nMessage: Old archive logs pruned manually; disk usage dropped to 74%"
+      ],
+      "result": {
+        "faithfulness": 1.0,
+        "factual_correctness": 1.0,
+        "insufficient_evidence_match": null,
+        "affected_services_precision": null,
+        "affected_services_recall": null
+      }
+    },
+    {
+      "query_id": "q-21",
+      "case": {
+        "query_id": "q-21",
+        "query": "Where did the poison message on order.events end up after retries?",
+        "metadata_filters": {
+          "environment": "prod"
+        },
+        "start_time": "2026-12-19T15:00:00Z",
+        "end_time": "2026-12-19T16:00:00Z",
+        "relevant_record_ids": [
+          "inc-023",
+          "inc-024"
+        ],
+        "ground_truth": "Consumer group orders-cg moved the poison message (null customer_id) to the DLQ order.events.dlq after 3 retries.",
+        "tags": [
+          "semantic",
+          "temporal_filter",
+          "multi_hop"
+        ],
+        "expected_affected_services": null,
+        "expected_insufficient_evidence": null,
+        "expected_confidence": null
+      },
+      "used_extracts": [
+        "Service: orders-svc\nSeverity: ERROR\nMessage: Failed to deserialize Kafka message on topic order.events partition 2 offset 98412: unexpected null field customer_id",
+        "Service: orders-svc\nSeverity: WARNING\nMessage: Consumer group orders-cg moved poison message to DLQ order.events.dlq after 3 retries",
+        "Service: api-gateway\nSeverity: INFO\nMessage: Healthcheck successful for api-gateway (upstream OK)",
+        "Service: shipping-svc\nSeverity: INFO\nMessage: Healthcheck successful for shipping-svc (upstream OK)",
+        "Service: auth-api\nSeverity: INFO\nMessage: Scheduled backup snapshot uploaded for auth-api"
+      ],
+      "result": {
+        "faithfulness": 1.0,
+        "factual_correctness": 1.0,
+        "insufficient_evidence_match": null,
+        "affected_services_precision": null,
+        "affected_services_recall": null
+      }
+    },
+    {
+      "query_id": "q-22",
+      "case": {
+        "query_id": "q-22",
+        "query": "Did search-indexer crash due to running out of memory?",
+        "metadata_filters": {
+          "environment": "staging"
+        },
+        "start_time": null,
+        "end_time": null,
+        "relevant_record_ids": [
+          "inc-025"
+        ],
+        "ground_truth": "Yes, in staging the search-indexer container was terminated by OOMKiller (exit code 137) during a bulk embedding import.",
+        "tags": [
+          "semantic",
+          "metadata_filter"
+        ],
+        "expected_affected_services": null,
+        "expected_insufficient_evidence": null,
+        "expected_confidence": null
+      },
+      "used_extracts": [
+        "Service: api-gateway\nSeverity: INFO\nMessage: Redis rate-limiter memory check nominal at 31% of maxmemory",
+        "Service: search-indexer\nSeverity: INFO\nMessage: Scheduled backup snapshot uploaded for search-indexer",
+        "Service: search-indexer\nSeverity: INFO\nMessage: Maintenance job completed cleanly: cache cleanup",
+        "Service: search-indexer\nSeverity: INFO\nMessage: Scheduled backup snapshot uploaded for search-indexer",
+        "Service: search-indexer\nSeverity: INFO\nMessage: Connection established and authenticated to search-indexer pool"
+      ],
+      "result": {
+        "faithfulness": 1.0,
+        "factual_correctness": 0.0,
+        "insufficient_evidence_match": null,
+        "affected_services_precision": null,
+        "affected_services_recall": null
+      }
+    },
+    {
+      "query_id": "q-23",
+      "case": {
+        "query_id": "q-23",
+        "query": "Why did the notification queue spike late on December 19?",
+        "metadata_filters": {
+          "environment": "prod"
+        },
+        "start_time": "2026-12-19T18:00:00Z",
+        "end_time": "2026-12-19T20:00:00Z",
+        "relevant_record_ids": [
+          "inc-026",
+          "inc-027",
+          "inc-028"
+        ],
+        "ground_truth": "The api-gateway Redis rate-limiter hit maxmemory (OOM), triggering fail-open mode and allowing unthrottled traffic that spiked the notification-svc queue backlog to 42,000 items.",
+        "tags": [
+          "semantic",
+          "temporal_filter",
+          "multi_hop"
+        ],
+        "expected_affected_services": null,
+        "expected_insufficient_evidence": null,
+        "expected_confidence": null
+      },
+      "used_extracts": [
+        "Service: analytics-svc\nSeverity: INFO\nMessage: Push notification latency nominal",
+        "Service: notification-svc\nSeverity: INFO\nMessage: Maintenance job completed cleanly: index compaction",
+        "Service: api-gateway\nSeverity: INFO\nMessage: Metrics heartbeat emitted to collector",
+        "Service: orders-svc\nSeverity: INFO\nMessage: Connection established and authenticated to orders-svc pool",
+        "Service: notification-svc\nSeverity: ERROR\nMessage: Queue backlog spiked to 42000 items following unthrottled bursts from api-gateway"
+      ],
+      "result": {
+        "faithfulness": 0.5,
+        "factual_correctness": 0.25,
+        "insufficient_evidence_match": null,
+        "affected_services_precision": null,
+        "affected_services_recall": null
+      }
+    },
+    {
+      "query_id": "q-25",
+      "case": {
+        "query_id": "q-25",
+        "query": "What caused search query p99 latency to exceed the 500ms SLA on December 19?",
+        "metadata_filters": {
+          "environment": "prod"
+        },
+        "start_time": "2026-12-19T21:00:00Z",
+        "end_time": "2026-12-19T22:00:00Z",
+        "relevant_record_ids": [
+          "inc-029",
+          "inc-030"
+        ],
+        "ground_truth": "Search query p99 latency degraded to 2400ms (above the 500ms SLA) due to 82% CPU CFS throttling on worker-eu1-04 during concurrent reindexing.",
+        "tags": [
+          "semantic",
+          "temporal_filter",
+          "multi_hop"
+        ],
+        "expected_affected_services": null,
+        "expected_insufficient_evidence": null,
+        "expected_confidence": null
+      },
+      "used_extracts": [
+        "Service: recommendation-svc\nSeverity: INFO\nMessage: Connection established and authenticated to recommendation-svc pool",
+        "Service: catalog-svc\nSeverity: INFO\nMessage: Healthcheck successful for catalog-svc (upstream OK)",
+        "Service: search-indexer\nSeverity: WARNING\nMessage: CPU CFS throttling reached 82% on node worker-eu1-04 during concurrent reindexing",
+        "Service: search-indexer\nSeverity: ERROR\nMessage: Search query p99 latency degraded to 2400ms (SLA threshold: 500ms)",
+        "Service: webhook-svc\nSeverity: INFO\nMessage: Maintenance job completed cleanly: routine vacuum"
+      ],
+      "result": {
+        "faithfulness": 0.667,
+        "factual_correctness": 1.0,
+        "insufficient_evidence_match": null,
+        "affected_services_precision": null,
+        "affected_services_recall": null
+      }
+    },
+    {
+      "query_id": "q-27",
+      "case": {
+        "query_id": "q-27",
+        "query": "Why was there no valid nightly backup for db-primary-eu1 on December 20?",
+        "metadata_filters": {
+          "service": "inventory-db"
+        },
+        "start_time": "2026-12-20T02:30:00Z",
+        "end_time": "2026-12-20T03:30:00Z",
+        "relevant_record_ids": [
+          "inc-031",
+          "inc-032"
+        ],
+        "ground_truth": "No valid nightly backup completed within 24h for db-primary-eu1 because the S3 upload failed with AccessDenied (IAM role backup-writer missing s3:PutObject).",
+        "tags": [
+          "semantic",
+          "temporal_filter",
+          "metadata_filter",
+          "multi_hop"
+        ],
+        "expected_affected_services": null,
+        "expected_insufficient_evidence": null,
+        "expected_confidence": null
+      },
+      "used_extracts": [
+        "Service: inventory-db\nSeverity: ERROR\nMessage: Scheduled backup upload failed: s3://prod-db-backups returned AccessDenied (IAM role backup-writer missing s3:PutObject)",
+        "Service: inventory-db\nSeverity: CRITICAL\nMessage: No valid nightly backup completed for db-primary-eu1 within the last 24h"
+      ],
+      "result": {
+        "faithfulness": 0.75,
+        "factual_correctness": 1.0,
+        "insufficient_evidence_match": null,
+        "affected_services_precision": null,
+        "affected_services_recall": null
+      }
+    },
+    {
+      "query_id": "q-29",
+      "case": {
+        "query_id": "q-29",
+        "query": "Why did MFA TOTP rejections spike to 28% on auth-node-03?",
+        "metadata_filters": {
+          "environment": "prod"
+        },
+        "start_time": "2026-12-20T07:00:00Z",
+        "end_time": "2026-12-20T07:30:00Z",
+        "relevant_record_ids": [
+          "inc-033",
+          "inc-034"
+        ],
+        "ground_truth": "A +142s NTP clock drift on auth-node-03 caused a 28% MFA TOTP rejection rate.",
+        "tags": [
+          "semantic",
+          "temporal_filter",
+          "multi_hop"
+        ],
+        "expected_affected_services": null,
+        "expected_insufficient_evidence": null,
+        "expected_confidence": null
+      },
+      "used_extracts": [
+        "Service: catalog-svc\nSeverity: INFO\nMessage: Connection established and authenticated to catalog-svc pool",
+        "Service: auth-api\nSeverity: WARNING\nMessage: NTP clock drift detected on auth-node-03: system clock skewed by +142s",
+        "Service: auth-api\nSeverity: ERROR\nMessage: Elevated MFA TOTP rejection rate (28% failures) on auth-node-03",
+        "Service: recommendation-svc\nSeverity: INFO\nMessage: Configuration reload completed without errors",
+        "Service: notification-svc\nSeverity: INFO\nMessage: Healthcheck successful for notification-svc (upstream OK)"
+      ],
+      "result": {
+        "faithfulness": 0.667,
+        "factual_correctness": 1.0,
+        "insufficient_evidence_match": null,
+        "affected_services_precision": null,
+        "affected_services_recall": null
+      }
+    },
+    {
+      "query_id": "q-31",
+      "case": {
+        "query_id": "q-31",
+        "query": "What incident hit payment-gateway on December 20?",
+        "metadata_filters": {
+          "environment": "prod"
+        },
+        "start_time": "2026-12-20T00:00:00Z",
+        "end_time": "2026-12-20T23:59:59Z",
+        "relevant_record_ids": [
+          "inc-035",
+          "inc-036"
+        ],
+        "ground_truth": "On December 20, payment-gateway could not reach adyen_eu due to an expired TLS certificate (ERR_TLS_CERT_EXPIRED), making checkout unavailable.",
+        "tags": [
+          "temporal_filter",
+          "metadata_filter",
+          "lexical"
+        ],
+        "expected_affected_services": null,
+        "expected_insufficient_evidence": null,
+        "expected_confidence": null
+      },
+      "used_extracts": [
+        "Service: payment-gateway\nSeverity: INFO\nMessage: POST /v1/search returned 201 OK",
+        "Service: payment-gateway\nSeverity: INFO\nMessage: Scheduled backup snapshot uploaded for payment-gateway",
+        "Service: payment-gateway\nSeverity: INFO\nMessage: Scheduled backup snapshot uploaded for payment-gateway",
+        "Service: payment-gateway\nSeverity: INFO\nMessage: Metrics heartbeat emitted to collector",
+        "Service: payment-gateway\nSeverity: INFO\nMessage: Scheduled backup snapshot uploaded for payment-gateway"
+      ],
+      "result": {
+        "faithfulness": 0.0,
+        "factual_correctness": 0.0,
+        "insufficient_evidence_match": null,
+        "affected_services_precision": null,
+        "affected_services_recall": null
+      }
+    },
+    {
+      "query_id": "q-32",
+      "case": {
+        "query_id": "q-32",
+        "query": "Which payment provider did customer checkout fall back to on December 20?",
+        "metadata_filters": {
+          "environment": "prod"
+        },
+        "start_time": "2026-12-20T09:00:00Z",
+        "end_time": "2026-12-20T10:00:00Z",
+        "relevant_record_ids": [
+          "inc-037"
+        ],
+        "ground_truth": "Customer checkout fell back to the secondary payment provider stripe_eu.",
+        "tags": [
+          "semantic",
+          "temporal_filter",
+          "metadata_filter"
+        ],
+        "expected_affected_services": null,
+        "expected_insufficient_evidence": null,
+        "expected_confidence": null
+      },
+      "used_extracts": [
+        "Service: orders-svc\nSeverity: INFO\nMessage: Connection established and authenticated to orders-svc pool",
+        "Service: payment-gateway\nSeverity: CRITICAL\nMessage: TLS handshake failed with provider adyen_eu: certificate has expired (ERR_TLS_CERT_EXPIRED)",
+        "Service: payment-gateway\nSeverity: ERROR\nMessage: Payment checkout unavailable for adyen_eu until TLS certificate bundle is renewed",
+        "Service: analytics-svc\nSeverity: INFO\nMessage: Connection established and authenticated to analytics-svc pool",
+        "Service: orders-svc\nSeverity: WARNING\nMessage: Customer checkout fell back to secondary payment provider stripe_eu"
+      ],
+      "result": {
+        "faithfulness": 0.25,
+        "factual_correctness": 0.0,
+        "insufficient_evidence_match": null,
+        "affected_services_precision": null,
+        "affected_services_recall": null
+      }
+    },
+    {
+      "query_id": "q-33",
+      "case": {
+        "query_id": "q-33",
+        "query": "Why did recommendation-svc switch to cached popular items on December 20?",
+        "metadata_filters": {
+          "environment": "prod"
+        },
+        "start_time": "2026-12-20T12:00:00Z",
+        "end_time": "2026-12-20T13:00:00Z",
+        "relevant_record_ids": [
+          "inc-038",
+          "inc-039"
+        ],
+        "ground_truth": "recommendation-svc opened its circuit breaker for model-server-v2 after a 50% error rate over 60s and fell back to serving cached popular items.",
+        "tags": [
+          "semantic",
+          "temporal_filter",
+          "multi_hop"
+        ],
+        "expected_affected_services": null,
+        "expected_insufficient_evidence": null,
+        "expected_confidence": null
+      },
+      "used_extracts": [
+        "Service: recommendation-svc\nSeverity: ERROR\nMessage: Circuit breaker OPEN for model-server-v2 after 50% error rate over 60s window",
+        "Service: recommendation-svc\nSeverity: WARNING\nMessage: Serving cached popular-items fallback list for homepage requests",
+        "Service: orders-svc\nSeverity: INFO\nMessage: Maintenance job completed cleanly: cache cleanup",
+        "Service: orders-svc\nSeverity: INFO\nMessage: Maintenance job completed cleanly: cache cleanup",
+        "Service: api-gateway\nSeverity: INFO\nMessage: Connection established and authenticated to api-gateway pool"
+      ],
+      "result": {
+        "faithfulness": 1.0,
+        "factual_correctness": 1.0,
+        "insufficient_evidence_match": null,
+        "affected_services_precision": null,
+        "affected_services_recall": null
+      }
+    },
+    {
+      "query_id": "q-35",
+      "case": {
+        "query_id": "q-35",
+        "query": "Why were webhook deliveries to partner_alpha rejected with HTTP 401?",
+        "metadata_filters": {
+          "environment": "dev"
+        },
+        "start_time": "2026-12-20T16:00:00Z",
+        "end_time": "2026-12-20T17:00:00Z",
+        "relevant_record_ids": [
+          "inc-040",
+          "inc-041"
+        ],
+        "ground_truth": "In dev, webhook deliveries to partner_alpha were rejected with HTTP 401 Invalid HMAC signature while hmac-partner-alpha was nearing expiration and required rotation.",
+        "tags": [
+          "semantic",
+          "temporal_filter",
+          "metadata_filter",
+          "multi_hop"
+        ],
+        "expected_affected_services": null,
+        "expected_insufficient_evidence": null,
+        "expected_confidence": null
+      },
+      "used_extracts": [
+        "Service: webhook-svc\nSeverity: WARNING\nMessage: Signing secret hmac-partner-alpha expires in 48 hours; rotation required",
+        "Service: webhook-svc\nSeverity: ERROR\nMessage: Webhook delivery to partner_alpha rejected with HTTP 401 Invalid HMAC signature",
+        "Service: notification-svc\nSeverity: INFO\nMessage: Healthcheck successful for notification-svc (upstream OK)"
+      ],
+      "result": {
+        "faithfulness": 0.8,
+        "factual_correctness": 0.67,
+        "insufficient_evidence_match": null,
+        "affected_services_precision": null,
+        "affected_services_recall": null
+      }
     }
   ]
 }

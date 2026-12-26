@@ -1,7 +1,6 @@
 import argparse
 import asyncio
 import logging
-from calendar import c
 from dataclasses import asdict, dataclass
 from datetime import datetime
 from pathlib import Path
@@ -22,7 +21,7 @@ from evaluation.eval_utils import (
     aggregate_by_tag,
     load_golden_dataset,
     mean_optional,
-    ram_retrievers_with_corpus,
+    temp_retrievers_with_corpus,
     rate_optional,
     save_json_report,
 )
@@ -41,6 +40,7 @@ from ragdologist.services.generator_llm import get_generator
 from ragdologist.services.generator_llm.retry_policy import global_retry_policy
 from ragdologist.services.rag import RagEngine
 from ragdologist.services.retriever import get_retriever
+from ragdologist.types import DocumentType
 
 from .ragas.diagnosis_ragas_evaluator import DiagnosisRagasEvaluator
 
@@ -82,10 +82,7 @@ class AggregatedDiagnosisMetrics:
     mean_factual_correctness: float | None
     mean_affected_services_precision: float | None
     mean_affected_services_recall: float | None
-    confidence_coherent_rate: float | None
-    evidences_in_context_rate: float | None
     insufficient_evidence_match_rate: float | None
-    confidence_match_rate: float | None
 
 
 @dataclass(frozen=True)
@@ -159,12 +156,9 @@ def aggregate_diagnosis_results(
         mean_affected_services_recall=mean_optional(
             [r.affected_services_recall for r in items]
         ),
-        confidence_coherent_rate=rate_optional([r.confidence_coherent for r in items]),
-        evidences_in_context_rate=rate_optional([r.evidences_in_context for r in items]),
         insufficient_evidence_match_rate=rate_optional(
             [r.insufficient_evidence_match for r in items]
         ),
-        confidence_match_rate=rate_optional([r.confidence_match for r in items]),
     )
 
 
@@ -177,8 +171,6 @@ def _format_diagnosis_row(label: str, metrics: AggregatedDiagnosisMetrics) -> st
         f"  {label:<18} (n={metrics.count:<2}) | "
         f"Faith={_fmt(metrics.mean_faithfulness)} | "
         f"Fact={_fmt(metrics.mean_factual_correctness)} | "
-        f"ConfCoh={_fmt(metrics.confidence_coherent_rate)} | "
-        f"EvInCtx={_fmt(metrics.evidences_in_context_rate)}"
     )
 
 
@@ -195,10 +187,6 @@ def print_diagnosis_summary(summary: DiagnosisEvaluationSummary) -> None:
     for item in summary.cases:
         res = item.result
         flags = []
-        if not res.confidence_coherent:
-            flags.append("confidence_incoherent")
-        if not res.evidences_in_context:
-            flags.append("evidences_out_of_context")
         flag_str = f"  [!] {', '.join(flags)}" if flags else ""
         print(
             f"  {item.query_id:<8} | Faith={_fmt(res.faithfulness)} | "
@@ -228,6 +216,7 @@ async def run_golden_eval(
     output_path: Path,
     max_concurrency: int = 1,
     delay_seconds: float = 16.0,
+    enable_agent: bool | None = None
 ) -> None:
     settings = get_settings()
     if settings.eval_llm is None:
@@ -240,12 +229,14 @@ async def run_golden_eval(
         logger.info("[Golden eval] Empty dataset, nothing to evaluate.")
         return
 
-    with ram_retrievers_with_corpus(corpus_path) as services:
+    logger.info(f"[Golden eval] Starting evaluation process with agent {"enabled" if enable_agent else "disabled"}")
+    with temp_retrievers_with_corpus(DocumentType.LOGS, corpus_path) as services:
         maker = sessionmaker(bind=services.engine)
         docs_retriever = get_retriever(
-            settings.docs_retriever_type,
-            db_path=settings.docs_retriever_db_path,
-            collection_name=settings.docs_retriever_collection_name,
+            doc_type=DocumentType.LOGS,
+            retriever_type=settings.log_retriever_type,
+            db_path=settings.log_retriever_db_path,
+            collection_name=settings.log_retriever_collection_name,
             sessionmaker=maker,
             fts_table_name=FTSTableName.DOCS,
         )
@@ -255,6 +246,8 @@ async def run_golden_eval(
             docs_retriever=docs_retriever,
             generator=generator,
             context_token_limit=settings.context_limit,
+            agent_enabled=(enable_agent if enable_agent is not None else settings.agent_enabled),
+            max_agent_loop_iterations=settings.agent_loop_max_iterations
         )
 
         eval_llm = get_evaluator_llm(settings.eval_llm)
@@ -278,7 +271,7 @@ async def run_golden_eval(
 
 
 def main() -> None:
-    logging.basicConfig(level=logging.DEBUG)
+    logging.basicConfig(level=logging.INFO)
     parser = argparse.ArgumentParser(
         description="Evaluates diagnosis pipeline on the provided golden dataset."
     )
@@ -287,6 +280,11 @@ def main() -> None:
     parser.add_argument("--output", type=Path, required=True)
     parser.add_argument("--max-concurrency", type=int, default=1)
     parser.add_argument("--delay", type=float, default=16.0)
+    parser.add_argument(
+        "--use-agent",
+        action=argparse.BooleanOptionalAction,
+        default=None,
+    )
     args = parser.parse_args()
 
     asyncio.run(
@@ -296,6 +294,7 @@ def main() -> None:
             output_path=args.output,
             max_concurrency=args.max_concurrency,
             delay_seconds=args.delay,
+            enable_agent=args.use_agent
         )
     )
 

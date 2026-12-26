@@ -7,12 +7,13 @@ from statistics import mean
 from evaluation.eval_utils import (
     aggregate_by_tag,
     load_golden_dataset,
-    ram_retrievers_with_corpus,
     save_json_report,
+    temp_retrievers_with_corpus,
 )
 from ragdologist.models.eval.eval_result import RetrievalEvalResult
 from ragdologist.models.eval.golden_query import GoldenLogsQuery
 from ragdologist.services.retriever.base_retriever import BaseRetriever
+from ragdologist.types import DocumentType
 
 TOP_K_FOR_EVAL = (2, 3, 5, 10)
 
@@ -106,7 +107,7 @@ def evaluate_retrieval(corpus_path: Path, golden_dataset_path: Path) -> Evaluati
     golden_queries = load_golden_dataset(golden_dataset_path, GoldenLogsQuery)
     results_by_retriever: dict[str, list[RetrievalEvalResult]] = {}
 
-    with ram_retrievers_with_corpus(corpus_path) as services:
+    with temp_retrievers_with_corpus(DocumentType.LOGS, corpus_path) as services:
         for retr_name, retr in zip(
             ["bm25", "chromadb", "rrf"],
             [services.bm25, services.chroma, services.rrf],

@@ -39,13 +39,8 @@ class DiagnosisEvalResult(BaseModel):
     faithfulness: float | None = None
     factual_correctness: float | None = None
 
-    # deterministic checks of internal coherence
-    confidence_coherent: bool
-    evidences_in_context: bool
-
     # deterministic checks with respect to golden dataset (optional)
     insufficient_evidence_match: bool | None = None
-    confidence_match: bool | None = None
     affected_services_precision: float | None = None
     affected_services_recall: float | None = None
 

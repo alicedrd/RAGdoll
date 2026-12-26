@@ -17,18 +17,11 @@ class DeterministicDiagnosisMetrics:
     Metrics computed deterministically,
     instead of Ragas calls.
     """
-    # False if insufficient evidence is True,
-    # but confidence is higher than LOW
-    confidence_coherent: bool
-    # False if at least one evidence is hallucinated
-    # instead of being present in retrieved extracts sent to the LLM
-    evidences_in_context: bool
     
     ## these metrics are optional, because they are only
-    ## computable if ground truth is available
-    ## for insufficient_evidence, confidence and affected_services
+    ## computable if ground truth about "insufficient_evidence" 
+    ## and/or "affected_services" is available
     insufficient_evidence_match: bool | None = None
-    confidence_match: bool | None = None
     affected_services_precision: float | None = None
     affected_services_recall: float | None = None
 
@@ -82,23 +75,6 @@ class DiagnosisRagasEvaluator:
         checks of internal coherence.
         """
         
-        # confidence is uncoherent if the evidence is insufficient,
-        # but the diagnosis shows a medium or high confidence.
-        # in practical, LOW confidence is enforced strictly in my code
-        # in diagnosis generation when insufficient_evidence is True,
-        # so this check have to be True on 100% of the diagnosis
-        confidence_coherent = (
-            not diagnosis.insufficient_evidence
-            or diagnosis.confidence == DiagnosisConfidence.LOW
-        )
-
-        # False means the LLM hallucinated evidence extracts
-        context_set = set(contexts)
-        evidences_in_context = (
-            all(ev in context_set for ev in diagnosis.evidences)
-            if diagnosis.evidences
-            else True
-        )
 
         # checks coherence between the golden dataset's insufficient_evidence marker
         # and what the LLM responded
@@ -107,11 +83,6 @@ class DiagnosisRagasEvaluator:
             insufficient_evidence_match = (
                 diagnosis.insufficient_evidence == expected_insufficient_evidence
             )
-
-        # same check with confidence matching
-        confidence_match: bool | None = None
-        if expected_confidence is not None:
-            confidence_match = diagnosis.confidence == expected_confidence
 
         # precision/recall regarding affected services (vs golden dataset ground truth)
         services_precision: float | None = None
@@ -129,10 +100,7 @@ class DiagnosisRagasEvaluator:
                 services_recall = tp / len(expected) if expected else 0.0
 
         return DeterministicDiagnosisMetrics(
-            confidence_coherent=confidence_coherent,
-            evidences_in_context=evidences_in_context,
             insufficient_evidence_match=insufficient_evidence_match,
-            confidence_match=confidence_match,
             affected_services_precision=services_precision,
             affected_services_recall=services_recall,
         )
@@ -172,15 +140,15 @@ class DiagnosisRagasEvaluator:
             tasks = []
             task_names = []
 
-            # if contexts:
-            #     tasks.append(
-            #         self.faithfulness.ascore(
-            #             user_input=question,
-            #             response=factual_text,
-            #             retrieved_contexts=contexts,
-            #         )
-            #     )
-            #     task_names.append("faithfulness")
+            if contexts:
+                tasks.append(
+                    self.faithfulness.ascore(
+                        user_input=question,
+                        response=factual_text,
+                        retrieved_contexts=contexts,
+                    )
+                )
+                task_names.append("faithfulness")
 
             if ground_truth and ground_truth.strip():
                 tasks.append(
@@ -204,10 +172,7 @@ class DiagnosisRagasEvaluator:
         return DiagnosisEvalResult(
             faithfulness=faith_score,
             factual_correctness=factual_score,
-            confidence_coherent=det.confidence_coherent,
-            evidences_in_context=det.evidences_in_context,
             insufficient_evidence_match=det.insufficient_evidence_match,
-            confidence_match=det.confidence_match,
             affected_services_precision=det.affected_services_precision,
             affected_services_recall=det.affected_services_recall,
         )

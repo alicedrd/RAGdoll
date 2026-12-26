@@ -1,5 +1,7 @@
 import logging
 
+import httpx
+from google.genai.errors import ServerError
 from tenacity import (
     before_sleep_log,
     retry,
@@ -7,7 +9,6 @@ from tenacity import (
     stop_after_attempt,
     wait_exponential,
 )
-from google.genai.errors import ServerError
 
 from ragdologist.core.exceptions import RemoteFailureError, ServiceOverloadError
 
@@ -22,7 +23,11 @@ global_retry_policy = retry(
     reraise=True,
     stop=stop_after_attempt(5),
     wait=wait_exponential(multiplier=1, min=30, max=120),
-    retry=retry_if_exception_type((ServiceOverloadError, RemoteFailureError, ServerError)),
+    retry=retry_if_exception_type((
+        ServiceOverloadError, RemoteFailureError, 
+        ServerError,
+        httpx.RemoteProtocolError, httpx.ConnectError, httpx.ReadTimeout
+    )),
     before_sleep=before_sleep_log(logger, logging.WARNING),
 )
             
