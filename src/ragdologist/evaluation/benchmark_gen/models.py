@@ -8,6 +8,7 @@ from ragdologist.types import JsonValue
 
 SCENARIO_SCHEMA_VERSION = "1.0"
 INCIDENT_LOGS_SCHEMA_VERSION = "1.0"
+BACKGROUND_LOGS_SCHEMA_VERSION = "1.0"
 
 
 class ReviewStatus(StrEnum):
@@ -165,3 +166,47 @@ class ScenarioIncidentLogs(BaseModel):
     review_notes: str | None = None
     generation_metadata: GenerationMetadata
     records: list[IncidentLogRecord] = Field(..., min_length=1)
+
+
+class BackgroundLogTemplate(BaseModel):
+    """Reusable deterministic template for synthetic background logs."""
+
+    template_id: str = Field(..., min_length=1)
+    category: str = Field(..., min_length=1)
+    severity: LogSeverity
+    message: str = Field(..., min_length=5)
+    services: list[str] | None = None
+    metadata: dict[str, JsonValue] = Field(default_factory=dict)
+
+
+class BackgroundTemplateCatalog(BaseModel):
+    """Versioned collection of background log templates."""
+
+    version: str = Field(..., min_length=1)
+    templates: list[BackgroundLogTemplate] = Field(..., min_length=1)
+
+
+class BackgroundLogRecord(BaseModel):
+    """Persisted background log record wrapping the canonical LogEvent model."""
+
+    record_id: str = Field(..., pattern=r"^bg-\d{4,}$")
+    environment: str = Field(..., min_length=1)
+    category: str = Field(..., min_length=1)
+    template_id: str = Field(..., min_length=1)
+    event: LogEvent
+
+
+class BackgroundLogsMetadata(BaseModel):
+    """Traceability sidecar for a Stage 3 background log generation run."""
+
+    schema_version: str = BACKGROUND_LOGS_SCHEMA_VERSION
+    seed: int
+    count: int
+    timeline_start: datetime
+    timeline_end: datetime
+    buffer_minutes: int
+    templates_version: str
+    stack_name: str
+    stack_version: str
+    excluded_incident_windows: int
+    generated_at: datetime = Field(default_factory=lambda: datetime.now(UTC))

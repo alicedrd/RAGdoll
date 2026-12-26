@@ -1,0 +1,145 @@
+{
+  "version": "1.0",
+  "templates": [
+    {
+      "template_id": "hc-ok",
+      "category": "healthcheck",
+      "severity": "INFO",
+      "message": "Healthcheck passed for {service} (upstream dependencies healthy)",
+      "metadata": { "status_code": 200, "check": "liveness" }
+    },
+    {
+      "template_id": "hc-ready",
+      "category": "healthcheck",
+      "severity": "DEBUG",
+      "message": "Readiness probe succeeded on /readyz for {service}",
+      "metadata": { "status_code": 200, "check": "readiness" }
+    },
+    {
+      "template_id": "http-get-ok",
+      "category": "http_ok",
+      "severity": "INFO",
+      "message": "GET {endpoint} completed with 200 OK in {latency_ms}ms",
+      "services": ["api-gateway", "auth-api", "catalog-svc", "orders-svc", "search-indexer", "recommendation-svc"],
+      "metadata": { "method": "GET", "status_code": 200 }
+    },
+    {
+      "template_id": "http-post-created",
+      "category": "http_ok",
+      "severity": "INFO",
+      "message": "POST {endpoint} completed with 201 Created in {latency_ms}ms",
+      "services": ["api-gateway", "orders-svc", "notification-svc", "webhook-svc"],
+      "metadata": { "method": "POST", "status_code": 201 }
+    },
+    {
+      "template_id": "auth-session-ok",
+      "category": "http_ok",
+      "severity": "INFO",
+      "message": "User session token verified and refreshed successfully",
+      "services": ["auth-api"],
+      "metadata": { "status_code": 200, "cache_hit": true }
+    },
+    {
+      "template_id": "jwks-refresh-ok",
+      "category": "cache_refresh",
+      "severity": "INFO",
+      "message": "Routine JWKS public key cache refresh completed with no changes",
+      "services": ["auth-api", "catalog-svc", "orders-svc"],
+      "metadata": { "ttl_seconds": 3600 }
+    },
+    {
+      "template_id": "cache-warmup-ok",
+      "category": "cache_refresh",
+      "severity": "DEBUG",
+      "message": "Periodic Redis cache warmup finished for {service} (hit ratio nominal)",
+      "services": ["auth-api", "catalog-svc", "recommendation-svc"],
+      "metadata": { "cache_hit_ratio": 0.96 }
+    },
+    {
+      "template_id": "db-conn-ok",
+      "category": "maintenance",
+      "severity": "DEBUG",
+      "message": "Connection pool health check completed cleanly for {service}",
+      "services": ["inventory-db", "orders-svc", "catalog-svc", "analytics-svc"],
+      "metadata": { "pool_status": "healthy" }
+    },
+    {
+      "template_id": "db-vacuum-ok",
+      "category": "maintenance",
+      "severity": "INFO",
+      "message": "Routine autovacuum completed on non-critical tables in inventory-db",
+      "services": ["inventory-db"],
+      "metadata": { "job": "autovacuum", "discrepancies": 0 }
+    },
+    {
+      "template_id": "backup-snapshot-ok",
+      "category": "backup",
+      "severity": "INFO",
+      "message": "Scheduled backup snapshot uploaded and checksum verified for {service}",
+      "services": ["inventory-db", "search-indexer", "analytics-svc"],
+      "metadata": { "checksum_verified": true }
+    },
+    {
+      "template_id": "log-rotation-ok",
+      "category": "maintenance",
+      "severity": "INFO",
+      "message": "Scheduled maintenance completed: log rotation and temp cleanup for {service}",
+      "metadata": { "job": "log_rotation" }
+    },
+    {
+      "template_id": "payment-tls-ok",
+      "category": "maintenance",
+      "severity": "INFO",
+      "message": "Outbound TLS certificate validity check passed for external payment provider",
+      "services": ["payment-gateway"],
+      "metadata": { "tls_valid": true }
+    },
+    {
+      "template_id": "shipping-quote-ok",
+      "category": "http_ok",
+      "severity": "INFO",
+      "message": "Carrier rate quote fetched successfully for {service} in {latency_ms}ms",
+      "services": ["shipping-svc"],
+      "metadata": { "status_code": 200 }
+    },
+    {
+      "template_id": "webhook-dispatch-ok",
+      "category": "http_ok",
+      "severity": "INFO",
+      "message": "Merchant webhook batch delivered successfully with HTTP 200",
+      "services": ["webhook-svc"],
+      "metadata": { "status_code": 200 }
+    },
+    {
+      "template_id": "notification-dispatch-ok",
+      "category": "http_ok",
+      "severity": "INFO",
+      "message": "Outbound notification batch flushed from queue with nominal latency",
+      "services": ["notification-svc"],
+      "metadata": { "queue_depth": 0 }
+    },
+    {
+      "template_id": "routine-retry-ok",
+      "category": "routine_retry",
+      "severity": "WARNING",
+      "message": "Transient socket hiccup calling downstream endpoint from {service}; retry #1 succeeded",
+      "services": ["orders-svc", "payment-gateway", "shipping-svc", "webhook-svc", "notification-svc"],
+      "metadata": { "retry_attempt": 1, "resolved": true }
+    },
+    {
+      "template_id": "benign-latency-warn",
+      "category": "benign_warning",
+      "severity": "WARNING",
+      "message": "Brief p95 latency bump ({latency_ms}ms) observed on {service} during cache refresh; returned to baseline",
+      "metadata": { "self_recovered": true }
+    },
+    {
+      "template_id": "benign-deprecation-warn",
+      "category": "benign_warning",
+      "severity": "WARNING",
+      "message": "Deprecated query parameter received on {endpoint}; handled cleanly via fallback default",
+      "services": ["api-gateway", "catalog-svc", "search-indexer"],
+      "metadata": { "handled": true }
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "schema_version": "1.0",
+  "seed": 42,
+  "count": 800,
+  "timeline_start": "2026-12-01T00:00:00Z",
+  "timeline_end": "2026-12-31T23:59:59Z",
+  "buffer_minutes": 5,
+  "templates_version": "1.0",
+  "stack_name": "acme-commerce",
+  "stack_version": "1.0.67",
+  "excluded_incident_windows": 17,
+  "generated_at": "2026-12-26T19:34:22.470087Z"
+}

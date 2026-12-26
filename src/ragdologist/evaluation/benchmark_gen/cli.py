@@ -1,6 +1,7 @@
 import typer
 
 from ragdologist.evaluation.benchmark_gen.stages import (
+    generate_background_logs,
     generate_incident_logs,
     generate_scenarios,
 )
@@ -12,6 +13,7 @@ generate_app = typer.Typer(
 
 generate_app.command("scenarios")(generate_scenarios.run)
 generate_app.command("incident-logs")(generate_incident_logs.run)
+generate_app.command("background-logs")(generate_background_logs.run)
 
 
 if __name__ == "__main__":
