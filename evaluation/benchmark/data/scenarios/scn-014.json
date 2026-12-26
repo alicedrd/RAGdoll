@@ -1,0 +1,30 @@
+{
+  "title": "Cascading Timeout and Queue Saturation Across orders-svc and inventory-db During Staging Load Test",
+  "description": "During a staging environment load test simulating peak EU checkout traffic, inventory-db experienced connection saturation due to unoptimized lock contention in orders-svc transactions, leading to cascading HTTP timeouts at the api-gateway and failed notification dispatches.",
+  "category": "multi_service_failure",
+  "complexity": "moderate",
+  "environment": "staging",
+  "services": [
+    "api-gateway",
+    "orders-svc",
+    "inventory-db",
+    "notification-svc"
+  ],
+  "incident_context": "The staging load testing tool initiated 500 concurrent virtual shoppers checking out carts simultaneously. Because orders-svc held row-level inventory locks in inventory-db for extended durations during payment-gateway callbacks, connection pool limits were quickly exhausted. Incoming requests backed up at api-gateway, returning 543 Gateway Timeout errors, while asynchronous workers in notification-svc stalled waiting for order confirmation records.",
+  "expected_behavior": "Checkout transactions should complete within 500ms even under high concurrency, with connection pools releasing locks promptly and api-gateway routing traffic smoothly without dropping upstream connection pools.",
+  "temporal_pattern": "Rapid degradation over 10 minutes following load test ramp-up, persisting until the test load was terminated and database connection pools were manually recycled.",
+  "has_recovery": true,
+  "is_incident": true,
+  "schema_version": "1.0",
+  "scenario_id": "scn-014",
+  "review_status": "pending",
+  "review_notes": null,
+  "generation_metadata": {
+    "model": "gemini-2.5-flash",
+    "prompt_version": "v1.1",
+    "generated_at": "2026-12-26T18:14:04.475266Z",
+    "temperature": 0.2,
+    "stack_name": "acme-commerce",
+    "stack_version": "1.0.67"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "title": "Routine TLS Certificate Rotation and Upstream JWKS Sync during Staging Maintenance Window",
+  "description": "Routine operational maintenance involving a planned TLS certificate rotation on api-gateway and scheduled public key refresh on auth-api, catalog-svc, and inventory-db in the staging environment.",
+  "category": "normal_operation",
+  "complexity": "moderate",
+  "environment": "staging",
+  "services": [
+    "api-gateway",
+    "auth-api",
+    "catalog-svc",
+    "inventory-db"
+  ],
+  "incident_context": "Scheduled zero-downtime maintenance window executed by the platform infrastructure team. The api-gateway reloaded its TLS certificates via an automated cert-bot trigger, while auth-api and catalog-svc successfully refreshed their public keys from the internal JWKS endpoint without dropping active client connections.",
+  "expected_behavior": "Temporary and benign log entries indicating certificate reload and upstream JWKS cache TTL refresh. All client requests complete with 200 OK statuses, and no service degradation or latency spikes occur.",
+  "temporal_pattern": "Occurs precisely at scheduled maintenance intervals lasting approximately 5 minutes with zero error rate impact.",
+  "has_recovery": true,
+  "is_incident": false,
+  "schema_version": "1.0",
+  "scenario_id": "scn-005",
+  "review_status": "pending",
+  "review_notes": null,
+  "generation_metadata": {
+    "model": "gemini-2.5-flash",
+    "prompt_version": "v1.1",
+    "generated_at": "2026-12-26T18:12:07.945180Z",
+    "temperature": 0.2,
+    "stack_name": "acme-commerce",
+    "stack_version": "1.0.67"
+  }
+}

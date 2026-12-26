@@ -1,0 +1,29 @@
+{
+  "title": "Mismatched Database Connection Pool Timeout Variable in orders-svc and inventory-db Dev Environment",
+  "description": "A misconfigured connection pool timeout environment variable in orders-svc causes immediate request aborts and cascading failures when querying inventory-db during high-frequency testing.",
+  "category": "configuration_issue",
+  "complexity": "complex",
+  "environment": "dev",
+  "services": [
+    "api-gateway",
+    "orders-svc",
+    "inventory-db"
+  ],
+  "incident_context": "During recent configuration updates in the development environment, the DB_POOL_TIMEOUT environment variable in orders-svc was incorrectly set to an aggressively low value of 50 milliseconds instead of 5000 milliseconds. When api-gateway routes checkout and inventory validation requests to orders-svc, the underlying SQLAlchemy connection pool immediately times out while waiting to acquire a connection from inventory-db under concurrent test loads. This manifests as widespread HTTP 504 Gateway Timeouts at the api-gateway and internal PoolTimeoutError exceptions in orders-svc logs.",
+  "expected_behavior": "orders-svc should successfully acquire database connections from inventory-db within standard timeout bounds and process checkout requests without throwing pool acquisition errors.",
+  "temporal_pattern": "Continuous failure starting immediately after the configuration deployment, persisting until the environment variable is corrected and services are restarted.",
+  "has_recovery": false,
+  "is_incident": true,
+  "schema_version": "1.0",
+  "scenario_id": "scn-018",
+  "review_status": "pending",
+  "review_notes": null,
+  "generation_metadata": {
+    "model": "gemini-2.5-flash",
+    "prompt_version": "v1.1",
+    "generated_at": "2026-12-26T18:14:15.228195Z",
+    "temperature": 0.2,
+    "stack_name": "acme-commerce",
+    "stack_version": "1.0.67"
+  }
+}

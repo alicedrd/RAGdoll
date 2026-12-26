@@ -6,6 +6,7 @@ from pathlib import Path
 from evaluation.benchmark.io import (
     format_scenario_id,
     load_all_scenarios,
+    load_stack_context,
     next_scenario_number,
     save_scenario,
 )
@@ -16,6 +17,7 @@ from evaluation.benchmark.models import (
     ScenarioCategory,
     ScenarioComplexity,
     ScenarioDraft,
+    StackContext,
 )
 from evaluation.benchmark.prompts.scenario_prompts import (
     PROMPT_VERSION,
@@ -27,12 +29,13 @@ from ragdologist.services.generator_llm import BaseGenerator, get_generator
 logger = logging.getLogger(__name__)
 
 DEFAULT_SCENARIOS_DIR = Path("evaluation/benchmark/data/scenarios")
+DEFAULT_STACK_PATH = Path("evaluation/benchmark/config/stack_context.json")
 DEFAULT_ENVIRONMENTS: tuple[str, ...] = ("prod", "prod", "staging", "dev")
 DEFAULT_CATEGORIES: tuple[ScenarioCategory, ...] = tuple(ScenarioCategory)
 DEFAULT_COMPLEXITIES: tuple[ScenarioComplexity, ...] = tuple(ScenarioComplexity)
 
 
-def _validate_draft_consistency(draft: ScenarioDraft) -> None:
+def _validate_draft_consistency(draft: ScenarioDraft, stack: StackContext) -> None:
     """Apply lightweight deterministic consistency checks to an LLM scenario draft."""
     if draft.category == ScenarioCategory.NORMAL_OPERATION and draft.is_incident:
         raise ValueError(
@@ -46,11 +49,18 @@ def _validate_draft_consistency(draft: ScenarioDraft) -> None:
         raise ValueError(
             "Scenario with category 'multi_service_failure' must involve at least 2 services"
         )
+    unknown_services = sorted(set(draft.services) - stack.service_names)
+    if unknown_services:
+        raise ValueError(
+            f"Scenario references unknown service(s) not in stack '{stack.name}': "
+            f"{', '.join(unknown_services)}"
+        )
 
 
 def generate_scenario(
     generator: BaseGenerator,
     *,
+    stack: StackContext,
     scenario_id: str,
     category: ScenarioCategory,
     complexity: ScenarioComplexity,
@@ -60,18 +70,21 @@ def generate_scenario(
 ) -> Scenario:
     """Generate and validate a single Stage 1 scenario using the configured BaseGenerator."""
     context = build_scenario_context(
+        stack=stack,
         category=category,
         complexity=complexity,
         environment=environment,
         existing_titles=existing_titles,
     )
     draft = generator.generate_structured(context, ScenarioDraft)
-    _validate_draft_consistency(draft)
+    _validate_draft_consistency(draft, stack)
 
     metadata = GenerationMetadata(
         model=generator.get_model_name(),
         prompt_version=PROMPT_VERSION,
         temperature=temperature,
+        stack_name=stack.name,
+        stack_version=stack.version,
     )
     return Scenario(
         **draft.model_dump(),
@@ -84,6 +97,7 @@ def generate_scenario(
 def generate_scenarios(
     generator: BaseGenerator,
     *,
+    stack: StackContext,
     count: int,
     output_dir: Path = DEFAULT_SCENARIOS_DIR,
     categories: Sequence[ScenarioCategory] = DEFAULT_CATEGORIES,
@@ -121,6 +135,7 @@ def generate_scenarios(
         )
         scenario = generate_scenario(
             generator,
+            stack=stack,
             scenario_id=scenario_id,
             category=category,
             complexity=complexity,
@@ -153,6 +168,12 @@ def parse_args() -> argparse.Namespace:
         help=f"Directory for scenario JSON files (default: {DEFAULT_SCENARIOS_DIR}).",
     )
     parser.add_argument(
+        "--stack",
+        type=Path,
+        default=DEFAULT_STACK_PATH,
+        help=f"Path to shared stack context JSON (default: {DEFAULT_STACK_PATH}).",
+    )
+    parser.add_argument(
         "--categories",
         nargs="+",
         choices=[c.value for c in ScenarioCategory],
@@ -182,6 +203,7 @@ def main() -> None:
     settings = get_settings()
     llm_config = settings.rag_llm
     generator = get_generator(llm_config)
+    stack = load_stack_context(args.stack)
 
     categories = (
         [ScenarioCategory(c) for c in args.categories]
@@ -193,10 +215,11 @@ def main() -> None:
         if args.complexities
         else DEFAULT_COMPLEXITIES
     )
-    environments = args.environments if args.environments else DEFAULT_ENVIRONMENTS
+    environments = args.environments if args.environments else stack.environments
 
     saved = generate_scenarios(
         generator,
+        stack=stack,
         count=args.count,
         output_dir=args.output_dir,
         categories=categories,

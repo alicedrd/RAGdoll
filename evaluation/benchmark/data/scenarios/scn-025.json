@@ -1,0 +1,28 @@
+{
+  "title": "Routine Scheduled Product Catalog Metadata Refresh and Search Index Synchronization",
+  "description": "A scheduled background cron job executes an incremental product catalog metadata and stock availability sync between catalog-svc and search-indexer, updating semantic search vectors without affecting user-facing traffic.",
+  "category": "normal_operation",
+  "complexity": "simple",
+  "environment": "prod",
+  "services": [
+    "catalog-svc",
+    "search-indexer"
+  ],
+  "incident_context": "Routine cron job triggered at 03:00 UTC reads modified product records from catalog-svc and pushes batch upserts to search-indexer to keep full-text and vector embeddings aligned with current inventory and pricing.",
+  "expected_behavior": "catalog-svc processes batch queries efficiently against inventory-db while search-indexer ingests records incrementally, logging successful chunk commits without raising error rates or increasing end-user API latency at the api-gateway.",
+  "temporal_pattern": "Occurs daily at 03:00 UTC lasting approximately 8 minutes.",
+  "has_recovery": true,
+  "is_incident": false,
+  "schema_version": "1.0",
+  "scenario_id": "scn-025",
+  "review_status": "pending",
+  "review_notes": null,
+  "generation_metadata": {
+    "model": "gemini-2.5-flash",
+    "prompt_version": "v1.1",
+    "generated_at": "2026-12-26T18:15:02.017357Z",
+    "temperature": 0.2,
+    "stack_name": "acme-commerce",
+    "stack_version": "1.0.67"
+  }
+}

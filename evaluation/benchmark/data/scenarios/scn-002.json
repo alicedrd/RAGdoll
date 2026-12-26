@@ -1,17 +1,17 @@
 {
-  "title": "Connection pool exhaustion in inventory-db caused by slow downstream fulfillment-api queries",
-  "description": "The inventory-svc experienced severe latency and connection timeouts when interacting with inventory-db due to unreleased database connections waiting on slow responses from the fulfillment-api service.",
+  "title": "Database connection pool exhaustion and latency spike in orders-svc during staging load test",
+  "description": "During a scheduled staging load test simulating regional shopping traffic, orders-svc experienced severe request queuing and upstream timeouts due to inventory-db connection pool exhaustion caused by a misconfigured maximum connection limit and slow transactional queries.",
   "category": "service_degradation",
   "complexity": "moderate",
-  "environment": "prod",
+  "environment": "staging",
   "services": [
-    "inventory-svc",
-    "inventory-db",
-    "fulfillment-api"
+    "api-gateway",
+    "orders-svc",
+    "inventory-db"
   ],
-  "incident_context": "At 14:22 UTC, fulfillment-api experienced internal garbage collection pauses, causing its response time to degrade from 45ms to over 2500ms. Because inventory-svc holds database connections open while awaiting synchronous fulfillment status checks, its connection pool quickly saturated. This caused incoming inventory queries to queue up, resulting in elevated HTTP 504 Gateway Timeouts for client requests originating from the checkout-api.",
-  "expected_behavior": "inventory-svc should execute queries and fulfillment checks within bounded timeouts, releasing database connections rapidly and failing fast or utilizing fallback caches when downstream dependencies degrade, preserving total pool availability.",
-  "temporal_pattern": "Sudden latency spike beginning at 14:22 UTC, escalating pool saturation over 8 minutes, followed by partial recovery after downstream fulfillment-api pods were restarted at 14:35 UTC.",
+  "incident_context": "At 14:22 UTC, staging load testing initiated 500 virtual users targeting checkout endpoints. api-gateway began reporting 504 Gateway Timeouts from orders-svc as incoming checkout requests queued up waiting for available database connections from inventory-db. inventory-db showed CPU utilization climbing to 92% with active queries waiting on lock contention.",
+  "expected_behavior": "orders-svc should maintain a stable connection pool with bounded acquisition timeouts and complete checkout requests within 500ms under expected staging load without exhausting inventory-db resources.",
+  "temporal_pattern": "Gradual degradation over 10 minutes starting at load test ramp-up, followed by persistent queuing until the load test concurrency was reduced at 14:45 UTC.",
   "has_recovery": true,
   "is_incident": true,
   "schema_version": "1.0",
@@ -20,8 +20,10 @@
   "review_notes": null,
   "generation_metadata": {
     "model": "gemini-2.5-flash",
-    "prompt_version": "v1.0",
-    "generated_at": "2026-12-26T17:54:55.336016Z",
-    "temperature": 0.2
+    "prompt_version": "v1.1",
+    "generated_at": "2026-12-26T18:11:58.319167Z",
+    "temperature": 0.2,
+    "stack_name": "acme-commerce",
+    "stack_version": "1.0.67"
   }
 }

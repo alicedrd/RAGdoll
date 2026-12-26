@@ -1,0 +1,31 @@
+{
+  "title": "Invalid Redis JWKS TTL configuration causing widespread auth failures across catalog-svc and orders-svc in dev environment",
+  "description": "A misconfigured environment variable for Redis JWKS cache TTL in auth-api resulted in immediate cache expiration loops, flooding inventory-db with redundant key lookups and causing downstream request rejections across catalog-svc and orders-svc during development feature testing.",
+  "category": "configuration_issue",
+  "complexity": "complex",
+  "environment": "dev",
+  "services": [
+    "api-gateway",
+    "auth-api",
+    "catalog-svc",
+    "orders-svc",
+    "inventory-db"
+  ],
+  "incident_context": "During a deployment of auth-api in the dev environment, a configuration error set the JWT public key cache TTL to 0 seconds instead of 3600 seconds. This caused auth-api to re-fetch and validate JWKS signatures from inventory-db on every incoming request. The resulting spike in database queries saturated the inventory-db connection pool, leading to cascading timeouts and HTTP 503 errors when catalog-svc and orders-svc attempted token verification and stock checks.",
+  "expected_behavior": "auth-api should cache JWKS public keys in Redis according to the configured TTL of 3600 seconds, maintaining minimal database read overhead and servicing authenticated requests to catalog-svc and orders-svc with sub-50ms latency.",
+  "temporal_pattern": "Sudden onset immediately following the auth-api deployment in dev, persisting continuously for 45 minutes until the configuration variable was corrected and services were restarted.",
+  "has_recovery": true,
+  "is_incident": true,
+  "schema_version": "1.0",
+  "scenario_id": "scn-003",
+  "review_status": "pending",
+  "review_notes": null,
+  "generation_metadata": {
+    "model": "gemini-2.5-flash",
+    "prompt_version": "v1.1",
+    "generated_at": "2026-12-26T18:12:02.721722Z",
+    "temperature": 0.2,
+    "stack_name": "acme-commerce",
+    "stack_version": "1.0.67"
+  }
+}

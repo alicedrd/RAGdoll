@@ -1,0 +1,29 @@
+{
+  "title": "PostgreSQL connection exhaustion leading to cascading failure across orders-svc and checkout flow",
+  "description": "A sudden surge in checkout traffic saturates the inventory-db connection pool, causing orders-svc to throw connection timeout errors, which then propagates failures upward to the api-gateway and prevents customers from placing orders.",
+  "category": "multi_service_failure",
+  "complexity": "simple",
+  "environment": "prod",
+  "services": [
+    "api-gateway",
+    "orders-svc",
+    "inventory-db"
+  ],
+  "incident_context": "During peak evening shopping hours in the EU region, concurrent checkout requests spiked by 300%. The inventory-db maximum connection limit was reached within minutes. orders-svc failed to acquire database sessions, leading to HTTP 500 errors returned to the api-gateway for all checkout attempts.",
+  "expected_behavior": "orders-svc should gracefully queue or reject excess requests with HTTP 429 when near database capacity, while inventory-db should scale connection limits or maintain a healthy reserve for critical write transactions.",
+  "temporal_pattern": "Sudden onset starting at 18:42 UTC, sustained error rate for 25 minutes until manual traffic shedding was applied, followed by gradual recovery.",
+  "has_recovery": true,
+  "is_incident": true,
+  "schema_version": "1.0",
+  "scenario_id": "scn-004",
+  "review_status": "pending",
+  "review_notes": null,
+  "generation_metadata": {
+    "model": "gemini-2.5-flash",
+    "prompt_version": "v1.1",
+    "generated_at": "2026-12-26T18:12:04.158038Z",
+    "temperature": 0.2,
+    "stack_name": "acme-commerce",
+    "stack_version": "1.0.67"
+  }
+}

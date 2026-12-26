@@ -1,0 +1,31 @@
+{
+  "title": "Staging Redis JWKS Secret Key Mismatch and Token Signature Validation Failure",
+  "description": "A mismatched JWT signing secret key in the staging environment configuration prevents auth-api from issuing tokens that catalog-svc and orders-svc can successfully validate, resulting in widespread 401 Unauthorized errors during staging integration tests.",
+  "category": "configuration_issue",
+  "complexity": "moderate",
+  "environment": "staging",
+  "services": [
+    "api-gateway",
+    "auth-api",
+    "catalog-svc",
+    "orders-svc",
+    "inventory-db"
+  ],
+  "incident_context": "During a scheduled staging deployment, the environment variable storing the HMAC signing secret (JWT_SECRET) for auth-api was inadvertently updated with a newly rotated secret, but catalog-svc and orders-svc deployment manifests were not updated concurrently. As frontend clients attempted to fetch product availability from catalog-svc and execute checkout workflows via orders-svc, incoming requests carrying JWTs signed by the new key failed signature verification against the cached public/secret credentials of downstream services. This triggered cascade 401 Unauthorized responses across all authenticated endpoints.",
+  "expected_behavior": "All downstream services (catalog-svc, orders-svc) must successfully validate incoming JWTs issued by auth-api using synchronized secret credentials or automated JWKS endpoint polling without signature verification errors.",
+  "temporal_pattern": "Sudden onset immediately following the staging environment config deployment at 14:15 UTC, persisting continuously until manual override and configuration reconciliation.",
+  "has_recovery": false,
+  "is_incident": true,
+  "schema_version": "1.0",
+  "scenario_id": "scn-008",
+  "review_status": "pending",
+  "review_notes": null,
+  "generation_metadata": {
+    "model": "gemini-2.5-flash",
+    "prompt_version": "v1.1",
+    "generated_at": "2026-12-26T18:12:18.595041Z",
+    "temperature": 0.2,
+    "stack_name": "acme-commerce",
+    "stack_version": "1.0.67"
+  }
+}

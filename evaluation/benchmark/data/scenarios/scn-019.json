@@ -1,0 +1,29 @@
+{
+  "title": "Database Connection Pool Saturation and Cascading Timeout Across orders-svc and inventory-db in Production",
+  "description": "An unexpected surge in checkout requests exhausts the PostgreSQL connection pool in inventory-db, causing synchronous request thread blocking in orders-svc and resulting in cascading HTTP 504 Gateway Timeouts at the api-gateway layer.",
+  "category": "multi_service_failure",
+  "complexity": "simple",
+  "environment": "prod",
+  "services": [
+    "api-gateway",
+    "orders-svc",
+    "inventory-db"
+  ],
+  "incident_context": "At 14:22 UTC, marketing pushed a flash sale notification causing a 300 percent spike in traffic to the checkout flow. The orders-svc rapidly consumed all available connections in the inventory-db connection pool. Subsequent incoming requests from api-gateway queued up waiting for database connections, exceeding the gateway read timeout and triggering widespread customer-facing errors.",
+  "expected_behavior": "orders-svc should gracefully shed load or return immediate rate-limit/busy responses when the inventory-db connection pool is exhausted, and inventory-db should handle peak concurrent connections without locking up the transaction queue.",
+  "temporal_pattern": "Sudden onset starting at 14:22 UTC following the flash sale notification, sustaining high error rates for 18 minutes until database connection limits were temporarily increased and traffic was throttled at the api-gateway.",
+  "has_recovery": true,
+  "is_incident": true,
+  "schema_version": "1.0",
+  "scenario_id": "scn-019",
+  "review_status": "pending",
+  "review_notes": null,
+  "generation_metadata": {
+    "model": "gemini-2.5-flash",
+    "prompt_version": "v1.1",
+    "generated_at": "2026-12-26T18:14:19.835542Z",
+    "temperature": 0.2,
+    "stack_name": "acme-commerce",
+    "stack_version": "1.0.67"
+  }
+}

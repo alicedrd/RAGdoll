@@ -1,0 +1,29 @@
+{
+  "title": "Routine Scheduled Product Catalog Sync and Search Index Incremental Refresh",
+  "description": "A scheduled routine maintenance job where search-indexer pulls incremental inventory and metadata changes from catalog-svc to update its vector and full-text search indexes in the staging environment.",
+  "category": "normal_operation",
+  "complexity": "moderate",
+  "environment": "staging",
+  "services": [
+    "api-gateway",
+    "catalog-svc",
+    "search-indexer"
+  ],
+  "incident_context": "Staging cron trigger fires the nightly incremental indexing task. search-indexer connects to catalog-svc to fetch modified SKUs and prices, updating local search caches without any error or performance degradation.",
+  "expected_behavior": "search-indexer successfully retrieves catalog updates via catalog-svc, processes vector embeddings, and commits index updates while api-gateway continues routing regular shopper traffic smoothly.",
+  "temporal_pattern": "Occurs nightly at 02:00 UTC with a duration of approximately 15 minutes, showing predictable CPU usage ticks and normal cache access patterns.",
+  "has_recovery": true,
+  "is_incident": false,
+  "schema_version": "1.0",
+  "scenario_id": "scn-020",
+  "review_status": "pending",
+  "review_notes": null,
+  "generation_metadata": {
+    "model": "gemini-2.5-flash",
+    "prompt_version": "v1.1",
+    "generated_at": "2026-12-26T18:14:24.340202Z",
+    "temperature": 0.2,
+    "stack_name": "acme-commerce",
+    "stack_version": "1.0.67"
+  }
+}

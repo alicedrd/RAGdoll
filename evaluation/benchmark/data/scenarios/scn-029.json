@@ -1,0 +1,31 @@
+{
+  "title": "Cascading Timeout and Queue Saturation Across orders-svc and inventory-db in Staging Environment",
+  "description": "A staging load test triggers slow queries in inventory-db, exhausting connection pools in orders-svc and causing cascading downstream failures across webhook-svc and notification-svc.",
+  "category": "multi_service_failure",
+  "complexity": "moderate",
+  "environment": "staging",
+  "services": [
+    "api-gateway",
+    "orders-svc",
+    "inventory-db",
+    "notification-svc",
+    "webhook-svc"
+  ],
+  "incident_context": "During a staging load test simulating peak checkout traffic, orders-svc initiated a high volume of concurrent stock reservation transactions. Unindexed inventory lookups on inventory-db led to high query latency. As database connections backed up, orders-svc exhausted its connection pool, causing checkout requests to time out at the api-gateway and triggering retry storms that saturated notification-svc and webhook-svc queues.",
+  "expected_behavior": "Checkout transactions should complete within 500ms under standard staging load, utilizing indexed inventory queries and maintaining available connection headroom in inventory-db without cascading HTTP 504 errors.",
+  "temporal_pattern": "Sudden onset following staging load test execution, escalating over a 15-minute window before stabilizing after traffic throttling.",
+  "has_recovery": true,
+  "is_incident": true,
+  "schema_version": "1.0",
+  "scenario_id": "scn-029",
+  "review_status": "pending",
+  "review_notes": null,
+  "generation_metadata": {
+    "model": "gemini-2.5-flash",
+    "prompt_version": "v1.1",
+    "generated_at": "2026-12-26T18:15:08.270725Z",
+    "temperature": 0.2,
+    "stack_name": "acme-commerce",
+    "stack_version": "1.0.67"
+  }
+}

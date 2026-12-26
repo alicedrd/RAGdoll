@@ -1,0 +1,80 @@
+{
+  "name": "acme-commerce",
+  "version": "1.0.67",
+  "description": "Cloud-native e-commerce platform serving web and mobile shoppers across EU regions.",
+  "environments": ["prod", "staging", "dev"],
+  "services": [
+    {
+      "name": "api-gateway",
+      "role": "Edge HTTP reverse proxy, routing, rate limiting, and TLS termination",
+      "tech": "nginx / Envoy",
+      "dependencies": ["auth-api", "catalog-svc", "orders-svc", "search-indexer", "recommendation-svc"]
+    },
+    {
+      "name": "auth-api",
+      "role": "User authentication, JWT issuance/validation, and JWKS synchronization",
+      "tech": "FastAPI / Redis",
+      "dependencies": ["inventory-db"]
+    },
+    {
+      "name": "catalog-svc",
+      "role": "Product metadata, pricing, and availability API",
+      "tech": "FastAPI / Redis",
+      "dependencies": ["inventory-db"]
+    },
+    {
+      "name": "orders-svc",
+      "role": "Checkout orchestration, order lifecycle, and transaction coordination",
+      "tech": "FastAPI / PostgreSQL pool",
+      "dependencies": ["inventory-db", "payment-gateway", "shipping-svc", "notification-svc", "webhook-svc"]
+    },
+    {
+      "name": "payment-gateway",
+      "role": "External payment provider integration (e.g., stripe_eu, adyen_eu) and retries",
+      "tech": "Python / HTTPS",
+      "dependencies": []
+    },
+    {
+      "name": "inventory-db",
+      "role": "Primary relational database for orders, stock reservations, and user accounts",
+      "tech": "PostgreSQL",
+      "dependencies": []
+    },
+    {
+      "name": "shipping-svc",
+      "role": "Carrier API integration (e.g., dhl_eu), rate quotes, and label generation",
+      "tech": "Python / HTTPS",
+      "dependencies": []
+    },
+    {
+      "name": "notification-svc",
+      "role": "Outbound email, SMS, and push notifications via async retry queues",
+      "tech": "Python / SMTP / Queue",
+      "dependencies": []
+    },
+    {
+      "name": "search-indexer",
+      "role": "Indexes product catalog updates and serves full-text/semantic search",
+      "tech": "Python / Vector & FTS index",
+      "dependencies": ["catalog-svc"]
+    },
+    {
+      "name": "recommendation-svc",
+      "role": "Personalized product recommendations computed from recent browsing events",
+      "tech": "Python / Cache",
+      "dependencies": ["catalog-svc", "analytics-svc"]
+    },
+    {
+      "name": "analytics-svc",
+      "role": "Event ingestion, aggregations, and scheduled daily KPI reporting",
+      "tech": "Python / PostgreSQL",
+      "dependencies": ["inventory-db"]
+    },
+    {
+      "name": "webhook-svc",
+      "role": "Outbound merchant/partner webhook delivery with exponential backoff",
+      "tech": "Python / HTTPS / Queue",
+      "dependencies": []
+    }
+  ]
+}

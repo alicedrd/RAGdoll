@@ -2,7 +2,7 @@ import json
 import re
 from pathlib import Path
 
-from evaluation.benchmark.models import Scenario
+from evaluation.benchmark.models import Scenario, StackContext
 
 _SCENARIO_ID_RE = re.compile(r"^scn-(\d+)$")
 
@@ -19,6 +19,11 @@ def format_scenario_id(number: int) -> str:
 
 def scenario_path(scenarios_dir: Path, scenario_id: str) -> Path:
     return scenarios_dir / f"{scenario_id}.json"
+
+
+def load_stack_context(path: Path) -> StackContext:
+    raw = path.read_text(encoding="utf-8")
+    return StackContext.model_validate_json(raw)
 
 
 def load_scenario(path: Path) -> Scenario:

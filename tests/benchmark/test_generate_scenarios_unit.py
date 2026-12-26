@@ -8,6 +8,7 @@ from evaluation.benchmark.io import (
     format_scenario_id,
     load_all_scenarios,
     load_scenario,
+    load_stack_context,
     next_scenario_number,
     save_scenario,
 )
@@ -17,12 +18,19 @@ from evaluation.benchmark.models import (
     ScenarioCategory,
     ScenarioComplexity,
     ScenarioDraft,
+    StackContext,
 )
 from evaluation.benchmark.prompts.scenario_prompts import PROMPT_VERSION
 from evaluation.benchmark.stages.generate_scenarios import (
+    DEFAULT_STACK_PATH,
     generate_scenario,
     generate_scenarios,
 )
+
+
+@pytest.fixture
+def stack() -> StackContext:
+    return load_stack_context(DEFAULT_STACK_PATH)
 
 
 def _make_draft(**overrides) -> ScenarioDraft:
@@ -50,6 +58,13 @@ def _make_generator(drafts: list[ScenarioDraft], model_name: str = "gemini-2.5-f
     return gen
 
 
+def test_default_stack_context_loads(stack: StackContext):
+    assert stack.name == "acme-commerce"
+    assert len(stack.services) == 12
+    assert "orders-svc" in stack.service_names
+    assert "inventory-db" in stack.service_names
+
+
 def test_format_scenario_id():
     assert format_scenario_id(1) == "scn-001"
     assert format_scenario_id(42) == "scn-042"
@@ -58,12 +73,13 @@ def test_format_scenario_id():
         format_scenario_id(0)
 
 
-def test_generate_scenario_attaches_metadata_and_pending_status():
+def test_generate_scenario_attaches_metadata_and_pending_status(stack: StackContext):
     draft = _make_draft()
     gen = _make_generator([draft], model_name="gemini-2.5-flash")
 
     scenario = generate_scenario(
         gen,
+        stack=stack,
         scenario_id="scn-001",
         category=ScenarioCategory.MULTI_SERVICE_FAILURE,
         complexity=ScenarioComplexity.MODERATE,
@@ -77,10 +93,27 @@ def test_generate_scenario_attaches_metadata_and_pending_status():
     assert scenario.generation_metadata.model == "gemini-2.5-flash"
     assert scenario.generation_metadata.prompt_version == PROMPT_VERSION
     assert scenario.generation_metadata.temperature == 0.2
+    assert scenario.generation_metadata.stack_name == stack.name
+    assert scenario.generation_metadata.stack_version == stack.version
     assert scenario.title == draft.title
 
 
-def test_generate_scenario_rejects_inconsistent_normal_operation():
+def test_generate_scenario_rejects_unknown_service(stack: StackContext):
+    bad_draft = _make_draft(services=["orders-svc", "nonexistent-svc"])
+    gen = _make_generator([bad_draft])
+
+    with pytest.raises(ValueError, match="nonexistent-svc"):
+        generate_scenario(
+            gen,
+            stack=stack,
+            scenario_id="scn-001",
+            category=ScenarioCategory.MULTI_SERVICE_FAILURE,
+            complexity=ScenarioComplexity.MODERATE,
+            environment="prod",
+        )
+
+
+def test_generate_scenario_rejects_inconsistent_normal_operation(stack: StackContext):
     bad_draft = _make_draft(
         category=ScenarioCategory.NORMAL_OPERATION,
         is_incident=True,
@@ -90,6 +123,7 @@ def test_generate_scenario_rejects_inconsistent_normal_operation():
     with pytest.raises(ValueError, match="normal_operation"):
         generate_scenario(
             gen,
+            stack=stack,
             scenario_id="scn-001",
             category=ScenarioCategory.NORMAL_OPERATION,
             complexity=ScenarioComplexity.SIMPLE,
@@ -97,7 +131,7 @@ def test_generate_scenario_rejects_inconsistent_normal_operation():
         )
 
 
-def test_generate_scenario_rejects_single_service_multi_failure():
+def test_generate_scenario_rejects_single_service_multi_failure(stack: StackContext):
     bad_draft = _make_draft(
         category=ScenarioCategory.MULTI_SERVICE_FAILURE,
         services=["orders-svc"],
@@ -108,6 +142,7 @@ def test_generate_scenario_rejects_single_service_multi_failure():
     with pytest.raises(ValueError, match="at least 2 services"):
         generate_scenario(
             gen,
+            stack=stack,
             scenario_id="scn-001",
             category=ScenarioCategory.MULTI_SERVICE_FAILURE,
             complexity=ScenarioComplexity.MODERATE,
@@ -115,7 +150,9 @@ def test_generate_scenario_rejects_single_service_multi_failure():
         )
 
 
-def test_generate_scenarios_persists_sequential_files_and_continues_numbering(tmp_path: Path):
+def test_generate_scenarios_persists_sequential_files_and_continues_numbering(
+    tmp_path: Path, stack: StackContext
+):
     draft_1 = _make_draft(
         title="Redis cache miss storm in catalog",
         category=ScenarioCategory.SERVICE_DEGRADATION,
@@ -131,6 +168,7 @@ def test_generate_scenarios_persists_sequential_files_and_continues_numbering(tm
 
     saved_1 = generate_scenarios(
         gen_1,
+        stack=stack,
         count=2,
         output_dir=tmp_path,
         categories=[ScenarioCategory.SERVICE_DEGRADATION, ScenarioCategory.NORMAL_OPERATION],
@@ -155,6 +193,7 @@ def test_generate_scenarios_persists_sequential_files_and_continues_numbering(tm
 
     saved_2 = generate_scenarios(
         gen_2,
+        stack=stack,
         count=1,
         output_dir=tmp_path,
         categories=[ScenarioCategory.CONFIGURATION_ISSUE],
@@ -167,11 +206,12 @@ def test_generate_scenarios_persists_sequential_files_and_continues_numbering(tm
     assert [s.scenario_id for s in all_scenarios] == ["scn-001", "scn-002", "scn-003"]
 
 
-def test_save_scenario_refuses_overwrite_by_default(tmp_path: Path):
+def test_save_scenario_refuses_overwrite_by_default(tmp_path: Path, stack: StackContext):
     draft = _make_draft()
     gen = _make_generator([draft])
     scenario = generate_scenario(
         gen,
+        stack=stack,
         scenario_id="scn-001",
         category=ScenarioCategory.MULTI_SERVICE_FAILURE,
         complexity=ScenarioComplexity.MODERATE,

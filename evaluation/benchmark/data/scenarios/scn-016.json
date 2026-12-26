@@ -1,0 +1,28 @@
+{
+  "title": "Unhandled KeyError Crash in orders-svc Due to Missing Shipping Address Payload Field",
+  "description": "An application crash occurs in orders-svc when incoming checkout requests omit a newly made mandatory shipping address metadata field, triggering an unhandled KeyError and restarting the FastAPI worker process repeatedly.",
+  "category": "application_incident",
+  "complexity": "simple",
+  "environment": "prod",
+  "services": [
+    "api-gateway",
+    "orders-svc"
+  ],
+  "incident_context": "Following a recent client-side release of the mobile shopping application, some legacy clients began submitting checkout payloads without the newly required structural field 'delivery_zone_code'. When api-gateway forwards these requests to orders-svc, the order processing handler attempts to read the field directly via dictionary lookup instead of safe retrieval, causing a Python KeyError, immediate worker crash, and a 502 Bad Gateway response returned to users.",
+  "expected_behavior": "The orders-svc application should gracefully handle malformed or incomplete incoming checkout JSON payloads by returning a structured 400 Bad Request error response containing validation messages rather than crashing the worker process.",
+  "temporal_pattern": "Intermittent error bursts occurring whenever mobile clients with cached older versions initiate a checkout transaction, leading to sudden spikes in 502 error rates at the api-gateway.",
+  "has_recovery": false,
+  "is_incident": true,
+  "schema_version": "1.0",
+  "scenario_id": "scn-016",
+  "review_status": "pending",
+  "review_notes": null,
+  "generation_metadata": {
+    "model": "gemini-2.5-flash",
+    "prompt_version": "v1.1",
+    "generated_at": "2026-12-26T18:14:10.005052Z",
+    "temperature": 0.2,
+    "stack_name": "acme-commerce",
+    "stack_version": "1.0.67"
+  }
+}

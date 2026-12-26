@@ -1,0 +1,32 @@
+{
+  "title": "Slow Query Backlog and Connection Pool Starvation Across Orders and Inventory Services in Dev Environment",
+  "description": "During heavy integration testing in the dev environment, unindexed queries from search-indexer and analytics-svc severely degrade inventory-db connection availability. This causes orders-svc and catalog-svc to experience cascading connection pool starvation, high request latency, and HTTP 504 gateway timeouts.",
+  "category": "service_degradation",
+  "complexity": "complex",
+  "environment": "dev",
+  "services": [
+    "api-gateway",
+    "orders-svc",
+    "catalog-svc",
+    "search-indexer",
+    "analytics-svc",
+    "inventory-db"
+  ],
+  "incident_context": "An automated integration test suite in the dev environment triggered intensive concurrent querying via search-indexer and analytics-svc against inventory-db. Several queries lacked proper composite indexing, resulting in prolonged table scans. As inventory-db connection slots filled up, connection acquisition requests from orders-svc and catalog-svc began to queue and eventually time out. api-gateway started observing widespread HTTP 504 Gateway Timeouts as downstream FastAPI workers became blocked waiting for database connections.",
+  "expected_behavior": "inventory-db should execute queries efficiently using existing indexes, maintaining connection acquisition latency under 50ms. orders-svc and catalog-svc should serve requests promptly without connection pool saturation or gateway timeouts.",
+  "temporal_pattern": "Gradual degradation starting with high database CPU utilization and connection buildup over 15 minutes, leading to a sustained plateau of high latency and request errors until test traffic subsided.",
+  "has_recovery": true,
+  "is_incident": true,
+  "schema_version": "1.0",
+  "scenario_id": "scn-027",
+  "review_status": "pending",
+  "review_notes": null,
+  "generation_metadata": {
+    "model": "gemini-2.5-flash",
+    "prompt_version": "v1.1",
+    "generated_at": "2026-12-26T18:15:05.096400Z",
+    "temperature": 0.2,
+    "stack_name": "acme-commerce",
+    "stack_version": "1.0.67"
+  }
+}

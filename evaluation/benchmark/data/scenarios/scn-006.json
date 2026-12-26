@@ -1,0 +1,31 @@
+{
+  "title": "Unhandled SQLAlchemy IntegrityError Cascade and Crash in orders-svc during concurrent inventory reservation",
+  "description": "A complex application incident in the dev environment where orders-svc encounters an unhandled SQLAlchemy IntegrityError due to a race condition in concurrent inventory reservation requests, causing the worker thread pool to exhaust, throwing unhandled exceptions, and cascading failures into webhook-svc and notification-svc.",
+  "category": "application_incident",
+  "complexity": "complex",
+  "environment": "dev",
+  "services": [
+    "api-gateway",
+    "orders-svc",
+    "inventory-db",
+    "notification-svc",
+    "webhook-svc"
+  ],
+  "incident_context": "During load testing in the dev environment, multiple concurrent checkout requests hit orders-svc for the same limited-stock item. Due to missing transaction isolation handling in the orders-svc reservation routine, simultaneous updates triggered database unique constraint violations on inventory-db. The python application code failed to catch the specific IntegrityError, leading to an uncaught exception that crashed the worker processes. As a result, downstream outbound webhooks via webhook-svc and order confirmation emails via notification-svc stalled, returning HTTP 500 errors to api-gateway.",
+  "expected_behavior": "orders-svc should gracefully catch database IntegrityError exceptions during concurrent stock reservations, roll back the transaction cleanly, return a friendly HTTP 409 Conflict to the client, and keep worker processes healthy without crashing.",
+  "temporal_pattern": "Sudden spike in HTTP 500 errors originating from orders-svc coinciding with concurrent checkout load, followed by connection timeouts on webhook-svc and notification-svc.",
+  "has_recovery": true,
+  "is_incident": true,
+  "schema_version": "1.0",
+  "scenario_id": "scn-006",
+  "review_status": "pending",
+  "review_notes": null,
+  "generation_metadata": {
+    "model": "gemini-2.5-flash",
+    "prompt_version": "v1.1",
+    "generated_at": "2026-12-26T18:12:12.962306Z",
+    "temperature": 0.2,
+    "stack_name": "acme-commerce",
+    "stack_version": "1.0.67"
+  }
+}

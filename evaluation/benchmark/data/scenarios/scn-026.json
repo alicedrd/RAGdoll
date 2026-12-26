@@ -1,0 +1,29 @@
+{
+  "title": "Unhandled OutOfMemoryError and Worker Process Crash in orders-svc During Staging Integration Testing",
+  "description": "During a staging integration test run simulating high concurrency, the orders-svc experienced an unhandled out-of-memory error caused by an unbounded batch query loading excessive order history into memory, leading to repeated container crashes and failing checkouts.",
+  "category": "application_incident",
+  "complexity": "moderate",
+  "environment": "staging",
+  "services": [
+    "api-gateway",
+    "orders-svc",
+    "inventory-db"
+  ],
+  "incident_context": "At 14:22 UTC, automated staging integration tests triggered a bulk order export endpoint on orders-svc. The service attempted to fetch all unpaginated historical records from inventory-db in a single payload, exhausting the container's memory limit. The Python process crashed with a SIGKILL from the OOM killer, causing api-gateway to return 502 Bad Gateway errors for all subsequent checkout requests.",
+  "expected_behavior": "orders-svc should paginate large database result sets using cursor-based pagination and stream responses to prevent memory exhaustion, while api-gateway gracefully handles upstream service restarts with proper circuit breaking and retries.",
+  "temporal_pattern": "Sudden memory spike at 14:22 UTC followed by container crash, restart loop, and recovery at 14:35 UTC after test load ceased and memory limits were re-evaluated.",
+  "has_recovery": true,
+  "is_incident": true,
+  "schema_version": "1.0",
+  "scenario_id": "scn-026",
+  "review_status": "pending",
+  "review_notes": null,
+  "generation_metadata": {
+    "model": "gemini-2.5-flash",
+    "prompt_version": "v1.1",
+    "generated_at": "2026-12-26T18:15:03.561185Z",
+    "temperature": 0.2,
+    "stack_name": "acme-commerce",
+    "stack_version": "1.0.67"
+  }
+}

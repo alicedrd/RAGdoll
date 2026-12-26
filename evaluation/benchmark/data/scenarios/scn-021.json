@@ -1,0 +1,31 @@
+{
+  "title": "Unhandled DivisionByZeroError and Worker Crash in recommendation-svc During Zero-State Analytics Ingestion",
+  "description": "An unhandled ZeroDivisionError exception crashes recommendation-svc worker threads when attempting to compute personalized product recommendations while analytics-svc has zero historical event logs after a dev database reset.",
+  "category": "application_incident",
+  "complexity": "complex",
+  "environment": "dev",
+  "services": [
+    "api-gateway",
+    "catalog-svc",
+    "recommendation-svc",
+    "analytics-svc",
+    "inventory-db"
+  ],
+  "incident_context": "During a routine dev environment teardown and database re-initialization, analytics-svc tables were wiped clean without preserving baseline seed metrics. As api-gateway routed user browsing requests, recommendation-svc queried analytics-svc for user click-through rates. The resulting empty dataset caused the recommendation ranking algorithm to divide by zero during normalization, triggering an uncaught exception, worker thread termination, and subsequent 502 Bad Gateway responses on dependent recommendation endpoints.",
+  "expected_behavior": "recommendation-svc should gracefully handle empty analytics datasets by falling back to default popularity-based sorting without crashing the worker threads, returning valid product recommendation lists.",
+  "temporal_pattern": "Sudden onset immediately following the dev database reset, persisting continuously until worker restarts hit the same unhandled exception or a code fix is deployed.",
+  "has_recovery": false,
+  "is_incident": true,
+  "schema_version": "1.0",
+  "scenario_id": "scn-021",
+  "review_status": "pending",
+  "review_notes": null,
+  "generation_metadata": {
+    "model": "gemini-2.5-flash",
+    "prompt_version": "v1.1",
+    "generated_at": "2026-12-26T18:14:56.597832Z",
+    "temperature": 0.2,
+    "stack_name": "acme-commerce",
+    "stack_version": "1.0.67"
+  }
+}

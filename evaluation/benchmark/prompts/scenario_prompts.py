@@ -1,7 +1,7 @@
-from evaluation.benchmark.models import ScenarioCategory, ScenarioComplexity
+from evaluation.benchmark.models import ScenarioCategory, ScenarioComplexity, StackContext
 from ragdologist.models.api.llm_context import BuiltContext
 
-PROMPT_VERSION = "v1.0"
+PROMPT_VERSION = "v1.1"
 
 SYSTEM_PROMPT = """You are a senior Site Reliability Engineer (SRE) designing realistic technical scenarios for an incident investigation benchmark.
 
@@ -17,8 +17,22 @@ Rules:
 """
 
 
+def _format_stack_context(stack: StackContext) -> str:
+    lines = [
+        f"Application stack: {stack.name} (v{stack.version})",
+        f"Description: {stack.description}",
+        f"Environments: {', '.join(stack.environments)}",
+        "Services (use ONLY exact names from this list):",
+    ]
+    for svc in stack.services:
+        deps = ", ".join(svc.dependencies) if svc.dependencies else "none"
+        lines.append(f"- {svc.name} [{svc.tech}]: {svc.role} (depends on: {deps})")
+    return "\n".join(lines)
+
+
 def build_scenario_context(
     *,
+    stack: StackContext,
     category: ScenarioCategory,
     complexity: ScenarioComplexity,
     environment: str,
@@ -32,13 +46,18 @@ def build_scenario_context(
             f"{titles_list}"
         )
 
+    stack_block = _format_stack_context(stack)
+
     user_prompt = (
-        "Generate ONE realistic technical scenario matching these specifications:\n"
+        f"{stack_block}\n\n"
+        "Generate ONE realistic technical scenario on this application stack matching these specifications:\n"
         f"- Category: {category.value}\n"
         f"- Complexity: {complexity.value}\n"
         f"- Environment: {environment}\n"
         "\n"
         "Ensure:\n"
+        "- Every service in `services` MUST be an exact name from the stack service list above.\n"
+        "- Respect the declared service dependencies when describing propagation.\n"
         "- For multi_service_failure, include at least 2 interacting services with clear propagation.\n"
         "- For configuration_issue, involve a realistic misconfiguration, missing variable, bad flag, secret/key mismatch, or wrong endpoint.\n"
         "- For service_degradation, focus on latency, throttling, queue buildup, partial errors, or resource pressure.\n"

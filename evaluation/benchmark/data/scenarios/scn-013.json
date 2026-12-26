@@ -1,0 +1,28 @@
+{
+  "title": "Incorrect Payment Gateway Production Endpoint URL in orders-svc Configuration",
+  "description": "A configuration error in the production deployment of orders-svc caused outbound requests to target the sandbox payment endpoint instead of the live European payment provider, resulting in immediate authorization rejections for all live checkout transactions.",
+  "category": "configuration_issue",
+  "complexity": "simple",
+  "environment": "prod",
+  "services": [
+    "orders-svc",
+    "payment-gateway"
+  ],
+  "incident_context": "Following a routine configuration release, the environment variable PAYMENT_PROVIDER_URL in orders-svc was accidentally updated to point to api.sandbox.adyen_eu.internal instead of api.live.adyen_eu.internal. Consequently, all customer checkout attempts failed with sandbox authentication errors returned by the external gateway.",
+  "expected_behavior": "orders-svc should successfully submit payment authorization payloads to the live production endpoints of payment-gateway, returning successful transaction tokens to complete customer checkouts.",
+  "temporal_pattern": "Immediate failure starting precisely at the timestamp of the configuration deployment, persisting continuously until the environment variable was corrected and services were restarted.",
+  "has_recovery": true,
+  "is_incident": true,
+  "schema_version": "1.0",
+  "scenario_id": "scn-013",
+  "review_status": "pending",
+  "review_notes": null,
+  "generation_metadata": {
+    "model": "gemini-2.5-flash",
+    "prompt_version": "v1.1",
+    "generated_at": "2026-12-26T18:14:02.530473Z",
+    "temperature": 0.2,
+    "stack_name": "acme-commerce",
+    "stack_version": "1.0.67"
+  }
+}

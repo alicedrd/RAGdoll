@@ -1,0 +1,29 @@
+{
+  "title": "Database connection pool starvation and slow query backlog in orders-svc and inventory-db",
+  "description": "During a heavy load test in the dev environment, concurrent checkout traffic caused inventory-db connection exhaustion, resulting in connection acquisition timeout errors in orders-svc and severe request latency degradation.",
+  "category": "service_degradation",
+  "complexity": "complex",
+  "environment": "dev",
+  "services": [
+    "api-gateway",
+    "orders-svc",
+    "inventory-db"
+  ],
+  "incident_context": "The dev environment experienced a surge in concurrent checkout requests, causing orders-svc to rapidly consume its maximum allocated PostgreSQL connection pool. As queries queued waiting for available connections, the transaction duration increased. This bottleneck caused upstream requests from api-gateway to time out, leading to partial checkout failures and severe latency spikes across the order placement pipeline.",
+  "expected_behavior": "Under high load, orders-svc should maintain connection pool headroom and handle concurrency spikes gracefully through backpressure and connection timeouts without saturating inventory-db.",
+  "temporal_pattern": "Gradual degradation starting with connection pool saturation, followed by a 15-minute window of high HTTP 504 errors at the api-gateway, and subsequent recovery as test traffic subsided.",
+  "has_recovery": true,
+  "is_incident": true,
+  "schema_version": "1.0",
+  "scenario_id": "scn-012",
+  "review_status": "pending",
+  "review_notes": null,
+  "generation_metadata": {
+    "model": "gemini-2.5-flash",
+    "prompt_version": "v1.1",
+    "generated_at": "2026-12-26T18:14:00.482532Z",
+    "temperature": 0.2,
+    "stack_name": "acme-commerce",
+    "stack_version": "1.0.67"
+  }
+}

@@ -1,0 +1,30 @@
+{
+  "title": "Routine Scheduled Product Catalog Metadata Refresh and Search Index Synchronization in Development Environment",
+  "description": "A scheduled background cron job executes in the dev environment to refresh product metadata across catalog-svc, query inventory-db, and synchronize incremental updates to search-indexer via internal REST endpoints, resulting in benign CPU utilization spikes and harmless log entries.",
+  "category": "normal_operation",
+  "complexity": "complex",
+  "environment": "dev",
+  "services": [
+    "api-gateway",
+    "catalog-svc",
+    "search-indexer",
+    "inventory-db"
+  ],
+  "incident_context": "During the off-peak development hours, the continuous integration pipeline and scheduled maintenance scripts trigger a batch catalog synchronization job. catalog-svc queries inventory-db for updated stock and pricing metrics, then pushes batch updates to search-indexer to keep the full-text and vector search indices fresh. This operation causes temporary, anticipated increases in database read IOPS and memory consumption on the search-indexer container without impacting any user-facing routes on the api-gateway.",
+  "expected_behavior": "All services remain fully operational with zero error rates. Database connections open and close cleanly within pool limits, search-indexer successfully upserts documents, and API gateway routing latency remains under baseline thresholds. No alerts are triggered.",
+  "temporal_pattern": "Scheduled periodic execution occurring every 60 minutes, lasting approximately 4 minutes per sync window.",
+  "has_recovery": true,
+  "is_incident": false,
+  "schema_version": "1.0",
+  "scenario_id": "scn-030",
+  "review_status": "pending",
+  "review_notes": null,
+  "generation_metadata": {
+    "model": "gemini-2.5-flash",
+    "prompt_version": "v1.1",
+    "generated_at": "2026-12-26T18:15:10.012072Z",
+    "temperature": 0.2,
+    "stack_name": "acme-commerce",
+    "stack_version": "1.0.67"
+  }
+}

@@ -27,11 +27,34 @@ class ScenarioComplexity(StrEnum):
     COMPLEX = "complex"
 
 
+class ServiceSpec(BaseModel):
+    name: str = Field(..., min_length=1)
+    role: str = Field(..., min_length=1)
+    tech: str = Field(..., min_length=1)
+    dependencies: list[str] = Field(default_factory=list)
+
+
+class StackContext(BaseModel):
+    """Shared application topology grounding all benchmark stages."""
+
+    name: str = Field(..., min_length=1)
+    version: str = Field(..., min_length=1)
+    description: str = Field(..., min_length=1)
+    environments: list[str] = Field(..., min_length=1)
+    services: list[ServiceSpec] = Field(..., min_length=1)
+
+    @property
+    def service_names(self) -> set[str]:
+        return {s.name for s in self.services}
+
+
 class GenerationMetadata(BaseModel):
     model: str
     prompt_version: str
     generated_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
     temperature: float | None = None
+    stack_name: str | None = None
+    stack_version: str | None = None
 
 
 class ScenarioDraft(BaseModel):

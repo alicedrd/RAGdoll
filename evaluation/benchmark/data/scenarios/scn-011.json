@@ -1,0 +1,29 @@
+{
+  "title": "Unhandled Pydantic Validation Error Crash in orders-svc during Staging Checkout Payload Processing",
+  "description": "An application crash occurs in orders-svc during staging validation of legacy checkout payloads due to a strict schema update introduced in v1.0.67, preventing downstream order processing and affecting checkout endpoints.",
+  "category": "application_incident",
+  "complexity": "moderate",
+  "environment": "staging",
+  "services": [
+    "api-gateway",
+    "orders-svc",
+    "inventory-db"
+  ],
+  "incident_context": "During staging smoke tests, automated client tests sent a legacy order creation payload containing deprecated string-formatted price fields. The newly deployed orders-svc strict Pydantic model raised an unhandled ValidationError during request deserialization, causing the worker thread to panic and the uWSGI process to exit with status 137. API Gateway began returning 502 Bad Gateway errors for POST /api/v1/orders.",
+  "expected_behavior": "orders-svc should gracefully catch payload validation exceptions, log a warning with the client payload fingerprint, and return a structured HTTP 400 Bad Request response to the caller without crashing the worker process.",
+  "temporal_pattern": "Sudden onset following a staging client test run, leading to repeated container restarts and continuous 502 errors until the test suite paused.",
+  "has_recovery": true,
+  "is_incident": true,
+  "schema_version": "1.0",
+  "scenario_id": "scn-011",
+  "review_status": "pending",
+  "review_notes": null,
+  "generation_metadata": {
+    "model": "gemini-2.5-flash",
+    "prompt_version": "v1.1",
+    "generated_at": "2026-12-26T18:13:28.120740Z",
+    "temperature": 0.2,
+    "stack_name": "acme-commerce",
+    "stack_version": "1.0.67"
+  }
+}

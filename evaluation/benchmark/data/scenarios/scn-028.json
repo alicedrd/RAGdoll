@@ -1,0 +1,28 @@
+{
+  "title": "Invalid Stripe Production API Key Secret Injection in Payment Gateway Configuration",
+  "description": "A misconfigured environment variable for the external payment gateway integration causes immediate HTTP 401 Unauthorized errors from stripe_eu during checkout requests in production.",
+  "category": "configuration_issue",
+  "complexity": "simple",
+  "environment": "prod",
+  "services": [
+    "orders-svc",
+    "payment-gateway"
+  ],
+  "incident_context": "During a routine secret rotation deployment, an incorrect prefix was injected into the STRIPE_API_KEY environment variable for orders-svc, causing all transaction requests forwarded to payment-gateway to be rejected with authentication errors.",
+  "expected_behavior": "orders-svc should successfully authenticate with payment-gateway using valid production API keys to authorize customer payment captures during checkout.",
+  "temporal_pattern": "Sudden onset immediately following the secret rotation deployment at 14:22 UTC, persisting until configuration rollback.",
+  "has_recovery": true,
+  "is_incident": true,
+  "schema_version": "1.0",
+  "scenario_id": "scn-028",
+  "review_status": "pending",
+  "review_notes": null,
+  "generation_metadata": {
+    "model": "gemini-2.5-flash",
+    "prompt_version": "v1.1",
+    "generated_at": "2026-12-26T18:15:06.530060Z",
+    "temperature": 0.2,
+    "stack_name": "acme-commerce",
+    "stack_version": "1.0.67"
+  }
+}

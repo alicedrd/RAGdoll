@@ -1,0 +1,28 @@
+{
+  "title": "Routine Scheduled Daily KPI Aggregation and Analytics Report Generation",
+  "description": "Scheduled background job executed by analytics-svc querying inventory-db during low-traffic overnight window, demonstrating routine database query batching, metric aggregation, and successful cache invalidation without user-facing impact or degradation.",
+  "category": "normal_operation",
+  "complexity": "simple",
+  "environment": "prod",
+  "services": [
+    "analytics-svc",
+    "inventory-db"
+  ],
+  "incident_context": "Routine cron-triggered reporting job runs against inventory-db via analytics-svc to generate daily regional KPIs, exercising read-only aggregation queries and connection pooling normally.",
+  "expected_behavior": "analytics-svc successfully queries inventory-db, aggregates order and stock metrics, writes summaries to internal storage, and releases connections back to the pool cleanly within expected timeout limits.",
+  "temporal_pattern": "Scheduled execution every 24 hours at 02:00 UTC lasting approximately 12 minutes with stable resource utilization.",
+  "has_recovery": false,
+  "is_incident": false,
+  "schema_version": "1.0",
+  "scenario_id": "scn-010",
+  "review_status": "pending",
+  "review_notes": null,
+  "generation_metadata": {
+    "model": "gemini-2.5-flash",
+    "prompt_version": "v1.1",
+    "generated_at": "2026-12-26T18:12:55.970384Z",
+    "temperature": 0.2,
+    "stack_name": "acme-commerce",
+    "stack_version": "1.0.67"
+  }
+}

@@ -1,0 +1,31 @@
+{
+  "title": "Cascading Connection Pool Exhaustion and Deadlock Across orders-svc and inventory-db in Dev Environment",
+  "description": "A complex multi-service failure in the dev environment triggered by an unoptimized batch query in analytics-svc holding persistent locks on inventory-db, which starves the connection pool for orders-svc, leading to gateway timeouts and outbound webhook delivery stalls.",
+  "category": "multi_service_failure",
+  "complexity": "complex",
+  "environment": "dev",
+  "services": [
+    "api-gateway",
+    "orders-svc",
+    "analytics-svc",
+    "inventory-db",
+    "webhook-svc"
+  ],
+  "incident_context": "During a heavy load test in the dev environment, analytics-svc initiated a poorly indexed aggregation query against inventory-db. This query held exclusive table locks and consumed 95 percent of the PostgreSQL connection pool. Concurrently, orders-svc attempted to process checkout transactions, resulting in connection timeouts waiting for free inventory-db sockets. These timeouts caused orders-svc workers to hang, backing up upstream requests at api-gateway and preventing downstream delivery tasks in webhook-svc.",
+  "expected_behavior": "analytics-svc queries should execute within connection time limits and use read-replicas or optimized indexes without blocking transactional write pools, allowing orders-svc to acquire database connections immediately and maintain stable p99 checkout latencies.",
+  "temporal_pattern": "Sudden onset during batch analytics execution, followed by persistent saturation of database connections lasting 25 minutes until manual termination of long-running queries and a rolling restart of orders-svc.",
+  "has_recovery": true,
+  "is_incident": true,
+  "schema_version": "1.0",
+  "scenario_id": "scn-009",
+  "review_status": "pending",
+  "review_notes": null,
+  "generation_metadata": {
+    "model": "gemini-2.5-flash",
+    "prompt_version": "v1.1",
+    "generated_at": "2026-12-26T18:12:20.623778Z",
+    "temperature": 0.2,
+    "stack_name": "acme-commerce",
+    "stack_version": "1.0.67"
+  }
+}
