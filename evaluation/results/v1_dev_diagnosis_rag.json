@@ -1,67 +1,67 @@
 {
   "overall": {
     "count": 42,
-    "mean_faithfulness": 0.666,
-    "mean_factual_correctness": 0.353,
+    "mean_faithfulness": 0.982,
+    "mean_finding_coverage": 0.718,
     "mean_evidence_recall": 0.776,
-    "mean_affected_services_precision": 0.702,
-    "mean_affected_services_recall": 0.683,
-    "insufficient_evidence_match_rate": 0.69
+    "mean_affected_services_precision": 0.714,
+    "mean_affected_services_recall": 0.675,
+    "insufficient_evidence_match_rate": 0.857
   },
   "by_tag": {
     "insufficient_evidence": {
       "count": 12,
-      "mean_faithfulness": 0.796,
-      "mean_factual_correctness": 0.333,
+      "mean_faithfulness": 1.0,
+      "mean_finding_coverage": null,
       "mean_evidence_recall": 0.9,
-      "mean_affected_services_precision": 0.542,
+      "mean_affected_services_precision": 0.583,
       "mean_affected_services_recall": 0.583,
       "insufficient_evidence_match_rate": 1.0
     },
     "lexical": {
       "count": 17,
-      "mean_faithfulness": 0.768,
-      "mean_factual_correctness": 0.401,
+      "mean_faithfulness": 0.988,
+      "mean_finding_coverage": 0.854,
       "mean_evidence_recall": 0.877,
       "mean_affected_services_precision": 0.706,
       "mean_affected_services_recall": 0.686,
-      "insufficient_evidence_match_rate": 0.471
+      "insufficient_evidence_match_rate": 0.882
     },
     "metadata_filtered": {
       "count": 22,
-      "mean_faithfulness": 0.7,
-      "mean_factual_correctness": 0.382,
+      "mean_faithfulness": 0.981,
+      "mean_finding_coverage": 0.833,
       "mean_evidence_recall": 0.86,
-      "mean_affected_services_precision": 0.697,
-      "mean_affected_services_recall": 0.712,
-      "insufficient_evidence_match_rate": 0.636
+      "mean_affected_services_precision": 0.742,
+      "mean_affected_services_recall": 0.735,
+      "insufficient_evidence_match_rate": 0.909
     },
     "multi_hop": {
       "count": 12,
-      "mean_faithfulness": 0.392,
-      "mean_factual_correctness": 0.272,
+      "mean_faithfulness": 0.968,
+      "mean_finding_coverage": 0.478,
       "mean_evidence_recall": 0.501,
-      "mean_affected_services_precision": 0.778,
-      "mean_affected_services_recall": 0.597,
+      "mean_affected_services_precision": 0.695,
+      "mean_affected_services_recall": 0.528,
       "insufficient_evidence_match_rate": 0.667
     },
     "semantic": {
       "count": 19,
-      "mean_faithfulness": 0.618,
-      "mean_factual_correctness": 0.338,
+      "mean_faithfulness": 0.982,
+      "mean_finding_coverage": 0.645,
       "mean_evidence_recall": 0.66,
-      "mean_affected_services_precision": 0.702,
-      "mean_affected_services_recall": 0.658,
-      "insufficient_evidence_match_rate": 0.632
+      "mean_affected_services_precision": 0.807,
+      "mean_affected_services_recall": 0.719,
+      "insufficient_evidence_match_rate": 0.789
     },
     "temporal": {
       "count": 15,
-      "mean_faithfulness": 0.58,
-      "mean_factual_correctness": 0.371,
+      "mean_faithfulness": 0.961,
+      "mean_finding_coverage": 0.768,
       "mean_evidence_recall": 0.766,
       "mean_affected_services_precision": 0.822,
-      "mean_affected_services_recall": 0.856,
-      "insufficient_evidence_match_rate": 0.733
+      "mean_affected_services_recall": 0.833,
+      "insufficient_evidence_match_rate": 0.867
     }
   },
   "cases": [
@@ -99,6 +99,23 @@
         "expected_insufficient_evidence": false,
         "expected_graph": null
       },
+      "diagnosis": {
+        "summary": "The exact error code when the orders-svc PostgreSQL connection pool was exhausted in production on 2026-12-30 was PSYCOPG2_POOL_TIMEOUT.",
+        "affected_services": [
+          "orders-svc"
+        ],
+        "observations": [
+          "At timestamp 2026-12-30T02:26:40+00:00, orders-svc logged an ERROR indicating the PostgreSQL connection pool was exhausted with error_code=PSYCOPG2_POOL_TIMEOUT, pool_size=50, and timeout_sec=30.0."
+        ],
+        "suspected_causes": [
+          "The PostgreSQL connection pool was exhausted due to connection starvation during checkout transactions."
+        ],
+        "confidence": "high",
+        "insufficient_evidence": false,
+        "evidences": [
+          "Service: orders-svc\nSeverity: ERROR\nMessage: PostgreSQL connection pool exhausted: timeout reached while acquiring connection from pool for checkout transaction"
+        ]
+      },
       "used_record_ids": [
         "bg-0306",
         "bg-0063",
@@ -113,11 +130,30 @@
         "Service: orders-svc\nSeverity: ERROR\nMessage: Failed to acquire database connection from pool within 5000ms timeout",
         "Service: orders-svc\nSeverity: ERROR\nMessage: PostgreSQL connection pool exhausted: timeout reached while acquiring connection from pool for checkout transaction"
       ],
+      "agent_trace": [
+        {
+          "event": "llm_called",
+          "model": "gemini-2.5-flash",
+          "tokens": 977,
+          "duration": 1.3619080699863844
+        },
+        {
+          "event": "agent_completed"
+        }
+      ],
       "result": {
-        "faithfulness": 0.8,
-        "factual_correctness": 0.0,
+        "faithfulness": 1.0,
+        "factual_correctness": null,
+        "finding_coverage": 1.0,
+        "finding_verdicts": [
+          {
+            "finding": "The PostgreSQL connection pool was exhausted with error code PSYCOPG2_POOL_TIMEOUT.",
+            "status": "covered",
+            "reason": "The generated diagnosis explicitly states that the PostgreSQL connection pool was exhausted with error code PSYCOPG2_POOL_TIMEOUT."
+          }
+        ],
         "evidence_recall": 1.0,
-        "insufficient_evidence_match": false,
+        "insufficient_evidence_match": true,
         "affected_services_precision": 1.0,
         "affected_services_recall": 1.0
       }
@@ -129,7 +165,7 @@
         "query_id": "q-002",
         "scenario_id": "scn-001",
         "split": "dev",
-        "question": "Can you trace the exact sequence of events starting from the traffic surge up until the container process was killed by the OS in the production orders-svc service between 02:25 and 02:30 UTC?",
+        "question": "Can you trace the exact sequence of events starting from the traffic surge up until the container process was killed by the OS in the production orders-svc service on 2026-12-30 between 02:25 and 02:30 UTC?",
         "category": "timeline",
         "difficulty": "medium",
         "tags": [
@@ -165,6 +201,32 @@
         "expected_insufficient_evidence": false,
         "expected_graph": null
       },
+      "diagnosis": {
+        "summary": "An incoming traffic surge caused database connection pool exhaustion in orders-svc, leading to HTTP 500 errors, thread queue accumulation, high memory usage, and ultimately an OOM killer container termination.",
+        "affected_services": [
+          "orders-svc"
+        ],
+        "observations": [
+          "At 2026-12-30T02:25:12+00:00, orders-svc detected a traffic surge with incoming checkout requests increasing by 350 percent over baseline (incoming_rps=450, active_connections=85).",
+          "At 2026-12-30T02:26:40+00:00, orders-svc experienced a PostgreSQL connection pool exhaustion (pool_size=50, timeout_sec=30.0, error_code=PSYCOPG2_POOL_TIMEOUT).",
+          "At 2026-12-30T02:27:15+00:00, checkout requests failed with HTTP 500 Internal Server Error due to unhandled database connection failure (status_code=500, request_id=req_99281a7b).",
+          "At 2026-12-30T02:28:02+00:00, orders-svc memory usage exceeded the container limit during blocking thread queue accumulation, with RSS reaching 98.4 percent (rss_memory_mb=1968, limit_mb=2000).",
+          "At 2026-12-30T02:28:45+00:00, the orders-svc container was terminated by the OS OOM killer with exit code 137 and signal 9."
+        ],
+        "suspected_causes": [
+          "The 350 percent traffic surge increased concurrent checkout requests, exhausting the PostgreSQL connection pool limit of 50.",
+          "Database connection timeouts and failures caused blocking thread queue accumulation, which drove memory consumption up to 98.4 percent and triggered the OOM killer."
+        ],
+        "confidence": "high",
+        "insufficient_evidence": false,
+        "evidences": [
+          "Service: orders-svc\nSeverity: WARNING\nMessage: Traffic surge detected: incoming checkout requests increased by 350 percent over baseline",
+          "Service: orders-svc\nSeverity: ERROR\nMessage: PostgreSQL connection pool exhausted: timeout reached while acquiring connection from pool for checkout transaction",
+          "Service: orders-svc\nSeverity: ERROR\nMessage: Checkout request failed with HTTP 500 Internal Server Error due to unhandled database connection failure",
+          "Service: orders-svc\nSeverity: ERROR\nMessage: Memory usage exceeded container limit during blocking thread queue accumulation: RSS reached 98.4 percent",
+          "Service: orders-svc\nSeverity: CRITICAL\nMessage: Container terminated by OS OOM killer (signal 9: Killed), process PID 12450 died unexpectedly"
+        ]
+      },
       "used_record_ids": [
         "inc-scn-001-001",
         "inc-scn-001-002",
@@ -179,9 +241,48 @@
         "Service: orders-svc\nSeverity: ERROR\nMessage: Memory usage exceeded container limit during blocking thread queue accumulation: RSS reached 98.4 percent",
         "Service: orders-svc\nSeverity: CRITICAL\nMessage: Container terminated by OS OOM killer (signal 9: Killed), process PID 12450 died unexpectedly"
       ],
+      "agent_trace": [
+        {
+          "event": "llm_called",
+          "model": "gemini-2.5-flash",
+          "tokens": 1041,
+          "duration": 1.620763121987693
+        },
+        {
+          "event": "agent_completed"
+        }
+      ],
       "result": {
-        "faithfulness": 0.167,
-        "factual_correctness": 0.5,
+        "faithfulness": 0.786,
+        "factual_correctness": null,
+        "finding_coverage": 1.0,
+        "finding_verdicts": [
+          {
+            "finding": "At 02:25:12Z, a traffic surge increased incoming checkout requests by 350 percent.",
+            "status": "covered",
+            "reason": "The diagnosis explicitly states that at 2026-12-30T02:25:12+00:00 checkout requests increased by 350 percent."
+          },
+          {
+            "finding": "At 02:26:40Z, the PostgreSQL connection pool was exhausted with timeout error PSYCOPG2_POOL_TIMEOUT.",
+            "status": "covered",
+            "reason": "The diagnosis mentions the exact timestamp, event of PostgreSQL connection pool exhaustion, and the error code PSYCOPG2_POOL_TIMEOUT."
+          },
+          {
+            "finding": "At 02:27:15Z, checkout requests failed with HTTP 500 Internal Server Error due to unhandled database connection failures.",
+            "status": "covered",
+            "reason": "The diagnosis states the timestamp, HTTP 500 Internal Server Error, and that it was due to unhandled database connection failure."
+          },
+          {
+            "finding": "At 02:28:02Z, memory usage exceeded container limits reaching 98.4 percent due to blocking thread queue accumulation.",
+            "status": "covered",
+            "reason": "The diagnosis accurately notes the timestamp, RSS reaching 98.4 percent, and blocking thread queue accumulation."
+          },
+          {
+            "finding": "At 02:28:45Z, the container was terminated by the OS OOM killer with signal 9 and exit code 137.",
+            "status": "covered",
+            "reason": "The diagnosis explicitly includes the timestamp, OOM killer termination, exit code 137, and signal 9."
+          }
+        ],
         "evidence_recall": 1.0,
         "insufficient_evidence_match": true,
         "affected_services_precision": 1.0,
@@ -214,6 +315,27 @@
         "expected_insufficient_evidence": true,
         "expected_graph": null
       },
+      "diagnosis": {
+        "summary": "The evidence is insufficient to determine the specific commit SHA that introduced the database connection timeout handling logic in orders-svc.",
+        "affected_services": [
+          "orders-svc"
+        ],
+        "observations": [
+          "At timestamp 2026-12-11T14:42:50+00:00, orders-svc experienced PostgreSQL connection pool recovery with active_connections=15 and pool_limit=100 (Event 2).",
+          "At timestamp 2026-12-13T12:26:05+00:00, orders-svc failed to acquire a database connection within the 5000ms timeout with error_code=POOL_EXHAUSTED in the prod environment (Event 3).",
+          "At timestamp 2026-12-31T19:13:40+00:00, orders-svc encountered a database connection acquisition timeout during stock reservation for order #98214 in the dev environment (Event 4).",
+          "At timestamp 2026-12-31T19:30:15+00:00, orders-svc detected a cascading failure with 100% of the thread pool blocked waiting for database release (Event 5)."
+        ],
+        "suspected_causes": [],
+        "confidence": "low",
+        "insufficient_evidence": true,
+        "evidences": [
+          "Service: orders-svc\nSeverity: INFO\nMessage: PostgreSQL connection pool recovered, active thread workers resumed normal processing",
+          "Service: orders-svc\nSeverity: ERROR\nMessage: Failed to acquire database connection from pool within 5000ms timeout",
+          "Service: orders-svc\nSeverity: ERROR\nMessage: Database connection acquisition timeout while attempting stock reservation for order #98214",
+          "Service: orders-svc\nSeverity: ERROR\nMessage: Cascading failure detected: 100% of thread pool blocked waiting for database release"
+        ]
+      },
       "used_record_ids": [
         "inc-scn-012-011",
         "inc-scn-024-013",
@@ -228,9 +350,22 @@
         "Service: orders-svc\nSeverity: ERROR\nMessage: Database connection acquisition timeout while attempting stock reservation for order #98214",
         "Service: orders-svc\nSeverity: ERROR\nMessage: Cascading failure detected: 100% of thread pool blocked waiting for database release"
       ],
+      "agent_trace": [
+        {
+          "event": "llm_called",
+          "model": "gemini-2.5-flash",
+          "tokens": 979,
+          "duration": 4.823809460009215
+        },
+        {
+          "event": "agent_completed"
+        }
+      ],
       "result": {
-        "faithfulness": 0.25,
-        "factual_correctness": 0.0,
+        "faithfulness": 1.0,
+        "factual_correctness": null,
+        "finding_coverage": null,
+        "finding_verdicts": null,
         "evidence_recall": null,
         "insufficient_evidence_match": true,
         "affected_services_precision": 0.0,
@@ -271,6 +406,25 @@
         "expected_insufficient_evidence": false,
         "expected_graph": null
       },
+      "diagnosis": {
+        "summary": "The search-indexer service encountered payload parsing failures due to a schema mismatch on delta event payload version v3.1, resulting in batch indexing failures and automatic retries.",
+        "affected_services": [
+          "search-indexer"
+        ],
+        "observations": [
+          "At 2026-12-06T01:36:12+00:00, service search-indexer logged an ERROR: Failed to parse delta event payload version v3.1: ValidationError schema mismatch at field 'attributes.specs' with error_code=SCHEMA_MISMATCH and payload_version=v3.1.",
+          "At 2026-12-06T01:37:45+00:00, service search-indexer logged an ERROR: Batch indexing task failed for 142 records due to parse errors, initiating automatic retry sequence."
+        ],
+        "suspected_causes": [
+          "Payload parsing failures were caused by a schema mismatch in the v3.1 payload version at the 'attributes.specs' field."
+        ],
+        "confidence": "high",
+        "insufficient_evidence": false,
+        "evidences": [
+          "Service: search-indexer\nSeverity: ERROR\nMessage: Failed to parse delta event payload version v3.1: ValidationError schema mismatch at field 'attributes.specs'",
+          "Service: search-indexer\nSeverity: ERROR\nMessage: Batch indexing task failed for 142 records due to parse errors, initiating automatic retry sequence"
+        ]
+      },
       "used_record_ids": [
         "bg-0413",
         "inc-scn-002-001",
@@ -285,9 +439,28 @@
         "Service: search-indexer\nSeverity: WARNING\nMessage: High retry frequency detected for queue delta-sync-queue, attempting fallback full-text queries against catalog-svc",
         "Service: search-indexer\nSeverity: INFO\nMessage: Manual operator intervention initiated: purging malformed queue backlog and applying schema hotfix v3.2"
       ],
+      "agent_trace": [
+        {
+          "event": "llm_called",
+          "model": "gemini-2.5-flash",
+          "tokens": 1005,
+          "duration": 31.78174837300321
+        },
+        {
+          "event": "agent_completed"
+        }
+      ],
       "result": {
         "faithfulness": 1.0,
-        "factual_correctness": 0.67,
+        "factual_correctness": null,
+        "finding_coverage": 1.0,
+        "finding_verdicts": [
+          {
+            "finding": "The initial parsing failures in the search-indexer service were caused by error code SCHEMA_MISMATCH and payload version v3.1.",
+            "status": "covered",
+            "reason": "The generated diagnosis explicitly states that the parsing failures were caused by payload version v3.1 and error_code=SCHEMA_MISMATCH."
+          }
+        ],
         "evidence_recall": 1.0,
         "insufficient_evidence_match": true,
         "affected_services_precision": 1.0,
@@ -336,6 +509,32 @@
         "expected_insufficient_evidence": false,
         "expected_graph": null
       },
+      "diagnosis": {
+        "summary": "The provided logs show 504 Gateway Timeout errors on the api-gateway and a connection pool exhaustion crash on orders-svc, but contain no evidence regarding initial indexing failures.",
+        "affected_services": [
+          "api-gateway",
+          "orders-svc"
+        ],
+        "observations": [
+          "At 2026-12-02T08:45:00+00:00, api-gateway recorded an elevated rate of 504 Gateway Timeout responses at 88.5 percent error rate in dev environment [1].",
+          "At 2026-12-04T23:12:33+00:00, api-gateway recorded widespread 504 Gateway Timeouts at 34.5 percent error rate with 1420 total failed requests during peak dev load test [2].",
+          "At 2026-12-05T06:30:10+00:00, api-gateway recorded sustained high 504 Gateway Timeouts at 94.5 percent error rate across checkout endpoints with 1250 active connections in dev [3].",
+          "At 2026-12-06T01:53:40+00:00, api-gateway recorded a high rate of 504 Gateway Timeout errors at 28.5 percent error rate across catalog endpoints in staging [4].",
+          "At 2026-12-11T04:05:10+00:00, orders-svc recorded a pod crash loop backoff active after repeated connection pool exhaustion crashes with 5 restarts in dev [5]."
+        ],
+        "suspected_causes": [
+          "The logs do not provide evidence of initial indexing failures or how they escalated into connection pool exhaustion and gateway timeouts."
+        ],
+        "confidence": "low",
+        "insufficient_evidence": true,
+        "evidences": [
+          "Service: api-gateway\nSeverity: WARNING\nMessage: Elevated rate of 504 Gateway Timeout responses detected across all client endpoints",
+          "Service: api-gateway\nSeverity: ERROR\nMessage: Widespread 504 Gateway Timeouts recorded across multiple route endpoints during peak dev load test",
+          "Service: api-gateway\nSeverity: ERROR\nMessage: Sustained high 504 Gateway Timeouts detected across all checkout endpoints",
+          "Service: api-gateway\nSeverity: WARNING\nMessage: High rate of 504 Gateway Timeout errors recorded across catalog endpoints",
+          "Service: orders-svc\nSeverity: CRITICAL\nMessage: Pod crash loop backoff active after repeated connection pool exhaustion crashes"
+        ]
+      },
       "used_record_ids": [
         "inc-scn-018-009",
         "inc-scn-012-008",
@@ -350,9 +549,43 @@
         "Service: api-gateway\nSeverity: WARNING\nMessage: High rate of 504 Gateway Timeout errors recorded across catalog endpoints",
         "Service: orders-svc\nSeverity: CRITICAL\nMessage: Pod crash loop backoff active after repeated connection pool exhaustion crashes"
       ],
+      "agent_trace": [
+        {
+          "event": "llm_called",
+          "model": "gemini-2.5-flash",
+          "tokens": 981,
+          "duration": 2.4765112710010726
+        },
+        {
+          "event": "agent_completed"
+        }
+      ],
       "result": {
-        "faithfulness": 0.286,
-        "factual_correctness": 0.29,
+        "faithfulness": 1.0,
+        "factual_correctness": null,
+        "finding_coverage": 0.125,
+        "finding_verdicts": [
+          {
+            "finding": "search-indexer encountered payload schema mismatch errors for version v3.1, leading to batch indexing failures and automatic retries.",
+            "status": "missing",
+            "reason": "The diagnosis explicitly states that the logs contain no evidence regarding initial indexing failures."
+          },
+          {
+            "finding": "High retry frequency caused search-indexer to issue fallback full-text queries against catalog-svc.",
+            "status": "missing",
+            "reason": "The diagnosis makes no mention of search-indexer retries or fallback queries against catalog-svc."
+          },
+          {
+            "finding": "catalog-svc thread pool worker utilization reached 95% due to heavy fallback requests, leading to inventory-db backend connection pool exhaustion.",
+            "status": "missing",
+            "reason": "The diagnosis lacks any information regarding catalog-svc thread pool utilization or inventory-db connection pool exhaustion."
+          },
+          {
+            "finding": "api-gateway experienced upstream timeouts and a high rate of 504 Gateway Timeout errors when waiting for responses from catalog-svc.",
+            "status": "partial",
+            "reason": "The diagnosis correctly identifies the 504 Gateway Timeout errors on the api-gateway, but does not specify that they were caused by waiting for responses from catalog-svc."
+          }
+        ],
         "evidence_recall": 0.14285714285714285,
         "insufficient_evidence_match": false,
         "affected_services_precision": 0.5,
@@ -389,6 +622,21 @@
         "expected_insufficient_evidence": true,
         "expected_graph": null
       },
+      "diagnosis": {
+        "summary": "The logs do not contain any information regarding a Git commit SHA for the hotfix.",
+        "affected_services": [],
+        "observations": [
+          "At 2026-12-06T01:36:12+00:00, search-indexer in staging reported a ValidationError schema mismatch at field 'attributes.specs' with error_code=SCHEMA_MISMATCH and payload_version=v3.1.",
+          "At 2026-12-06T01:57:12+00:00, manual operator intervention was initiated to purge the malformed queue backlog and apply schema hotfix v3.2."
+        ],
+        "suspected_causes": [],
+        "confidence": "low",
+        "insufficient_evidence": true,
+        "evidences": [
+          "Service: search-indexer\nSeverity: ERROR\nMessage: Failed to parse delta event payload version v3.1: ValidationError schema mismatch at field 'attributes.specs'",
+          "Service: search-indexer\nSeverity: INFO\nMessage: Manual operator intervention initiated: purging malformed queue backlog and applying schema hotfix v3.2"
+        ]
+      },
       "used_record_ids": [
         "inc-scn-016-007",
         "inc-scn-016-008",
@@ -403,13 +651,26 @@
         "Service: search-indexer\nSeverity: ERROR\nMessage: Failed to parse delta event payload version v3.1: ValidationError schema mismatch at field 'attributes.specs'",
         "Service: search-indexer\nSeverity: INFO\nMessage: Manual operator intervention initiated: purging malformed queue backlog and applying schema hotfix v3.2"
       ],
+      "agent_trace": [
+        {
+          "event": "llm_called",
+          "model": "gemini-2.5-flash",
+          "tokens": 993,
+          "duration": 1.2081294670060743
+        },
+        {
+          "event": "agent_completed"
+        }
+      ],
       "result": {
         "faithfulness": 1.0,
-        "factual_correctness": 1.0,
+        "factual_correctness": null,
+        "finding_coverage": null,
+        "finding_verdicts": null,
         "evidence_recall": 1.0,
         "insufficient_evidence_match": true,
-        "affected_services_precision": 0.5,
-        "affected_services_recall": 1.0
+        "affected_services_precision": 0.0,
+        "affected_services_recall": 0.0
       }
     },
     {
@@ -446,6 +707,26 @@
         "expected_insufficient_evidence": false,
         "expected_graph": null
       },
+      "diagnosis": {
+        "summary": "The auth-api service experienced DNS resolution failures when attempting to refresh JWKS signing keys from an obsolete endpoint.",
+        "affected_services": [
+          "auth-api"
+        ],
+        "observations": [
+          "At 2026-12-02T03:20:05+00:00, auth-api logged a WARNING for failing to refresh JWKS signing keys from http://auth-legacy-internal.local/jwks due to DNS_RESOLUTION_FAILURE in the dev environment.",
+          "At 2026-12-02T03:22:01+00:00, auth-api logged an ERROR for JWT validation failure due to being unable to obtain the signing key.",
+          "At 2026-12-02T03:45:00+00:00, auth-api initiated an emergency configuration rollback to restore the correct JWKS internal DNS endpoint alias.",
+          "At 2026-12-02T03:47:15+00:00, auth-api successfully synchronized JWKS signing keys from http://auth-internal.service.consul/jwks."
+        ],
+        "suspected_causes": [
+          "An obsolete endpoint URL (http://auth-legacy-internal.local/jwks) was configured in auth-api, causing DNS resolution failures during key refresh."
+        ],
+        "confidence": "high",
+        "insufficient_evidence": false,
+        "evidences": [
+          "Service: auth-api\nSeverity: WARNING\nMessage: Failed to refresh JWKS signing keys from obsolete endpoint http://auth-legacy-internal.local/jwks"
+        ]
+      },
       "used_record_ids": [
         "inc-scn-003-002",
         "inc-scn-003-005",
@@ -460,9 +741,28 @@
         "Service: auth-api\nSeverity: INFO\nMessage: Successfully synchronized JWKS signing keys from http://auth-internal.service.consul/jwks",
         "Service: auth-api\nSeverity: INFO\nMessage: Routine JWKS public key cache refresh completed with no changes"
       ],
+      "agent_trace": [
+        {
+          "event": "llm_called",
+          "model": "gemini-2.5-flash",
+          "tokens": 997,
+          "duration": 2.3937959840113763
+        },
+        {
+          "event": "agent_completed"
+        }
+      ],
       "result": {
         "faithfulness": 1.0,
-        "factual_correctness": 0.67,
+        "factual_correctness": null,
+        "finding_coverage": 1.0,
+        "finding_verdicts": [
+          {
+            "finding": "The auth-api experienced DNS resolution failure when trying to refresh its JWKS signing keys from the obsolete endpoint http://auth-legacy-internal.local/jwks.",
+            "status": "covered",
+            "reason": "The generated diagnosis explicitly states that auth-api failed to refresh JWKS signing keys from http://auth-legacy-internal.local/jwks due to a DNS resolution failure."
+          }
+        ],
         "evidence_recall": 1.0,
         "insufficient_evidence_match": true,
         "affected_services_precision": 1.0,
@@ -507,6 +807,31 @@
         "expected_insufficient_evidence": false,
         "expected_graph": null
       },
+      "diagnosis": {
+        "summary": "The connection string error in catalog-svc caused pool timeouts and connection negotiation failures, leading to dependency unavailability that affected the api-gateway and orders-svc.",
+        "affected_services": [
+          "catalog-svc",
+          "api-gateway",
+          "orders-svc"
+        ],
+        "observations": [
+          "At 2026-12-02T03:20:45+00:00, catalog-svc logged an ERROR due to a database connection string parsing failure: missing sslmode parameter with error_code=INVALID_CONNECTION_STRING (event 1).",
+          "At 2026-12-02T03:21:12+00:00, api-gateway logged an ERROR returning 500 Internal Server Error for GET /api/v1/catalog/items due to a catalog-svc pool timeout (event 2).",
+          "At 2026-12-02T03:25:15+00:00, catalog-svc logged a WARNING regarding a retrying database pool connection attempt after an SSL parameter negotiation timeout (event 4).",
+          "At 2026-12-02T03:27:40+00:00, orders-svc logged an ERROR indicating checkout transaction failed with status_code=503 because the downstream dependency catalog-svc was unavailable (event 5)."
+        ],
+        "suspected_causes": [
+          "The missing sslmode parameter in the database connection string prevented catalog-svc from successfully connecting to the database, causing connection pool timeouts and leaving the service unavailable for downstream callers such as api-gateway and orders-svc."
+        ],
+        "confidence": "high",
+        "insufficient_evidence": false,
+        "evidences": [
+          "Service: catalog-svc\nSeverity: ERROR\nMessage: Database connection string parsing failed: missing sslmode parameter in host=inventory-db port=5432",
+          "Service: api-gateway\nSeverity: ERROR\nMessage: Incoming request GET /api/v1/catalog/items returned 500 Internal Server Error due to catalog-svc pool timeout",
+          "Service: catalog-svc\nSeverity: WARNING\nMessage: Retrying database pool connection attempt 1 of 3 after SSL parameter negotiation timeout",
+          "Service: orders-svc\nSeverity: ERROR\nMessage: Checkout transaction failed: downstream dependency catalog-svc unavailable"
+        ]
+      },
       "used_record_ids": [
         "inc-scn-003-003",
         "inc-scn-003-004",
@@ -521,9 +846,38 @@
         "Service: catalog-svc\nSeverity: WARNING\nMessage: Retrying database pool connection attempt 1 of 3 after SSL parameter negotiation timeout",
         "Service: orders-svc\nSeverity: ERROR\nMessage: Checkout transaction failed: downstream dependency catalog-svc unavailable"
       ],
+      "agent_trace": [
+        {
+          "event": "llm_called",
+          "model": "gemini-2.5-flash",
+          "tokens": 1042,
+          "duration": 2.9064399039780255
+        },
+        {
+          "event": "agent_completed"
+        }
+      ],
       "result": {
-        "faithfulness": 0.143,
-        "factual_correctness": 1.0,
+        "faithfulness": 1.0,
+        "factual_correctness": null,
+        "finding_coverage": 0.833,
+        "finding_verdicts": [
+          {
+            "finding": "catalog-svc suffered a database connection string parsing failure due to a missing sslmode parameter for inventory-db.",
+            "status": "partial",
+            "reason": "The diagnosis mentions a connection string parsing failure due to a missing sslmode parameter, but does not specify that it was for inventory-db."
+          },
+          {
+            "finding": "api-gateway experienced requests returning 500 Internal Server Error because of a catalog-svc pool timeout.",
+            "status": "covered",
+            "reason": "The diagnosis explicitly states api-gateway logged an error returning 500 Internal Server Error due to a catalog-svc pool timeout."
+          },
+          {
+            "finding": "orders-svc failed checkout transactions because the downstream dependency catalog-svc was unavailable.",
+            "status": "covered",
+            "reason": "The diagnosis states orders-svc logged an error indicating checkout transaction failed because the downstream dependency catalog-svc was unavailable."
+          }
+        ],
         "evidence_recall": 1.0,
         "insufficient_evidence_match": true,
         "affected_services_precision": 1.0,
@@ -560,6 +914,25 @@
         "expected_insufficient_evidence": true,
         "expected_graph": null
       },
+      "diagnosis": {
+        "summary": "The logs contain normal informational messages regarding configuration patches and scheduled maintenance for orders-svc and catalog-svc, with no errors or failures reported.",
+        "affected_services": [],
+        "observations": [
+          "At 2026-12-05T16:18:00+00:00, orders-svc received a configuration patch for ORDERS_AUTH_JWKS_URL via rolling restart in staging.",
+          "At 2026-12-08T12:21:42+00:00, catalog-svc completed scheduled maintenance for log rotation and temp cleanup in dev.",
+          "At 2026-12-13T20:59:41+00:00, catalog-svc completed scheduled maintenance in prod.",
+          "At 2026-12-14T08:05:13+00:00, catalog-svc completed scheduled maintenance in dev.",
+          "At 2026-12-23T23:58:02+00:00, catalog-svc triggered a scheduled incremental metadata synchronization cron job in prod."
+        ],
+        "suspected_causes": [],
+        "confidence": "low",
+        "insufficient_evidence": true,
+        "evidences": [
+          "Service: orders-svc\nSeverity: INFO\nMessage: Receiving configuration patch for ORDERS_AUTH_JWKS_URL via rolling restart",
+          "Service: catalog-svc\nSeverity: INFO\nMessage: Scheduled maintenance completed: log rotation and temp cleanup for catalog-svc",
+          "Service: catalog-svc\nSeverity: INFO\nMessage: Scheduled incremental metadata synchronization cron triggered successfully"
+        ]
+      },
       "used_record_ids": [
         "inc-scn-008-008",
         "bg-0680",
@@ -574,9 +947,22 @@
         "Service: catalog-svc\nSeverity: INFO\nMessage: Scheduled maintenance completed: log rotation and temp cleanup for catalog-svc",
         "Service: catalog-svc\nSeverity: INFO\nMessage: Scheduled incremental metadata synchronization cron triggered successfully"
       ],
+      "agent_trace": [
+        {
+          "event": "llm_called",
+          "model": "gemini-2.5-flash",
+          "tokens": 984,
+          "duration": 1.162804691994097
+        },
+        {
+          "event": "agent_completed"
+        }
+      ],
       "result": {
         "faithfulness": 1.0,
-        "factual_correctness": 0.0,
+        "factual_correctness": null,
+        "finding_coverage": null,
+        "finding_verdicts": null,
         "evidence_recall": 0.0,
         "insufficient_evidence_match": true,
         "affected_services_precision": 1.0,
@@ -618,6 +1004,27 @@
         "expected_insufficient_evidence": false,
         "expected_graph": null
       },
+      "diagnosis": {
+        "summary": "The orders-svc experienced a database connection pool exhaustion incident on 2026-12-13, throwing error code POOL_EXHAUSTED before successfully recovering.",
+        "affected_services": [
+          "orders-svc"
+        ],
+        "observations": [
+          "At 2026-12-13T12:26:05+00:00, orders-svc logged an ERROR indicating failure to acquire a database connection from pool within 5000ms timeout with error_code=POOL_EXHAUSTED.",
+          "At 2026-12-13T12:28:15+00:00, orders-svc retried database connection acquisition for checkout transaction request_id req_89123.",
+          "At 2026-12-13T12:37:50+00:00, orders-svc successfully re-established the database connection pool with 42 active connections."
+        ],
+        "suspected_causes": [
+          "Database connection pool exhaustion caused by high load or connection leaks during checkout transactions, leading to a 5000ms timeout."
+        ],
+        "confidence": "high",
+        "insufficient_evidence": false,
+        "evidences": [
+          "Service: orders-svc\nSeverity: ERROR\nMessage: Failed to acquire database connection from pool within 5000ms timeout",
+          "Service: orders-svc\nSeverity: WARNING\nMessage: Retrying database connection acquisition for checkout transaction request_id req_89123",
+          "Service: orders-svc\nSeverity: INFO\nMessage: Successfully re-established database connection pool and resumed normal checkout processing"
+        ]
+      },
       "used_record_ids": [
         "bg-0538",
         "inc-scn-004-002",
@@ -632,11 +1039,30 @@
         "Service: orders-svc\nSeverity: INFO\nMessage: Successfully re-established database connection pool and resumed normal checkout processing",
         "Service: orders-svc\nSeverity: DEBUG\nMessage: Connection pool health check completed cleanly for orders-svc"
       ],
+      "agent_trace": [
+        {
+          "event": "llm_called",
+          "model": "gemini-2.5-flash",
+          "tokens": 979,
+          "duration": 1.4153608649794478
+        },
+        {
+          "event": "agent_completed"
+        }
+      ],
       "result": {
         "faithfulness": 1.0,
-        "factual_correctness": 0.67,
+        "factual_correctness": null,
+        "finding_coverage": 1.0,
+        "finding_verdicts": [
+          {
+            "finding": "orders-svc threw the error code POOL_EXHAUSTED when it failed to acquire a database connection from the pool within the 5000ms timeout.",
+            "status": "covered",
+            "reason": "The diagnosis explicitly states that the orders-svc threw error code POOL_EXHAUSTED upon failing to acquire a database connection from the pool within the 5000ms timeout."
+          }
+        ],
         "evidence_recall": 1.0,
-        "insufficient_evidence_match": false,
+        "insufficient_evidence_match": true,
         "affected_services_precision": 1.0,
         "affected_services_recall": 1.0
       }
@@ -678,6 +1104,32 @@
         "expected_insufficient_evidence": false,
         "expected_graph": null
       },
+      "diagnosis": {
+        "summary": "The provided log extracts do not contain evidence of a causal propagation from connection saturation in the inventory database to payment gateway timeouts in the checkout service.",
+        "affected_services": [
+          "analytics-svc",
+          "api-gateway",
+          "payment-gateway",
+          "inventory-db"
+        ],
+        "observations": [
+          "At 2026-12-04T23:00:12+00:00, analytics-svc encountered a database connection acquisition timeout with error_code CONN_TIMEOUT and pool_timeout_ms=5000 against inventory-db in the dev environment [1].",
+          "At 2026-12-05T06:30:10+00:00, api-gateway reported high 504 Gateway Timeouts with an error_rate_pct of 94.5 in the dev environment [2].",
+          "At 2026-12-13T12:30:40+00:00, payment-gateway reported an authorization request queue stall due to no new checkout charges received from orders-svc during DB saturation in the prod environment [3].",
+          "At 2026-12-28T09:48:10+00:00, inventory-db temporarily scaled up max_connections from 100 to 250 in the staging environment [4].",
+          "At 2026-12-31T19:25:30+00:00, api-gateway returned a gateway timeout after waiting 60000ms for orders-svc in the dev environment [5]."
+        ],
+        "suspected_causes": [],
+        "confidence": "low",
+        "insufficient_evidence": true,
+        "evidences": [
+          "Service: analytics-svc\nSeverity: ERROR\nMessage: Database connection acquisition timeout while running bulk inventory aggregation query against inventory-db",
+          "Service: api-gateway\nSeverity: ERROR\nMessage: Sustained high 504 Gateway Timeouts detected across all checkout endpoints",
+          "Service: payment-gateway\nSeverity: ERROR\nMessage: Authorization request queue stalled; no new checkout charges received from orders-svc during DB saturation.",
+          "Service: inventory-db\nSeverity: INFO\nMessage: Database connection pool max_connections temporarily scaled up from 100 to 250 via dynamic configuration patch",
+          "Service: api-gateway\nSeverity: ERROR\nMessage: Gateway timeout returned to client after waiting 60000ms for orders-svc checkout response"
+        ]
+      },
       "used_record_ids": [
         "inc-scn-012-003",
         "inc-scn-021-010",
@@ -692,9 +1144,38 @@
         "Service: inventory-db\nSeverity: INFO\nMessage: Database connection pool max_connections temporarily scaled up from 100 to 250 via dynamic configuration patch",
         "Service: api-gateway\nSeverity: ERROR\nMessage: Gateway timeout returned to client after waiting 60000ms for orders-svc checkout response"
       ],
+      "agent_trace": [
+        {
+          "event": "llm_called",
+          "model": "gemini-2.5-flash",
+          "tokens": 1011,
+          "duration": 9.30416711998987
+        },
+        {
+          "event": "agent_completed"
+        }
+      ],
       "result": {
-        "faithfulness": 0.143,
-        "factual_correctness": 0.0,
+        "faithfulness": 0.833,
+        "factual_correctness": null,
+        "finding_coverage": 0.167,
+        "finding_verdicts": [
+          {
+            "finding": "inventory-db connection pool reached 95 percent capacity after a routine maintenance restart.",
+            "status": "missing",
+            "reason": "The diagnosis does not mention the connection pool reaching 95 percent capacity or a routine maintenance restart."
+          },
+          {
+            "finding": "orders-svc failed to acquire database connections from the pool due to timeout, leading to checkout transaction retries and database saturation.",
+            "status": "missing",
+            "reason": "The diagnosis makes no mention of orders-svc failing to acquire connections or checkout transaction retries."
+          },
+          {
+            "finding": "payment-gateway authorization request queue stalled because no new checkout charges were received from orders-svc during the database saturation, resulting in 504 gateway timeouts.",
+            "status": "partial",
+            "reason": "Observation 3 mentions the payment-gateway authorization request queue stall due to no new checkout charges received from orders-svc during DB saturation, but it omits the resulting 504 gateway timeouts for this specific causal chain."
+          }
+        ],
         "evidence_recall": 0.3333333333333333,
         "insufficient_evidence_match": false,
         "affected_services_precision": 0.5,
@@ -728,6 +1209,21 @@
         "expected_insufficient_evidence": true,
         "expected_graph": null
       },
+      "diagnosis": {
+        "summary": "The provided logs show routine health checks and a high PostgreSQL connection pool utilization warning, but do not contain any information regarding which specific engineer authorized a maintenance restart.",
+        "affected_services": [
+          "inventory-db"
+        ],
+        "observations": [
+          "At timestamp 2026-12-13T12:24:10+00:00, service inventory-db reported a WARNING stating PostgreSQL connection pool utilization reached 95 percent capacity after routine maintenance restart with active_connections=190 and max_connections=200."
+        ],
+        "suspected_causes": [],
+        "confidence": "low",
+        "insufficient_evidence": true,
+        "evidences": [
+          "Service: inventory-db\nSeverity: WARNING\nMessage: PostgreSQL connection pool utilization reached 95 percent capacity after routine maintenance restart"
+        ]
+      },
       "used_record_ids": [
         "bg-0537",
         "bg-0289",
@@ -742,9 +1238,22 @@
         "Service: inventory-db\nSeverity: DEBUG\nMessage: Connection pool health check completed cleanly for inventory-db",
         "Service: inventory-db\nSeverity: WARNING\nMessage: PostgreSQL connection pool utilization reached 95 percent capacity after routine maintenance restart"
       ],
+      "agent_trace": [
+        {
+          "event": "llm_called",
+          "model": "gemini-2.5-flash",
+          "tokens": 955,
+          "duration": 14.626952229009476
+        },
+        {
+          "event": "agent_completed"
+        }
+      ],
       "result": {
-        "faithfulness": 0.5,
-        "factual_correctness": 0.0,
+        "faithfulness": 1.0,
+        "factual_correctness": null,
+        "finding_coverage": null,
+        "finding_verdicts": null,
         "evidence_recall": null,
         "insufficient_evidence_match": true,
         "affected_services_precision": 0.0,
@@ -787,6 +1296,33 @@
         "expected_insufficient_evidence": false,
         "expected_graph": null
       },
+      "diagnosis": {
+        "summary": "Connection pool worker slot saturation on catalog-svc was caused by requests from search-indexer.",
+        "affected_services": [
+          "catalog-svc",
+          "search-indexer",
+          "api-gateway"
+        ],
+        "observations": [
+          "At 2026-12-07T08:25:02+00:00, catalog-svc experienced connection pool worker slot saturation with 50/50 active connections occupied by search-indexer requests (saturation_pct=100.0).",
+          "At 2026-12-07T08:31:20+00:00, search-indexer reported a high request retry rate due to upstream connection resets and timeout errors from catalog-svc with error_code=ECONNRESET.",
+          "At 2026-12-07T08:35:10+00:00, search-indexer applied a dynamic rate limiter to its background worker thread pool to alleviate catalog-svc connection pressure, setting new_concurrent_workers=15.",
+          "At 2026-12-07T08:37:30+00:00, catalog-svc connection pool utilization returned to normal levels with available slots 42/50.",
+          "At 2026-12-07T08:38:45+00:00, api-gateway reported upstream catalog-svc latency normalized to sub-50ms thresholds and HTTP 504 errors cleared."
+        ],
+        "suspected_causes": [
+          "The connection pool worker slot saturation on catalog-svc was triggered by search-indexer requests occupying all 50 active connection slots."
+        ],
+        "confidence": "high",
+        "insufficient_evidence": false,
+        "evidences": [
+          "Service: catalog-svc\nSeverity: WARNING\nMessage: Connection pool worker slot saturation detected: 50/50 active connections occupied by search-indexer requests",
+          "Service: search-indexer\nSeverity: WARNING\nMessage: High request retry rate detected due to upstream connection resets and timeout errors from catalog-svc",
+          "Service: search-indexer\nSeverity: INFO\nMessage: Applying dynamic rate limiter to background worker thread pool to alleviate catalog-svc connection pressure",
+          "Service: catalog-svc\nSeverity: INFO\nMessage: Connection pool utilization returned to normal levels; available slots: 42/50",
+          "Service: api-gateway\nSeverity: INFO\nMessage: Upstream catalog-svc latency normalized to sub-50ms thresholds; HTTP 504 errors cleared"
+        ]
+      },
       "used_record_ids": [
         "inc-scn-007-002",
         "inc-scn-007-005",
@@ -801,9 +1337,28 @@
         "Service: catalog-svc\nSeverity: INFO\nMessage: Connection pool utilization returned to normal levels; available slots: 42/50",
         "Service: api-gateway\nSeverity: INFO\nMessage: Upstream catalog-svc latency normalized to sub-50ms thresholds; HTTP 504 errors cleared"
       ],
+      "agent_trace": [
+        {
+          "event": "llm_called",
+          "model": "gemini-2.5-flash",
+          "tokens": 993,
+          "duration": 1.3513040539983194
+        },
+        {
+          "event": "agent_completed"
+        }
+      ],
       "result": {
         "faithfulness": 1.0,
-        "factual_correctness": 0.33,
+        "factual_correctness": null,
+        "finding_coverage": 0.5,
+        "finding_verdicts": [
+          {
+            "finding": "The connection pool worker slot saturation on catalog-svc was triggered by search-indexer initiating a bulk document ingestion and semantic vector refresh batch with 150 concurrent threads.",
+            "status": "partial",
+            "reason": "The diagnosis correctly identifies that search-indexer requests caused the saturation, but omits details about the bulk document ingestion, semantic vector refresh batch, and the specific 150 concurrent threads."
+          }
+        ],
         "evidence_recall": 0.5,
         "insufficient_evidence_match": true,
         "affected_services_precision": 0.667,
@@ -845,6 +1400,21 @@
         "expected_insufficient_evidence": false,
         "expected_graph": null
       },
+      "diagnosis": {
+        "summary": "The logs do not contain any information regarding initial bulk document ingestion.",
+        "affected_services": [],
+        "observations": [
+          "At 2026-12-02T08:45:00+00:00, api-gateway recorded an elevated rate of 504 Gateway Timeout responses (88.5%) in the dev environment [1].",
+          "At 2026-12-06T01:53:40+00:00, api-gateway recorded a high rate of 504 Gateway Timeout errors (28.5%) across catalog endpoints in staging [2].",
+          "At 2026-12-10T23:02:45+00:00, HTTP 504 gateway timeout rate dropped to 0.0% in prod [3].",
+          "At 2026-12-28T09:43:50+00:00, api-gateway recorded an upstream timeout connecting to orders-svc returning HTTP 504 in staging [4].",
+          "At 2026-12-31T19:58:00+00:00, HTTP 504 gateway timeouts resolved in dev [5]."
+        ],
+        "suspected_causes": [],
+        "confidence": "low",
+        "insufficient_evidence": true,
+        "evidences": []
+      },
       "used_record_ids": [
         "inc-scn-018-009",
         "inc-scn-002-007",
@@ -859,13 +1429,42 @@
         "Service: api-gateway\nSeverity: ERROR\nMessage: Upstream timeout connecting to downstream services; returning HTTP 504 Gateway Timeout",
         "Service: api-gateway\nSeverity: INFO\nMessage: Upstream error rates dropped to 0.0%; HTTP 504 gateway timeouts resolved"
       ],
+      "agent_trace": [
+        {
+          "event": "llm_called",
+          "model": "gemini-2.5-flash",
+          "tokens": 1006,
+          "duration": 2.5375531509926077
+        },
+        {
+          "event": "agent_completed"
+        }
+      ],
       "result": {
-        "faithfulness": 0.286,
-        "factual_correctness": 0.0,
+        "faithfulness": 1.0,
+        "factual_correctness": null,
+        "finding_coverage": 0.0,
+        "finding_verdicts": [
+          {
+            "finding": "Initial bulk document ingestion began at 2026-12-07T08:24:15Z.",
+            "status": "missing",
+            "reason": "The diagnosis explicitly states that the logs do not contain any information regarding initial bulk document ingestion."
+          },
+          {
+            "finding": "Api-gateway encountered the first HTTP 504 Gateway Timeout error at 2026-12-07T08:27:45Z.",
+            "status": "missing",
+            "reason": "The specific timestamp for the first 504 error is not mentioned in the observations."
+          },
+          {
+            "finding": "It took 3 minutes and 30 seconds for api-gateway to start throwing HTTP 504 errors after the initial bulk document ingestion began.",
+            "status": "missing",
+            "reason": "The duration cannot be calculated because both the ingestion start time and the specific error start time are missing from the diagnosis."
+          }
+        ],
         "evidence_recall": 0.0,
         "insufficient_evidence_match": false,
-        "affected_services_precision": 1.0,
-        "affected_services_recall": 0.5
+        "affected_services_precision": 0.0,
+        "affected_services_recall": 0.0
       }
     },
     {
@@ -899,6 +1498,21 @@
         "expected_insufficient_evidence": true,
         "expected_graph": null
       },
+      "diagnosis": {
+        "summary": "The provided logs do not contain information regarding which specific engineer approved or triggered the dynamic rate limiter configuration change on the search-indexer service.",
+        "affected_services": [
+          "search-indexer"
+        ],
+        "observations": [
+          "At timestamp 2026-12-07T08:35:10+00:00, search-indexer applied a dynamic rate limiter to the background worker thread pool with new_concurrent_workers=15 due to catalog-svc connection pressure."
+        ],
+        "suspected_causes": [],
+        "confidence": "low",
+        "insufficient_evidence": true,
+        "evidences": [
+          "Service: search-indexer\nSeverity: INFO\nMessage: Applying dynamic rate limiter to background worker thread pool to alleviate catalog-svc connection pressure"
+        ]
+      },
       "used_record_ids": [
         "bg-0316",
         "inc-scn-007-005",
@@ -913,9 +1527,22 @@
         "Service: search-indexer\nSeverity: WARNING\nMessage: Brief p95 latency bump (94.3ms) observed on search-indexer during cache refresh; returned to baseline",
         "Service: search-indexer\nSeverity: WARNING\nMessage: Brief p95 latency bump (53.4ms) observed on search-indexer during cache refresh; returned to baseline"
       ],
+      "agent_trace": [
+        {
+          "event": "llm_called",
+          "model": "gemini-2.5-flash",
+          "tokens": 1028,
+          "duration": 2.0206280410056934
+        },
+        {
+          "event": "agent_completed"
+        }
+      ],
       "result": {
         "faithfulness": 1.0,
-        "factual_correctness": 0.0,
+        "factual_correctness": null,
+        "finding_coverage": null,
+        "finding_verdicts": null,
         "evidence_recall": 1.0,
         "insufficient_evidence_match": true,
         "affected_services_precision": 1.0,
@@ -956,6 +1583,28 @@
         "expected_insufficient_evidence": false,
         "expected_graph": null
       },
+      "diagnosis": {
+        "summary": "The orders-svc failed to fetch JWKS during staging checkout requests due to a connection refused error when attempting to reach the legacy auth API endpoint.",
+        "affected_services": [
+          "orders-svc"
+        ],
+        "observations": [
+          "At 2026-12-05T15:57:12+00:00, orders-svc initialized configuration property ORDERS_AUTH_JWKS_URL as http://auth-api-legacy.internal:8080/.well-known/jwks.json in the staging environment.",
+          "At 2026-12-05T15:58:31+00:00, orders-svc logged an error code ECONNREFUSED when failing to fetch JWKS from http://auth-api-legacy.internal:8080/.well-known/jwks.json.",
+          "At 2026-12-05T16:12:44+00:00, orders-svc experienced checkout transaction aborts because it was unable to verify authorization tokens against the JWKS endpoint, totaling 412 failed checkouts."
+        ],
+        "suspected_causes": [
+          "The configuration value ORDERS_AUTH_JWKS_URL set to http://auth-api-legacy.internal:8080/.well-known/jwks.json pointed to an unreachable or offline endpoint, resulting in error code ECONNREFUSED."
+        ],
+        "confidence": "high",
+        "insufficient_evidence": false,
+        "evidences": [
+          "Service: orders-svc\nSeverity: INFO\nMessage: orders-svc staging deployment completed successfully, initializing configuration properties",
+          "Service: orders-svc\nSeverity: ERROR\nMessage: Failed to fetch JWKS from http://auth-api-legacy.internal:8080/.well-known/jwks.json: Connection refused",
+          "Service: orders-svc\nSeverity: WARNING\nMessage: JWKS key refresh retry failed, falling back to empty local cache",
+          "Service: orders-svc\nSeverity: ERROR\nMessage: Checkout transaction aborted: unable to verify authorization token against JWKS endpoint"
+        ]
+      },
       "used_record_ids": [
         "inc-scn-008-001",
         "inc-scn-008-003",
@@ -970,11 +1619,35 @@
         "Service: orders-svc\nSeverity: ERROR\nMessage: Checkout transaction aborted: unable to verify authorization token against JWKS endpoint",
         "Service: orders-svc\nSeverity: ERROR\nMessage: Failed to connect to upstream shipping-svc at legacy staging URL http://shipping-svc.staging.internal:8080/calculate"
       ],
+      "agent_trace": [
+        {
+          "event": "llm_called",
+          "model": "gemini-2.5-flash",
+          "tokens": 1041,
+          "duration": 1.231434179993812
+        },
+        {
+          "event": "agent_completed"
+        }
+      ],
       "result": {
-        "faithfulness": 0.167,
-        "factual_correctness": 0.0,
+        "faithfulness": 1.0,
+        "factual_correctness": null,
+        "finding_coverage": 1.0,
+        "finding_verdicts": [
+          {
+            "finding": "The error code when failing to fetch JWKS was ECONNREFUSED.",
+            "status": "covered",
+            "reason": "The diagnosis explicitly states that orders-svc logged the error code ECONNREFUSED when failing to fetch JWKS."
+          },
+          {
+            "finding": "The configuration property ORDERS_AUTH_JWKS_URL was incorrectly set to http://auth-api-legacy.internal:8080/.well-known/jwks.json.",
+            "status": "covered",
+            "reason": "The diagnosis explicitly identifies the configuration property ORDERS_AUTH_JWKS_URL and its exact URL value."
+          }
+        ],
         "evidence_recall": 1.0,
-        "insufficient_evidence_match": false,
+        "insufficient_evidence_match": true,
         "affected_services_precision": 1.0,
         "affected_services_recall": 1.0
       }
@@ -1019,6 +1692,32 @@
         "expected_insufficient_evidence": false,
         "expected_graph": null
       },
+      "diagnosis": {
+        "summary": "The checkout authentication issue in orders-svc was resolved by updating the JWKS URL configuration patch and successfully fetching signing keys.",
+        "affected_services": [
+          "orders-svc",
+          "api-gateway"
+        ],
+        "observations": [
+          "At 2026-12-05T15:57:12+00:00, orders-svc staging deployment completed with ORDERS_AUTH_JWKS_URL=http://auth-api-legacy.internal:8080/.well-known/jwks.json.",
+          "At 2026-12-05T15:58:33+00:00, orders-svc logged a JWT token validation failure (signing key not found in cache) with http_status=401.",
+          "At 2026-12-05T16:05:10+00:00, api-gateway detected a high rate of 401 Unauthorized responses (error_rate_pct=100.0) on the orders-svc checkout endpoint.",
+          "At 2026-12-05T16:18:00+00:00, orders-svc received a configuration patch for ORDERS_AUTH_JWKS_URL to new_jwks_url=http://auth-api.internal:8000/.well-known/jwks.json via rolling restart.",
+          "At 2026-12-05T16:18:06+00:00, orders-svc successfully fetched and cached JWKS signing keys (keys_cached=2)."
+        ],
+        "suspected_causes": [
+          "The checkout authentication failures were caused by an incorrect JWKS URL configuration pointing to a legacy endpoint, which was resolved by updating the configuration patch to the active auth-api endpoint."
+        ],
+        "confidence": "high",
+        "insufficient_evidence": false,
+        "evidences": [
+          "Service: orders-svc\nSeverity: INFO\nMessage: orders-svc staging deployment completed successfully, initializing configuration properties",
+          "Service: orders-svc\nSeverity: ERROR\nMessage: JWT token validation failed for checkout request: signing key not found in cache",
+          "Service: api-gateway\nSeverity: WARNING\nMessage: High rate of 401 Unauthorized responses detected on orders-svc checkout endpoint",
+          "Service: orders-svc\nSeverity: INFO\nMessage: Receiving configuration patch for ORDERS_AUTH_JWKS_URL via rolling restart",
+          "Service: orders-svc\nSeverity: INFO\nMessage: Successfully fetched and cached JWKS signing keys from active auth-api endpoint"
+        ]
+      },
       "used_record_ids": [
         "inc-scn-008-001",
         "inc-scn-008-005",
@@ -1033,9 +1732,43 @@
         "Service: orders-svc\nSeverity: INFO\nMessage: Receiving configuration patch for ORDERS_AUTH_JWKS_URL via rolling restart",
         "Service: orders-svc\nSeverity: INFO\nMessage: Successfully fetched and cached JWKS signing keys from active auth-api endpoint"
       ],
+      "agent_trace": [
+        {
+          "event": "llm_called",
+          "model": "gemini-2.5-flash",
+          "tokens": 1029,
+          "duration": 1.3877142719866242
+        },
+        {
+          "event": "agent_completed"
+        }
+      ],
       "result": {
-        "faithfulness": 0.375,
-        "factual_correctness": 0.0,
+        "faithfulness": 1.0,
+        "factual_correctness": null,
+        "finding_coverage": 0.5,
+        "finding_verdicts": [
+          {
+            "finding": "A configuration patch updated ORDERS_AUTH_JWKS_URL to http://auth-api.internal:8000/.well-known/jwks.json via a rolling restart.",
+            "status": "covered",
+            "reason": "The diagnosis explicitly states that orders-svc received the configuration patch for the new JWKS URL via rolling restart."
+          },
+          {
+            "finding": "auth-api successfully served JWKS public signing keys to orders-svc with a 200 status code.",
+            "status": "missing",
+            "reason": "The diagnosis mentions keys were fetched and cached, but does not explicitly mention the auth-api serving them with a 200 status code."
+          },
+          {
+            "finding": "orders-svc successfully fetched and cached 2 JWKS signing keys from the active endpoint.",
+            "status": "covered",
+            "reason": "The diagnosis notes that orders-svc successfully fetched and cached 2 JWKS signing keys."
+          },
+          {
+            "finding": "api-gateway successfully processed incoming POST /api/v1/checkout requests with a 200 status code.",
+            "status": "missing",
+            "reason": "The diagnosis only mentions 401 errors on the api-gateway and omits successful 200 responses for checkout requests."
+          }
+        ],
         "evidence_recall": 0.5,
         "insufficient_evidence_match": true,
         "affected_services_precision": 1.0,
@@ -1074,6 +1807,21 @@
         "expected_insufficient_evidence": true,
         "expected_graph": null
       },
+      "diagnosis": {
+        "summary": "The provided log events do not contain information regarding which specific engineer authorized the rolling restart and configuration patch that updated the ORDERS_AUTH_JWKS_URL environment variable.",
+        "affected_services": [
+          "orders-svc"
+        ],
+        "observations": [
+          "At timestamp 2026-12-05T16:18:00+00:00, orders-svc received a configuration patch for ORDERS_AUTH_JWKS_URL via rolling restart with new_jwks_url=http://auth-api.internal:8000/.well-known/jwks.json in the staging environment."
+        ],
+        "suspected_causes": [],
+        "confidence": "low",
+        "insufficient_evidence": true,
+        "evidences": [
+          "Service: orders-svc\nSeverity: INFO\nMessage: Receiving configuration patch for ORDERS_AUTH_JWKS_URL via rolling restart"
+        ]
+      },
       "used_record_ids": [
         "inc-scn-003-010",
         "inc-scn-018-001",
@@ -1088,9 +1836,22 @@
         "Service: orders-svc\nSeverity: INFO\nMessage: Routine JWKS public key cache refresh completed with no changes",
         "Service: orders-svc\nSeverity: INFO\nMessage: Configuration rollback detected: updating SHIPPING_SVC_URL environment variable to production internal cluster endpoint"
       ],
+      "agent_trace": [
+        {
+          "event": "llm_called",
+          "model": "gemini-2.5-flash",
+          "tokens": 971,
+          "duration": 1.206997939007124
+        },
+        {
+          "event": "agent_completed"
+        }
+      ],
       "result": {
         "faithfulness": 1.0,
-        "factual_correctness": 1.0,
+        "factual_correctness": null,
+        "finding_coverage": null,
+        "finding_verdicts": null,
         "evidence_recall": 1.0,
         "insufficient_evidence_match": true,
         "affected_services_precision": 1.0,
@@ -1132,6 +1893,31 @@
         "expected_insufficient_evidence": false,
         "expected_graph": null
       },
+      "diagnosis": {
+        "summary": "Inventory database ran out of connection slots during a high-concurrency dev load test, throwing error code 53300.",
+        "affected_services": [
+          "api-gateway",
+          "inventory-db",
+          "orders-svc"
+        ],
+        "observations": [
+          "At 2026-12-31T19:08:15+00:00, api-gateway started a simulated high-concurrency dev load test with a concurrency level of 1500 targeting /api/v1/checkout.",
+          "At 2026-12-31T19:12:05+00:00, inventory-db reported a FATAL error with error_code=53300 stating that remaining connection slots are reserved for non-replication superuser connections, with active_connections=100.",
+          "At 2026-12-31T19:13:40+00:00, orders-svc encountered a database connection acquisition timeout while attempting stock reservation for order #98214.",
+          "At 2026-12-31T19:30:15+00:00, orders-svc detected a cascading failure with 100% of thread pool blocked and 128 blocked threads."
+        ],
+        "suspected_causes": [
+          "High-concurrency load testing exhausted the available connection slots on the inventory database, leading to connection acquisition timeouts and cascading failures in the orders service."
+        ],
+        "confidence": "high",
+        "insufficient_evidence": false,
+        "evidences": [
+          "Service: api-gateway\nSeverity: INFO\nMessage: Starting simulated high-concurrency dev load test across checkout and catalog routes",
+          "Service: inventory-db\nSeverity: ERROR\nMessage: FATAL: remaining connection slots are reserved for non-replication superuser connections",
+          "Service: orders-svc\nSeverity: ERROR\nMessage: Database connection acquisition timeout while attempting stock reservation for order #98214",
+          "Service: orders-svc\nSeverity: ERROR\nMessage: Cascading failure detected: 100% of thread pool blocked waiting for database release"
+        ]
+      },
       "used_record_ids": [
         "inc-scn-009-001",
         "inc-scn-009-003",
@@ -1146,11 +1932,35 @@
         "Service: orders-svc\nSeverity: ERROR\nMessage: Cascading failure detected: 100% of thread pool blocked waiting for database release",
         "Service: inventory-db\nSeverity: INFO\nMessage: Manual intervention initiated: terminating idle backend processes and resetting connection limits"
       ],
+      "agent_trace": [
+        {
+          "event": "llm_called",
+          "model": "gemini-2.5-flash",
+          "tokens": 993,
+          "duration": 1.4786075429874472
+        },
+        {
+          "event": "agent_completed"
+        }
+      ],
       "result": {
         "faithfulness": 1.0,
-        "factual_correctness": 0.5,
+        "factual_correctness": null,
+        "finding_coverage": 1.0,
+        "finding_verdicts": [
+          {
+            "finding": "The inventory-db threw error code 53300 when it ran out of connection slots.",
+            "status": "covered",
+            "reason": "The diagnosis explicitly states that the inventory database ran out of connection slots and threw error code 53300."
+          },
+          {
+            "finding": "The error message stated that remaining connection slots were reserved for non-replication superuser connections with 100 active connections.",
+            "status": "covered",
+            "reason": "The diagnosis explicitly mentions the exact phrasing about remaining connection slots reserved for non-replication superuser connections and 100 active connections."
+          }
+        ],
         "evidence_recall": 1.0,
-        "insufficient_evidence_match": false,
+        "insufficient_evidence_match": true,
         "affected_services_precision": 0.333,
         "affected_services_recall": 1.0
       }
@@ -1192,6 +2002,28 @@
         "expected_insufficient_evidence": false,
         "expected_graph": null
       },
+      "diagnosis": {
+        "summary": "The evidence shows connection exhaustion in inventory-db and subsequent retries and errors in auth-api, but there are no log events or mentions regarding api-gateway.",
+        "affected_services": [
+          "auth-api",
+          "inventory-db"
+        ],
+        "observations": [
+          "At 2026-12-02T08:33:30+00:00, auth-api reported a persistent connection retry loop and an exhausted connection pool awaiting inventory-db recovery in the dev environment [1].",
+          "At 2026-12-11T14:20:00+00:00, inventory-db reached its database connection limit of 500 in the dev environment and rejected all incoming client connections [2].",
+          "At 2026-12-31T19:15:12+00:00, auth-api reported token validation health check failures due to downstream exhaustion of inventory-db in the dev environment [5]."
+        ],
+        "suspected_causes": [
+          "The inventory-db reaching its maximum connection limit of 500 caused incoming client connections to be rejected [2], leading to connection pool exhaustion and persistent retry loops in auth-api [1], and subsequent token validation health check failures [5]."
+        ],
+        "confidence": "high",
+        "insufficient_evidence": false,
+        "evidences": [
+          "Service: auth-api\nSeverity: ERROR\nMessage: Persistent connection retry loop active. Connection pool exhausted awaiting inventory-db recovery",
+          "Service: inventory-db\nSeverity: CRITICAL\nMessage: Database connection limit of 500 reached, rejecting all incoming client connections",
+          "Service: auth-api\nSeverity: ERROR\nMessage: Redis and inventory-db token validation health check failed due to downstream exhaustion"
+        ]
+      },
       "used_record_ids": [
         "inc-scn-018-005",
         "inc-scn-024-009",
@@ -1206,9 +2038,38 @@
         "Service: auth-api\nSeverity: WARNING\nMessage: Retrying connection to inventory-db with exponential backoff",
         "Service: auth-api\nSeverity: ERROR\nMessage: Redis and inventory-db token validation health check failed due to downstream exhaustion"
       ],
+      "agent_trace": [
+        {
+          "event": "llm_called",
+          "model": "gemini-2.5-flash",
+          "tokens": 962,
+          "duration": 1.3218670359929092
+        },
+        {
+          "event": "agent_completed"
+        }
+      ],
       "result": {
-        "faithfulness": 0.545,
-        "factual_correctness": 0.33,
+        "faithfulness": 1.0,
+        "factual_correctness": null,
+        "finding_coverage": 0.333,
+        "finding_verdicts": [
+          {
+            "finding": "inventory-db ran out of connection slots with error code 53300.",
+            "status": "partial",
+            "reason": "The diagnosis mentions inventory-db reaching its connection limit, but omits the specific error code 53300."
+          },
+          {
+            "finding": "auth-api token validation health checks failed due to downstream exhaustion of inventory-db, returning status code 503.",
+            "status": "partial",
+            "reason": "The diagnosis captures the auth-api token validation health check failures due to downstream exhaustion, but misses the 503 status code."
+          },
+          {
+            "finding": "api-gateway suffered upstream service timeout connecting to auth-api during the JWT validation hook, returning status code 504.",
+            "status": "missing",
+            "reason": "The diagnosis explicitly states there are no log events or mentions regarding api-gateway."
+          }
+        ],
         "evidence_recall": 0.3333333333333333,
         "insufficient_evidence_match": true,
         "affected_services_precision": 1.0,
@@ -1246,6 +2107,25 @@
         "expected_insufficient_evidence": true,
         "expected_graph": null
       },
+      "diagnosis": {
+        "summary": "The available log events show that the inventory-db reached its connection limit and later underwent manual intervention, but the logs do not contain any information regarding which specific engineer authorized the actions.",
+        "affected_services": [
+          "inventory-db"
+        ],
+        "observations": [
+          "At 2026-12-11T14:20:00+00:00, inventory-db reached the maximum connection limit of 500 and rejected incoming connections.",
+          "At 2026-12-11T14:38:15+00:00, 34 blocked transaction locks on the inventory_items table were killed via administrative intervention.",
+          "At 2026-12-31T19:42:00+00:00, manual intervention was initiated, terminating 85 idle backend processes and resetting connection limits."
+        ],
+        "suspected_causes": [],
+        "confidence": "low",
+        "insufficient_evidence": true,
+        "evidences": [
+          "Service: inventory-db\nSeverity: CRITICAL\nMessage: Database connection limit of 500 reached, rejecting all incoming client connections",
+          "Service: inventory-db\nSeverity: INFO\nMessage: Killing blocked transaction locks on inventory_items table via administrative intervention",
+          "Service: inventory-db\nSeverity: INFO\nMessage: Manual intervention initiated: terminating idle backend processes and resetting connection limits"
+        ]
+      },
       "used_record_ids": [
         "bg-0537",
         "bg-0289",
@@ -1260,9 +2140,22 @@
         "Service: inventory-db\nSeverity: INFO\nMessage: Killing blocked transaction locks on inventory_items table via administrative intervention",
         "Service: inventory-db\nSeverity: INFO\nMessage: Manual intervention initiated: terminating idle backend processes and resetting connection limits"
       ],
+      "agent_trace": [
+        {
+          "event": "llm_called",
+          "model": "gemini-2.5-flash",
+          "tokens": 955,
+          "duration": 1.2783985070127528
+        },
+        {
+          "event": "agent_completed"
+        }
+      ],
       "result": {
-        "faithfulness": 0.2,
-        "factual_correctness": 0.0,
+        "faithfulness": 1.0,
+        "factual_correctness": null,
+        "finding_coverage": null,
+        "finding_verdicts": null,
         "evidence_recall": 1.0,
         "insufficient_evidence_match": true,
         "affected_services_precision": 1.0,
@@ -1308,6 +2201,33 @@
         "expected_insufficient_evidence": false,
         "expected_graph": null
       },
+      "diagnosis": {
+        "summary": "The inventory-db experienced high connection pool utilization during a peak dev load test, leading to connection acquisition timeouts in analytics-svc and widespread gateway timeouts across the api-gateway.",
+        "affected_services": [
+          "inventory-db",
+          "analytics-svc",
+          "api-gateway"
+        ],
+        "observations": [
+          "At 2026-12-04T22:58:30+00:00, inventory-db active PostgreSQL connection pool reached 92 percent capacity with 184 active connections out of a max of 200.",
+          "At 2026-12-04T23:00:12+00:00, analytics-svc encountered a database connection acquisition timeout (error_code=CONN_TIMEOUT, pool_timeout_ms=5000) while running a bulk inventory aggregation query against inventory-db.",
+          "At 2026-12-04T23:12:33+00:00, api-gateway recorded widespread 504 Gateway Timeouts with an error rate of 34.5 percent during peak dev load test.",
+          "At 2026-12-04T23:20:15+00:00, inventory-db idle connection reaper terminated 45 stale connections held by analytics-svc.",
+          "At 2026-12-04T23:45:10+00:00, api-gateway error rates dropped to baseline levels following test suite completion."
+        ],
+        "suspected_causes": [
+          "The initial connection acquisition timeout was triggered by high connection pool saturation (92 percent capacity) on inventory-db caused by peak dev load test activity, preventing analytics-svc from acquiring a connection within the 5000ms timeout limit while attempting a bulk inventory aggregation query."
+        ],
+        "confidence": "high",
+        "insufficient_evidence": false,
+        "evidences": [
+          "Service: inventory-db\nSeverity: WARNING\nMessage: Active PostgreSQL connection pool utilization reached 92 percent capacity",
+          "Service: analytics-svc\nSeverity: ERROR\nMessage: Database connection acquisition timeout while running bulk inventory aggregation query against inventory-db",
+          "Service: api-gateway\nSeverity: ERROR\nMessage: Widespread 504 Gateway Timeouts recorded across multiple route endpoints during peak dev load test",
+          "Service: inventory-db\nSeverity: INFO\nMessage: Idle connection reaper terminated 45 stale connections held by analytics-svc",
+          "Service: api-gateway\nSeverity: INFO\nMessage: Edge request routing error rates dropped to baseline levels following test suite completion"
+        ]
+      },
       "used_record_ids": [
         "inc-scn-012-002",
         "inc-scn-012-003",
@@ -1322,9 +2242,38 @@
         "Service: inventory-db\nSeverity: INFO\nMessage: Idle connection reaper terminated 45 stale connections held by analytics-svc",
         "Service: api-gateway\nSeverity: INFO\nMessage: Edge request routing error rates dropped to baseline levels following test suite completion"
       ],
+      "agent_trace": [
+        {
+          "event": "llm_called",
+          "model": "gemini-2.5-flash",
+          "tokens": 982,
+          "duration": 2.725514130986994
+        },
+        {
+          "event": "agent_completed"
+        }
+      ],
       "result": {
-        "faithfulness": 0.875,
-        "factual_correctness": 0.4,
+        "faithfulness": 0.8,
+        "factual_correctness": null,
+        "finding_coverage": 0.667,
+        "finding_verdicts": [
+          {
+            "finding": "A scheduled bulk analytics ingestion and KPI aggregation batch job (batch_analytics_9912, batch size 50000) was initiated by analytics-svc.",
+            "status": "missing",
+            "reason": "The diagnosis mentions a bulk inventory aggregation query but omits the specific batch job name and batch size."
+          },
+          {
+            "finding": "The active PostgreSQL connection pool utilization on inventory-db reached 92 percent capacity.",
+            "status": "covered",
+            "reason": "The diagnosis explicitly states that inventory-db active PostgreSQL connection pool reached 92 percent capacity."
+          },
+          {
+            "finding": "analytics-svc encountered a database connection acquisition timeout while running bulk inventory aggregation queries against inventory-db.",
+            "status": "covered",
+            "reason": "The diagnosis notes that analytics-svc encountered a database connection acquisition timeout while running a bulk inventory aggregation query against inventory-db."
+          }
+        ],
         "evidence_recall": 0.6666666666666666,
         "insufficient_evidence_match": true,
         "affected_services_precision": 0.667,
@@ -1373,6 +2322,33 @@
         "expected_insufficient_evidence": false,
         "expected_graph": null
       },
+      "diagnosis": {
+        "summary": "Database lock contention propagated to recommendation-svc, causing thread blocking and latency issues.",
+        "affected_services": [
+          "analytics-svc",
+          "recommendation-svc",
+          "inventory-db"
+        ],
+        "observations": [
+          "At 2026-12-04T23:00:12+00:00, analytics-svc encountered a database connection acquisition timeout (error_code=CONN_TIMEOUT, pool_timeout_ms=5000) running a bulk inventory aggregation query against inventory-db.",
+          "At 2026-12-04T23:02:45+00:00, recommendation-svc detected a worker thread pool queue depth spike (queue_depth=142) due to slow upstream dependency responses.",
+          "At 2026-12-04T23:05:20+00:00, recommendation-svc reported a synchronous cache miss fallback query blocked on inventory-db locks, exceeding the thread blocking limit (error_code=THREAD_BLOCK, latency_ms=8450).",
+          "At 2026-12-04T23:25:00+00:00, recommendation-svc thread pool queue depth returned to normal levels (queue_depth=4) as database lock contention cleared.",
+          "At 2026-12-11T14:09:30+00:00, inventory-db detected high lock contention on table inventory_items with waiting transactions exceeding 50ms (waiting_transactions=45)."
+        ],
+        "suspected_causes": [
+          "Bulk inventory queries and concurrent transactions caused high lock contention on the inventory-db table inventory_items, which blocked synchronous fallback queries from recommendation-svc and caused thread pool queue depth spikes and blocking limits to be exceeded."
+        ],
+        "confidence": "high",
+        "insufficient_evidence": false,
+        "evidences": [
+          "Service: analytics-svc\nSeverity: ERROR\nMessage: Database connection acquisition timeout while running bulk inventory aggregation query against inventory-db",
+          "Service: recommendation-svc\nSeverity: WARNING\nMessage: Worker thread pool queue depth spike detected due to slow upstream dependency responses",
+          "Service: recommendation-svc\nSeverity: ERROR\nMessage: Synchronous cache miss fallback query blocked on inventory-db locks, thread blocking limit exceeded",
+          "Service: recommendation-svc\nSeverity: INFO\nMessage: Thread pool queue depth returning to normal levels as database lock contention clears",
+          "Service: inventory-db\nSeverity: WARNING\nMessage: High lock contention detected on table inventory_items, waiting transactions exceeding 50ms"
+        ]
+      },
       "used_record_ids": [
         "inc-scn-012-003",
         "inc-scn-012-004",
@@ -1387,9 +2363,43 @@
         "Service: recommendation-svc\nSeverity: INFO\nMessage: Thread pool queue depth returning to normal levels as database lock contention clears",
         "Service: inventory-db\nSeverity: WARNING\nMessage: High lock contention detected on table inventory_items, waiting transactions exceeding 50ms"
       ],
+      "agent_trace": [
+        {
+          "event": "llm_called",
+          "model": "gemini-2.5-flash",
+          "tokens": 969,
+          "duration": 1.342155742982868
+        },
+        {
+          "event": "agent_completed"
+        }
+      ],
       "result": {
         "faithfulness": 1.0,
-        "factual_correctness": 0.57,
+        "factual_correctness": null,
+        "finding_coverage": 0.375,
+        "finding_verdicts": [
+          {
+            "finding": "Heavy queries from analytics-svc caused connection timeouts and lock contention on inventory-db.",
+            "status": "partial",
+            "reason": "The diagnosis mentions analytics-svc encountered a connection timeout and inventory-db had lock contention, but does not explicitly connect analytics-svc queries as the direct cause of the inventory-db lock contention."
+          },
+          {
+            "finding": "recommendation-svc experienced a worker thread pool queue depth spike due to slow upstream dependency responses, eventually exceeding thread blocking limits during synchronous cache miss fallback queries blocked on inventory-db locks.",
+            "status": "covered",
+            "reason": "The diagnosis explicitly details the queue depth spike in recommendation-svc from slow upstream responses and the subsequent thread blocking limit breach from cache miss fallback queries blocked on inventory-db locks."
+          },
+          {
+            "finding": "orders-svc exhausted its HTTP client connection pool while attempting synchronization with inventory-db and recommendation-svc.",
+            "status": "missing",
+            "reason": "The diagnosis does not mention orders-svc or any HTTP client connection pool exhaustion."
+          },
+          {
+            "finding": "api-gateway suffered upstream service timeouts (504 Gateway Timeouts) while routing requests for the orders checkout flow and across multiple route endpoints.",
+            "status": "missing",
+            "reason": "The diagnosis omits any mention of the api-gateway or 504 Gateway Timeouts."
+          }
+        ],
         "evidence_recall": 0.5,
         "insufficient_evidence_match": true,
         "affected_services_precision": 0.667,
@@ -1428,6 +2438,21 @@
         "expected_insufficient_evidence": true,
         "expected_graph": null
       },
+      "diagnosis": {
+        "summary": "The provided logs indicate that the bulk analytics ingestion batch job was initiated as a scheduled job, but the logs contain no information regarding which specific user or deployment engineer triggered it.",
+        "affected_services": [
+          "analytics-svc"
+        ],
+        "observations": [
+          "At 2026-12-04T22:57:15+00:00, analytics-svc reported: Initiating scheduled bulk analytics ingestion and KPI aggregation batch job with job_id=batch_analytics_9912 and batch_size=50000 in environment=dev."
+        ],
+        "suspected_causes": [],
+        "confidence": "low",
+        "insufficient_evidence": true,
+        "evidences": [
+          "Service: analytics-svc\nSeverity: INFO\nMessage: Initiating scheduled bulk analytics ingestion and KPI aggregation batch job"
+        ]
+      },
       "used_record_ids": [
         "inc-scn-012-001",
         "inc-scn-012-003",
@@ -1442,13 +2467,26 @@
         "Service: search-indexer\nSeverity: INFO\nMessage: Initiated bulk document ingestion and semantic vector refresh batch with 150 concurrent threads",
         "Service: catalog-svc\nSeverity: INFO\nMessage: Bulk synchronization stream successfully consumed by all registered clients."
       ],
+      "agent_trace": [
+        {
+          "event": "llm_called",
+          "model": "gemini-2.5-flash",
+          "tokens": 976,
+          "duration": 2.6187048360006884
+        },
+        {
+          "event": "agent_completed"
+        }
+      ],
       "result": {
         "faithfulness": 1.0,
-        "factual_correctness": 0.0,
+        "factual_correctness": null,
+        "finding_coverage": null,
+        "finding_verdicts": null,
         "evidence_recall": 1.0,
         "insufficient_evidence_match": true,
-        "affected_services_precision": 0.0,
-        "affected_services_recall": 0.0
+        "affected_services_precision": 1.0,
+        "affected_services_recall": 1.0
       }
     },
     {
@@ -1487,6 +2525,23 @@
         "expected_insufficient_evidence": false,
         "expected_graph": null
       },
+      "diagnosis": {
+        "summary": "orders-svc failed to connect to upstream shipping-svc using a legacy staging URL, logging ECONNREFUSED.",
+        "affected_services": [
+          "orders-svc"
+        ],
+        "observations": [
+          "At 2026-12-27T20:58:15+00:00, orders-svc logged an error connecting to upstream shipping-svc at legacy staging URL http://shipping-svc.staging.internal:8080/calculate with error_code ECONNREFUSED and a latency of 3012 ms."
+        ],
+        "suspected_causes": [
+          "The connection failure was caused by using a legacy staging URL in the production environment."
+        ],
+        "confidence": "high",
+        "insufficient_evidence": false,
+        "evidences": [
+          "Service: orders-svc\nSeverity: ERROR\nMessage: Failed to connect to upstream shipping-svc at legacy staging URL http://shipping-svc.staging.internal:8080/calculate"
+        ]
+      },
       "used_record_ids": [
         "inc-scn-016-005",
         "inc-scn-013-002",
@@ -1501,13 +2556,37 @@
         "Service: orders-svc\nSeverity: INFO\nMessage: Configuration rollback detected: updating SHIPPING_SVC_URL environment variable to production internal cluster endpoint",
         "Service: orders-svc\nSeverity: ERROR\nMessage: Checkout request failed with HTTP 500 Internal Server Error due to unhandled database connection failure"
       ],
+      "agent_trace": [
+        {
+          "event": "llm_called",
+          "model": "gemini-2.5-flash",
+          "tokens": 1002,
+          "duration": 0.8188283189956564
+        },
+        {
+          "event": "agent_completed"
+        }
+      ],
       "result": {
-        "faithfulness": 0.833,
-        "factual_correctness": 0.5,
+        "faithfulness": 1.0,
+        "factual_correctness": null,
+        "finding_coverage": 1.0,
+        "finding_verdicts": [
+          {
+            "finding": "orders-svc logged error code ECONNREFUSED when attempting to connect to upstream shipping-svc",
+            "status": "covered",
+            "reason": "The diagnosis explicitly states that orders-svc logged ECONNREFUSED when connecting to shipping-svc."
+          },
+          {
+            "finding": "The upstream URL used by orders-svc was http://shipping-svc.staging.internal:8080/calculate",
+            "status": "covered",
+            "reason": "The diagnosis provides the exact upstream URL http://shipping-svc.staging.internal:8080/calculate."
+          }
+        ],
         "evidence_recall": 1.0,
-        "insufficient_evidence_match": false,
-        "affected_services_precision": 0.0,
-        "affected_services_recall": 0.0
+        "insufficient_evidence_match": true,
+        "affected_services_precision": 1.0,
+        "affected_services_recall": 0.5
       }
     },
     {
@@ -1517,7 +2596,7 @@
         "query_id": "q-035",
         "scenario_id": "scn-013",
         "split": "dev",
-        "question": "Between 21:05 and 21:08 UTC, what configuration and service recovery actions were executed to resolve the checkout errors?",
+        "question": "On 2026-12-27 between 21:05 and 21:08 UTC, what configuration and service recovery actions were executed to resolve the checkout errors?",
         "category": "recovery",
         "difficulty": "medium",
         "tags": [
@@ -1550,6 +2629,29 @@
         "expected_insufficient_evidence": false,
         "expected_graph": null
       },
+      "diagnosis": {
+        "summary": "The logs indicate normal informational and operational events between 21:05 and 21:08 UTC, including a configuration update in orders-svc, carrier session initialization in shipping-svc, and a successful checkout transaction processed through the api-gateway and orders-svc.",
+        "affected_services": [
+          "orders-svc",
+          "shipping-svc",
+          "api-gateway"
+        ],
+        "observations": [
+          "At 2026-12-27T21:05:30+00:00, orders-svc logged a configuration rollback detecting an update of the SHIPPING_SVC_URL environment variable to the production internal cluster endpoint.",
+          "At 2026-12-27T21:06:10+00:00, shipping-svc successfully initialized a carrier session for dhl_eu rate quote calculation.",
+          "At 2026-12-27T21:07:45+00:00, api-gateway received a POST /checkout request from client IP 192.0.2.88 with request_id chk-883210b, resulting in status_code 200.",
+          "At 2026-12-27T21:07:47+00:00, orders-svc successfully fetched delivery rates from shipping-svc and completed checkout transaction for request_id chk-883210b with latency_ms=215 and status_code=200."
+        ],
+        "suspected_causes": [],
+        "confidence": "low",
+        "insufficient_evidence": true,
+        "evidences": [
+          "Service: orders-svc\nSeverity: INFO\nMessage: Configuration rollback detected: updating SHIPPING_SVC_URL environment variable to production internal cluster endpoint",
+          "Service: shipping-svc\nSeverity: INFO\nMessage: Successfully initialized carrier session for dhl_eu rate quote calculation",
+          "Service: api-gateway\nSeverity: INFO\nMessage: Received POST /checkout request from client IP 192.0.2.88",
+          "Service: orders-svc\nSeverity: INFO\nMessage: Successfully fetched delivery rates from shipping-svc and completed checkout transaction"
+        ]
+      },
       "used_record_ids": [
         "inc-scn-013-005",
         "inc-scn-013-006",
@@ -1562,11 +2664,45 @@
         "Service: api-gateway\nSeverity: INFO\nMessage: Received POST /checkout request from client IP 192.0.2.88",
         "Service: orders-svc\nSeverity: INFO\nMessage: Successfully fetched delivery rates from shipping-svc and completed checkout transaction"
       ],
+      "agent_trace": [
+        {
+          "event": "llm_called",
+          "model": "gemini-2.5-flash",
+          "tokens": 871,
+          "duration": 1.400881051988108
+        },
+        {
+          "event": "agent_completed"
+        }
+      ],
       "result": {
-        "faithfulness": 0.0,
-        "factual_correctness": 0.0,
+        "faithfulness": 1.0,
+        "factual_correctness": null,
+        "finding_coverage": 1.0,
+        "finding_verdicts": [
+          {
+            "finding": "A configuration rollback was performed on orders-svc updating the SHIPPING_SVC_URL environment variable to the production internal cluster endpoint",
+            "status": "covered",
+            "reason": "The diagnosis explicitly states that orders-svc logged a configuration rollback detecting an update of the SHIPPING_SVC_URL environment variable to the production internal cluster endpoint."
+          },
+          {
+            "finding": "shipping-svc successfully initialized a carrier session for dhl_eu rate quote calculation",
+            "status": "covered",
+            "reason": "The diagnosis explicitly details that shipping-svc successfully initialized a carrier session for dhl_eu rate quote calculation."
+          },
+          {
+            "finding": "api-gateway successfully received and processed a POST /checkout request returning status code 200",
+            "status": "covered",
+            "reason": "The diagnosis mentions that api-gateway received a POST /checkout request resulting in status_code 200."
+          },
+          {
+            "finding": "orders-svc successfully fetched delivery rates from shipping-svc and completed the checkout transaction",
+            "status": "covered",
+            "reason": "The diagnosis confirms that orders-svc successfully fetched delivery rates from shipping-svc and completed the checkout transaction."
+          }
+        ],
         "evidence_recall": 1.0,
-        "insufficient_evidence_match": true,
+        "insufficient_evidence_match": false,
         "affected_services_precision": 1.0,
         "affected_services_recall": 1.0
       }
@@ -1612,6 +2748,30 @@
         "expected_insufficient_evidence": false,
         "expected_graph": null
       },
+      "diagnosis": {
+        "summary": "The connection failure in orders-svc caused a gateway timeout at the api-gateway for request chk-994821a.",
+        "affected_services": [
+          "api-gateway",
+          "orders-svc"
+        ],
+        "observations": [
+          "At 2026-12-27T20:58:12+00:00, api-gateway received POST /checkout request with request_id=chk-994821a, resulting in status_code=502.",
+          "At 2026-12-27T20:58:15+00:00, orders-svc failed to connect to upstream shipping-svc at http://shipping-svc.staging.internal:8080/calculate with error_code=ECONNREFUSED and latency_ms=3012 for request_id=chk-994821a.",
+          "At 2026-12-27T20:59:02+00:00, orders-svc attempted to retry the shipping rate fetch operation for request_id=chk-994821a.",
+          "At 2026-12-27T20:59:05+00:00, api-gateway reached an upstream gateway timeout while waiting for orders-svc response on POST /checkout with status_code=502 and latency_ms=5004 for request_id=chk-994821a."
+        ],
+        "suspected_causes": [
+          "The orders-svc encountered a connection refusal when attempting to reach the shipping-svc at a legacy staging URL, leading to retries and a subsequent gateway timeout at the api-gateway."
+        ],
+        "confidence": "high",
+        "insufficient_evidence": false,
+        "evidences": [
+          "Service: api-gateway\nSeverity: INFO\nMessage: Received POST /checkout request from client IP 192.0.2.45",
+          "Service: orders-svc\nSeverity: ERROR\nMessage: Failed to connect to upstream shipping-svc at legacy staging URL http://shipping-svc.staging.internal:8080/calculate",
+          "Service: orders-svc\nSeverity: WARNING\nMessage: Retrying shipping rate fetch operation for checkout request",
+          "Service: api-gateway\nSeverity: ERROR\nMessage: Upstream gateway timeout reached while waiting for orders-svc response on POST /checkout"
+        ]
+      },
       "used_record_ids": [
         "inc-scn-013-001",
         "inc-scn-013-002",
@@ -1624,9 +2784,38 @@
         "Service: orders-svc\nSeverity: WARNING\nMessage: Retrying shipping rate fetch operation for checkout request",
         "Service: api-gateway\nSeverity: ERROR\nMessage: Upstream gateway timeout reached while waiting for orders-svc response on POST /checkout"
       ],
+      "agent_trace": [
+        {
+          "event": "llm_called",
+          "model": "gemini-2.5-flash",
+          "tokens": 907,
+          "duration": 1.636028629989596
+        },
+        {
+          "event": "agent_completed"
+        }
+      ],
       "result": {
-        "faithfulness": 0.333,
-        "factual_correctness": 0.4,
+        "faithfulness": 1.0,
+        "factual_correctness": null,
+        "finding_coverage": 1.0,
+        "finding_verdicts": [
+          {
+            "finding": "api-gateway received POST /checkout request chk-994821a which resulted in a 502 status code",
+            "status": "covered",
+            "reason": "The diagnosis explicitly states that api-gateway received the POST /checkout request with request_id=chk-994821a resulting in status_code=502."
+          },
+          {
+            "finding": "orders-svc failed to connect to upstream shipping-svc with error ECONNREFUSED and retried the operation",
+            "status": "covered",
+            "reason": "The diagnosis mentions the connection failure to shipping-svc with error_code=ECONNREFUSED and notes that orders-svc attempted to retry."
+          },
+          {
+            "finding": "api-gateway reached an upstream gateway timeout waiting for orders-svc response on POST /checkout with a latency of 5004ms and status code 502",
+            "status": "covered",
+            "reason": "The diagnosis captures the gateway timeout waiting for orders-svc on POST /checkout with status_code=502 and latency_ms=5004 for request_id=chk-994821a."
+          }
+        ],
         "evidence_recall": 1.0,
         "insufficient_evidence_match": true,
         "affected_services_precision": 1.0,
@@ -1667,6 +2856,23 @@
         "expected_insufficient_evidence": false,
         "expected_graph": null
       },
+      "diagnosis": {
+        "summary": "Database authentication failed for user 'app_user' with error code 28P01 due to a password mismatch against inventory-db in the staging environment.",
+        "affected_services": [
+          "auth-api"
+        ],
+        "observations": [
+          "At 2026-12-20T04:53:30+00:00, auth-api reported a database authentication failure for user 'app_user' due to password mismatch against inventory-db with error_code 28P01 in environment staging."
+        ],
+        "suspected_causes": [
+          "An incorrect password was configured or used for 'app_user' when attempting to connect to inventory-db."
+        ],
+        "confidence": "high",
+        "insufficient_evidence": false,
+        "evidences": [
+          "Service: auth-api\nSeverity: ERROR\nMessage: Database authentication failed for user 'app_user' due to password mismatch against inventory-db"
+        ]
+      },
       "used_record_ids": [
         "inc-scn-014-003",
         "inc-scn-014-006",
@@ -1681,11 +2887,30 @@
         "Service: auth-api\nSeverity: ERROR\nMessage: Failed to validate JWT token from local cache, falling back to inventory-db query for user role resolution",
         "Service: auth-api\nSeverity: ERROR\nMessage: Database query timeout while executing SELECT statement on users table during token validation"
       ],
+      "agent_trace": [
+        {
+          "event": "llm_called",
+          "model": "gemini-2.5-flash",
+          "tokens": 972,
+          "duration": 1.5422933230001945
+        },
+        {
+          "event": "agent_completed"
+        }
+      ],
       "result": {
         "faithfulness": 1.0,
-        "factual_correctness": 0.5,
+        "factual_correctness": null,
+        "finding_coverage": 1.0,
+        "finding_verdicts": [
+          {
+            "finding": "Database authentication failed for user 'app_user' with error code '28P01' due to a password mismatch against inventory-db.",
+            "status": "covered",
+            "reason": "The generated diagnosis explicitly states that database authentication failed for user 'app_user' with error code 28P01 due to a password mismatch against inventory-db."
+          }
+        ],
         "evidence_recall": 1.0,
-        "insufficient_evidence_match": false,
+        "insufficient_evidence_match": true,
         "affected_services_precision": 1.0,
         "affected_services_recall": 0.5
       }
@@ -1732,6 +2957,29 @@
         "expected_insufficient_evidence": false,
         "expected_graph": null
       },
+      "diagnosis": {
+        "summary": "The evidence does not contain logs regarding a password update on auth-api leading to connection pool exhaustion and subsequent 502 errors at the api-gateway.",
+        "affected_services": [
+          "auth-api"
+        ],
+        "observations": [
+          "At 2026-12-02T08:33:30+00:00, auth-api experienced a connection pool exhaustion awaiting inventory-db recovery with retry_count=5 in the dev environment.",
+          "At 2026-12-02T08:55:30+00:00, auth-api successfully re-established the connection pool to inventory-db on port 5432.",
+          "At 2026-12-20T04:53:30+00:00, auth-api encountered a database authentication failure for user 'app_user' due to a password mismatch against inventory-db with error_code=28P01 in staging.",
+          "At 2026-12-20T05:16:00+00:00, auth-api successfully authenticated the connection pool against inventory-db with restored credentials.",
+          "At 2026-12-31T19:15:12+00:00, auth-api recorded a token validation health check failure due to downstream exhaustion with status_code=503."
+        ],
+        "suspected_causes": [],
+        "confidence": "low",
+        "insufficient_evidence": true,
+        "evidences": [
+          "Service: auth-api\nSeverity: ERROR\nMessage: Persistent connection retry loop active. Connection pool exhausted awaiting inventory-db recovery",
+          "Service: auth-api\nSeverity: INFO\nMessage: Successfully re-established connection pool to inventory-db on port 5432",
+          "Service: auth-api\nSeverity: ERROR\nMessage: Database authentication failed for user 'app_user' due to password mismatch against inventory-db",
+          "Service: auth-api\nSeverity: INFO\nMessage: Successfully authenticated connection pool against inventory-db with restored credentials",
+          "Service: auth-api\nSeverity: ERROR\nMessage: Redis and inventory-db token validation health check failed due to downstream exhaustion"
+        ]
+      },
       "used_record_ids": [
         "inc-scn-018-005",
         "inc-scn-018-011",
@@ -1746,13 +2994,52 @@
         "Service: auth-api\nSeverity: INFO\nMessage: Successfully authenticated connection pool against inventory-db with restored credentials",
         "Service: auth-api\nSeverity: ERROR\nMessage: Redis and inventory-db token validation health check failed due to downstream exhaustion"
       ],
+      "agent_trace": [
+        {
+          "event": "llm_called",
+          "model": "gemini-2.5-flash",
+          "tokens": 974,
+          "duration": 4.750771021004766
+        },
+        {
+          "event": "agent_completed"
+        }
+      ],
       "result": {
-        "faithfulness": 0.143,
-        "factual_correctness": 0.0,
+        "faithfulness": 1.0,
+        "factual_correctness": null,
+        "finding_coverage": 0.4,
+        "finding_verdicts": [
+          {
+            "finding": "Automated secret rotation payload for DB_PASSWORD was received by auth-api.",
+            "status": "missing",
+            "reason": "The generated diagnosis makes no mention of an automated secret rotation payload being received."
+          },
+          {
+            "finding": "Auth-api experienced database authentication failures against inventory-db due to password mismatch.",
+            "status": "covered",
+            "reason": "The observations explicitly state that auth-api encountered a database authentication failure due to a password mismatch against inventory-db."
+          },
+          {
+            "finding": "Inventory-db connection pool became exhausted, reaching its maximum of 100 connections due to rejected and retrying incoming sockets.",
+            "status": "partial",
+            "reason": "The diagnosis mentions connection pool exhaustion and retry counts, but omits the specific detail about reaching a maximum of 100 connections due to rejected and retrying sockets."
+          },
+          {
+            "finding": "Auth-api failed to acquire database connections from the pool with timeouts and failed requests.",
+            "status": "partial",
+            "reason": "The diagnosis notes connection pool exhaustion awaiting recovery, but does not explicitly detail the failures to acquire connections with timeouts and failed requests."
+          },
+          {
+            "finding": "Api-gateway experienced upstream service timeouts (502 status code) while waiting for responses from auth-api.",
+            "status": "missing",
+            "reason": "The generated diagnosis explicitly states that there are no logs regarding 502 errors at the api-gateway."
+          }
+        ],
         "evidence_recall": 0.2,
         "insufficient_evidence_match": false,
         "affected_services_precision": 1.0,
-        "affected_services_recall": 0.667
+        "affected_services_recall": 0.333
       }
     },
     {
@@ -1784,6 +3071,21 @@
         "expected_insufficient_evidence": true,
         "expected_graph": null
       },
+      "diagnosis": {
+        "summary": "The provided logs do not contain information about any Git commit SHA that introduced a faulty secrets rotation payload.",
+        "affected_services": [],
+        "observations": [
+          "At 2026-12-02T03:47:15+00:00, auth-api successfully synchronized JWKS signing keys (Event 1).",
+          "At 2026-12-02T08:32:00+00:00, api-gateway received a developer configuration patch refresh (Event 2).",
+          "At 2026-12-03T20:19:40+00:00, auth-api completed a routine JWKS public key cache refresh (Event 3).",
+          "At 2026-12-20T04:51:05+00:00, auth-api received an automated secret rotation payload for DB_PASSWORD in staging (Event 4).",
+          "At 2026-12-31T19:16:50+00:00, payment-gateway reported a pending authorization callback retry (Event 5)."
+        ],
+        "suspected_causes": [],
+        "confidence": "low",
+        "insufficient_evidence": true,
+        "evidences": []
+      },
       "used_record_ids": [
         "inc-scn-003-013",
         "inc-scn-018-001",
@@ -1798,9 +3100,22 @@
         "Service: auth-api\nSeverity: INFO\nMessage: Received automated secret rotation payload for environment variable DB_PASSWORD",
         "Service: payment-gateway\nSeverity: WARNING\nMessage: Pending authorization callback retry awaiting checkout commit from orders-svc."
       ],
+      "agent_trace": [
+        {
+          "event": "llm_called",
+          "model": "gemini-2.5-flash",
+          "tokens": 946,
+          "duration": 0.9436115349817555
+        },
+        {
+          "event": "agent_completed"
+        }
+      ],
       "result": {
         "faithfulness": 1.0,
-        "factual_correctness": 0.0,
+        "factual_correctness": null,
+        "finding_coverage": null,
+        "finding_verdicts": null,
         "evidence_recall": 1.0,
         "insufficient_evidence_match": true,
         "affected_services_precision": 1.0,
@@ -1842,6 +3157,29 @@
         "expected_insufficient_evidence": false,
         "expected_graph": null
       },
+      "diagnosis": {
+        "summary": "orders-svc experienced an unhandled TypeError due to datetime parsing failure during asynchronous transaction rollback, resulting in a worker process crash and crash loop.",
+        "affected_services": [
+          "orders-svc"
+        ],
+        "observations": [
+          "At 2026-12-05T06:20:12+00:00, orders-svc processed an order checkout transaction (request_id=req-88941abc, order_id=ord-99218, amount=149.99).",
+          "At 2026-12-05T06:20:13+00:00, orders-svc encountered an unhandled TypeError during asynchronous transaction rollback due to datetime parsing failure, with error_code=ERR_TYPE_MISMATCH and worker_pid=4122.",
+          "At 2026-12-05T06:20:13+00:00, worker process 4122 crashed immediately with exit_code=139 and signal=SIGSEGV.",
+          "At 2026-12-05T06:20:15+00:00, a worker crash loop was detected with crash_count=5."
+        ],
+        "suspected_causes": [
+          "An unhandled TypeError with error code ERR_TYPE_MISMATCH occurred during transaction rollback because of a datetime parsing failure."
+        ],
+        "confidence": "high",
+        "insufficient_evidence": false,
+        "evidences": [
+          "Service: orders-svc\nSeverity: INFO\nMessage: Processing order checkout transaction and requesting charge from payment-gateway",
+          "Service: orders-svc\nSeverity: ERROR\nMessage: Unhandled TypeError during asynchronous transaction rollback: datetime parsing failed",
+          "Service: orders-svc\nSeverity: CRITICAL\nMessage: Worker process 4122 unhandled exception bypasses middleware, crashing process immediately",
+          "Service: orders-svc\nSeverity: ERROR\nMessage: Worker crash loop detected: process respawned 3 times within 10 seconds"
+        ]
+      },
       "used_record_ids": [
         "inc-scn-021-002",
         "inc-scn-021-004",
@@ -1854,9 +3192,33 @@
         "Service: orders-svc\nSeverity: CRITICAL\nMessage: Worker process 4122 unhandled exception bypasses middleware, crashing process immediately",
         "Service: orders-svc\nSeverity: ERROR\nMessage: Worker crash loop detected: process respawned 3 times within 10 seconds"
       ],
+      "agent_trace": [
+        {
+          "event": "llm_called",
+          "model": "gemini-2.5-flash",
+          "tokens": 897,
+          "duration": 1.1374612190120388
+        },
+        {
+          "event": "agent_completed"
+        }
+      ],
       "result": {
-        "faithfulness": 0.429,
-        "factual_correctness": 0.5,
+        "faithfulness": 1.0,
+        "factual_correctness": null,
+        "finding_coverage": 1.0,
+        "finding_verdicts": [
+          {
+            "finding": "An unhandled TypeError occurred in orders-svc during asynchronous transaction rollback due to datetime parsing failure.",
+            "status": "covered",
+            "reason": "The generated diagnosis explicitly states that an unhandled TypeError occurred in orders-svc during asynchronous transaction rollback due to a datetime parsing failure."
+          },
+          {
+            "finding": "The error code associated with this failure was ERR_TYPE_MISMATCH.",
+            "status": "covered",
+            "reason": "The generated diagnosis explicitly mentions that error_code=ERR_TYPE_MISMATCH was encountered during the failure."
+          }
+        ],
         "evidence_recall": 1.0,
         "insufficient_evidence_match": true,
         "affected_services_precision": 1.0,
@@ -1896,6 +3258,19 @@
         "expected_insufficient_evidence": false,
         "expected_graph": null
       },
+      "diagnosis": {
+        "summary": "The available logs do not contain any information regarding the purging of stale inventory locks from a stock_allocations table during a recovery phase.",
+        "affected_services": [],
+        "observations": [
+          "Log [1] indicates a manual orphan reservation sweep purged 854 stale inventory locks in the dev environment on 2026-12-05T06:35:45+00:00, but does not specify the stock_allocations table or a recovery phase."
+        ],
+        "suspected_causes": [],
+        "confidence": "low",
+        "insufficient_evidence": true,
+        "evidences": [
+          "Service: inventory-db\nSeverity: INFO\nMessage: Manual orphan reservation sweep purged 854 stale inventory locks"
+        ]
+      },
       "used_record_ids": [
         "inc-scn-021-012",
         "inc-scn-006-004",
@@ -1910,9 +3285,28 @@
         "Service: inventory-db\nSeverity: WARNING\nMessage: High lock contention detected on table inventory_items, waiting transactions exceeding 50ms",
         "Service: inventory-db\nSeverity: INFO\nMessage: Killing blocked transaction locks on inventory_items table via administrative intervention"
       ],
+      "agent_trace": [
+        {
+          "event": "llm_called",
+          "model": "gemini-2.5-flash",
+          "tokens": 957,
+          "duration": 1.0495315440057311
+        },
+        {
+          "event": "agent_completed"
+        }
+      ],
       "result": {
-        "faithfulness": 0.833,
-        "factual_correctness": 0.0,
+        "faithfulness": 1.0,
+        "factual_correctness": null,
+        "finding_coverage": 0.5,
+        "finding_verdicts": [
+          {
+            "finding": "A manual orphan reservation sweep purged exactly 854 stale inventory locks from the stock_allocations table.",
+            "status": "partial",
+            "reason": "The diagnosis notes that 854 stale inventory locks were purged by a manual orphan reservation sweep, but it states that the logs do not specify the stock_allocations table."
+          }
+        ],
         "evidence_recall": 1.0,
         "insufficient_evidence_match": false,
         "affected_services_precision": 0.0,
@@ -1953,6 +3347,25 @@
         "expected_insufficient_evidence": true,
         "expected_graph": null
       },
+      "diagnosis": {
+        "summary": "The provided logs do not contain information regarding which engineer authorized or triggered the v1.4.2 hotfix deployment for orders-svc.",
+        "affected_services": [
+          "orders-svc"
+        ],
+        "observations": [
+          "At 2026-12-02T10:55:00+00:00, orders-svc deployed hotfix v1.4.2 in production to handle missing deferred payload fields (Event 1).",
+          "At 2026-12-02T10:56:30+00:00, the hotfix was reported applied successfully with 8 healthy workers and checkout requests returning 200 OK (Event 2).",
+          "At 2026-12-05T06:35:00+00:00, version 1.4.2 was deployed in dev with a try-except wrapper around external payment timestamp parsing (Event 3)."
+        ],
+        "suspected_causes": [],
+        "confidence": "low",
+        "insufficient_evidence": true,
+        "evidences": [
+          "Service: orders-svc\nSeverity: INFO\nMessage: Deploying hotfix v1.4.2 to gracefully handle missing deferred payload fields",
+          "Service: orders-svc\nSeverity: INFO\nMessage: Hotfix applied successfully; worker processes stabilized and checkout requests returning 200 OK",
+          "Service: orders-svc\nSeverity: INFO\nMessage: Hotfix deployed (v1.4.2): added robust try-except wrapper around external payment timestamp parsing"
+        ]
+      },
       "used_record_ids": [
         "inc-scn-016-007",
         "inc-scn-016-008",
@@ -1967,9 +3380,22 @@
         "Service: orders-svc\nSeverity: INFO\nMessage: orders-svc staging deployment completed successfully, initializing configuration properties",
         "Service: orders-svc\nSeverity: DEBUG\nMessage: Readiness probe succeeded on /readyz for orders-svc"
       ],
+      "agent_trace": [
+        {
+          "event": "llm_called",
+          "model": "gemini-2.5-flash",
+          "tokens": 1005,
+          "duration": 1.3342036120011471
+        },
+        {
+          "event": "agent_completed"
+        }
+      ],
       "result": {
         "faithfulness": 1.0,
-        "factual_correctness": 1.0,
+        "factual_correctness": null,
+        "finding_coverage": null,
+        "finding_verdicts": null,
         "evidence_recall": 1.0,
         "insufficient_evidence_match": true,
         "affected_services_precision": 1.0,
@@ -2010,6 +3436,23 @@
         "expected_insufficient_evidence": false,
         "expected_graph": null
       },
+      "diagnosis": {
+        "summary": "Database performance degraded in prod due to an unindexed relational filter causing a sequential scan on the inventory table.",
+        "affected_services": [
+          "inventory-db"
+        ],
+        "observations": [
+          "At 2026-12-10T22:53:12+00:00, service inventory-db logged an ERROR regarding sequential scan execution on the inventory table due to unindexed relational filters in query, with sql_state=57014 and query_duration_ms=3800."
+        ],
+        "suspected_causes": [
+          "Lack of indexes on relational filters led to heavy sequential scans and elevated query execution time on the inventory table."
+        ],
+        "confidence": "high",
+        "insufficient_evidence": false,
+        "evidences": [
+          "Service: inventory-db\nSeverity: ERROR\nMessage: Sequential scan execution on inventory table due to unindexed relational filters in query"
+        ]
+      },
       "used_record_ids": [
         "bg-0630",
         "bg-0283",
@@ -2024,9 +3467,33 @@
         "Service: inventory-db\nSeverity: INFO\nMessage: Dynamic query hint applied and heavy analytical filters dropped, query performance restored",
         "Service: inventory-db\nSeverity: DEBUG\nMessage: Executing incremental product modification query on products table since last_sync_timestamp"
       ],
+      "agent_trace": [
+        {
+          "event": "llm_called",
+          "model": "gemini-2.5-flash",
+          "tokens": 977,
+          "duration": 2.112791413994273
+        },
+        {
+          "event": "agent_completed"
+        }
+      ],
       "result": {
         "faithfulness": 1.0,
-        "factual_correctness": 1.0,
+        "factual_correctness": null,
+        "finding_coverage": 1.0,
+        "finding_verdicts": [
+          {
+            "finding": "An error involving sequential scan execution due to unindexed relational filters was logged.",
+            "status": "covered",
+            "reason": "The diagnosis explicitly states that an error regarding sequential scan execution due to unindexed relational filters was logged."
+          },
+          {
+            "finding": "The affected table name is inventory.",
+            "status": "covered",
+            "reason": "The diagnosis correctly identifies the affected table as inventory."
+          }
+        ],
         "evidence_recall": 1.0,
         "insufficient_evidence_match": true,
         "affected_services_precision": 1.0,
@@ -2040,7 +3507,7 @@
         "query_id": "q-050",
         "scenario_id": "scn-022",
         "split": "dev",
-        "question": "How did the incident timeline unfold between the initial EU traffic surge at 22:48 UTC and the eventual normalization of gateway timeouts?",
+        "question": "How did the incident timeline unfold on 2026-12-10 between the initial EU traffic surge at 22:48 UTC and the eventual normalization of gateway timeouts?",
         "category": "timeline",
         "difficulty": "easy",
         "tags": [
@@ -2080,23 +3547,105 @@
         "expected_insufficient_evidence": false,
         "expected_graph": null
       },
+      "diagnosis": {
+        "summary": "An EU mobile traffic surge led to inventory database slow queries due to unindexed filters, causing upstream timeouts at the API gateway before performance and latency normalized following query optimization.",
+        "affected_services": [
+          "api-gateway",
+          "inventory-db",
+          "catalog-svc"
+        ],
+        "observations": [
+          "At 2026-12-10T22:48:15+00:00, api-gateway detected an incoming mobile traffic surge from the EU storefront with active connections at 15420/s.",
+          "At 2026-12-10T22:53:12+00:00, inventory-db reported a sequential scan execution on the inventory table due to unindexed relational filters, with a query duration of 3800ms and sql_state=57014.",
+          "At 2026-12-10T22:57:05+00:00, api-gateway reached an upstream timeout while proxying to catalog-svc, resulting in HTTP 504 and an upstream latency of 5002ms.",
+          "At 2026-12-10T23:01:20+00:00, inventory-db applied a dynamic query hint and dropped heavy analytical filters, restoring query duration down to 22ms.",
+          "At 2026-12-10T23:02:45+00:00, api-gateway recorded that upstream latency normalized and HTTP 504 timeout rates dropped back to 0.0%."
+        ],
+        "suspected_causes": [
+          "Unindexed relational filters in database queries caused high query duration and sequential scans during periods of high traffic load.",
+          "Upstream dependency performance degradation caused the API gateway to reach proxy timeouts and return HTTP 504 errors."
+        ],
+        "confidence": "high",
+        "insufficient_evidence": false,
+        "evidences": [
+          "Service: api-gateway\nSeverity: INFO\nMessage: Incoming mobile traffic surge detected from EU storefront, active connections exceed 15000/s",
+          "Service: inventory-db\nSeverity: ERROR\nMessage: Sequential scan execution on inventory table due to unindexed relational filters in query",
+          "Service: api-gateway\nSeverity: ERROR\nMessage: Upstream timeout reached while proxying request to catalog-svc, returning HTTP 504",
+          "Service: inventory-db\nSeverity: INFO\nMessage: Dynamic query hint applied and heavy analytical filters dropped, query performance restored",
+          "Service: api-gateway\nSeverity: INFO\nMessage: Upstream latency normalizes, HTTP 504 gateway timeout rate drops back to 0.0%"
+        ]
+      },
       "used_record_ids": [
         "inc-scn-022-001",
+        "inc-scn-022-003",
         "inc-scn-022-005",
-        "inc-scn-022-006",
         "inc-scn-022-007",
         "inc-scn-022-008"
       ],
       "used_extracts": [
         "Service: api-gateway\nSeverity: INFO\nMessage: Incoming mobile traffic surge detected from EU storefront, active connections exceed 15000/s",
+        "Service: inventory-db\nSeverity: ERROR\nMessage: Sequential scan execution on inventory table due to unindexed relational filters in query",
         "Service: api-gateway\nSeverity: ERROR\nMessage: Upstream timeout reached while proxying request to catalog-svc, returning HTTP 504",
-        "Service: catalog-svc\nSeverity: WARNING\nMessage: Retrying database connection pool acquisition after transient backend delay",
         "Service: inventory-db\nSeverity: INFO\nMessage: Dynamic query hint applied and heavy analytical filters dropped, query performance restored",
         "Service: api-gateway\nSeverity: INFO\nMessage: Upstream latency normalizes, HTTP 504 gateway timeout rate drops back to 0.0%"
       ],
+      "agent_trace": [
+        {
+          "event": "llm_called",
+          "model": "gemini-2.5-flash",
+          "tokens": 1032,
+          "duration": 1.5678202290146146
+        },
+        {
+          "event": "agent_completed"
+        }
+      ],
       "result": {
-        "faithfulness": 0.286,
-        "factual_correctness": 0.5,
+        "faithfulness": 0.833,
+        "factual_correctness": null,
+        "finding_coverage": 0.625,
+        "finding_verdicts": [
+          {
+            "finding": "At 22:48:15 UTC, an incoming mobile traffic surge from the EU storefront was detected with active connections exceeding 15000/s.",
+            "status": "covered",
+            "reason": "The diagnosis correctly states that at 2026-12-10T22:48:15+00:00 an EU mobile traffic surge was detected with active connections at 15420/s."
+          },
+          {
+            "finding": "At 22:50:30 UTC, high query latency was detected on catalog-svc for the availability endpoint.",
+            "status": "missing",
+            "reason": "The diagnosis contains no mention of events occurring at 22:50:30 UTC regarding catalog-svc."
+          },
+          {
+            "finding": "At 22:53:12 UTC, inventory-db logged a sequential scan on the inventory table due to unindexed relational filters.",
+            "status": "covered",
+            "reason": "The diagnosis explicitly notes that at 22:53:12 UTC, inventory-db reported a sequential scan due to unindexed relational filters."
+          },
+          {
+            "finding": "At 22:55:40 UTC, catalog-svc worker thread pool became saturated waiting for inventory-db.",
+            "status": "missing",
+            "reason": "The diagnosis omits any reference to the catalog-svc worker thread pool saturation at 22:55:40 UTC."
+          },
+          {
+            "finding": "At 22:57:05 UTC, api-gateway encountered an upstream timeout reaching catalog-svc, returning HTTP 504.",
+            "status": "covered",
+            "reason": "The diagnosis notes that at 22:57:05 UTC, api-gateway reached an upstream timeout while proxying to catalog-svc resulting in HTTP 504."
+          },
+          {
+            "finding": "At 22:59:15 UTC, catalog-svc attempted to retry database connection pool acquisition.",
+            "status": "missing",
+            "reason": "The diagnosis does not mention catalog-svc retrying database connection pool acquisition at 22:59:15 UTC."
+          },
+          {
+            "finding": "At 23:01:20 UTC, inventory-db performance was restored after applying dynamic query hints and dropping heavy analytical filters.",
+            "status": "covered",
+            "reason": "The diagnosis states that at 23:01:20 UTC, inventory-db applied a dynamic query hint and dropped heavy analytical filters to restore performance."
+          },
+          {
+            "finding": "At 23:02:45 UTC, api-gateway upstream latency normalized and HTTP 504 rates dropped to 0.0%.",
+            "status": "covered",
+            "reason": "The diagnosis records that at 23:02:45 UTC, upstream latency normalized and HTTP 504 timeout rates dropped back to 0.0%."
+          }
+        ],
         "evidence_recall": 0.625,
         "insufficient_evidence_match": true,
         "affected_services_precision": 1.0,
@@ -2132,6 +3681,21 @@
         "expected_insufficient_evidence": true,
         "expected_graph": null
       },
+      "diagnosis": {
+        "summary": "The available logs lack sufficient evidence to determine which engineer authorized the dynamic query optimization.",
+        "affected_services": [
+          "inventory-db"
+        ],
+        "observations": [
+          "At 2026-12-10T23:01:20+00:00, inventory-db applied a dynamic query hint and dropped heavy analytical filters, restoring query performance in production with a query duration of 22ms."
+        ],
+        "suspected_causes": [],
+        "confidence": "low",
+        "insufficient_evidence": true,
+        "evidences": [
+          "Service: inventory-db\nSeverity: INFO\nMessage: Dynamic query hint applied and heavy analytical filters dropped, query performance restored"
+        ]
+      },
       "used_record_ids": [
         "inc-scn-012-003",
         "inc-scn-007-006",
@@ -2146,9 +3710,22 @@
         "Service: inventory-db\nSeverity: DEBUG\nMessage: Executing incremental product modification query on products table since last_sync_timestamp",
         "Service: inventory-db\nSeverity: INFO\nMessage: Database connection pool max_connections temporarily scaled up from 100 to 250 via dynamic configuration patch"
       ],
+      "agent_trace": [
+        {
+          "event": "llm_called",
+          "model": "gemini-2.5-flash",
+          "tokens": 967,
+          "duration": 32.24023499901523
+        },
+        {
+          "event": "agent_completed"
+        }
+      ],
       "result": {
-        "faithfulness": 0.6,
-        "factual_correctness": 1.0,
+        "faithfulness": 1.0,
+        "factual_correctness": null,
+        "finding_coverage": null,
+        "finding_verdicts": null,
         "evidence_recall": 1.0,
         "insufficient_evidence_match": true,
         "affected_services_precision": 0.0,
@@ -2188,6 +3765,23 @@
         "expected_insufficient_evidence": false,
         "expected_graph": null
       },
+      "diagnosis": {
+        "summary": "The auth-api service encountered a Redis connection acquisition failure with error code REDIS_POOL_TIMEOUT.",
+        "affected_services": [
+          "auth-api"
+        ],
+        "observations": [
+          "At 2026-12-11T14:08:45+00:00, auth-api logged an ERROR with message 'Failed to acquire Redis connection for token validation lookup, request_id=auth-req-9901' and error_code=REDIS_POOL_TIMEOUT."
+        ],
+        "suspected_causes": [
+          "Redis connection pool timeout occurred during token validation lookup."
+        ],
+        "confidence": "high",
+        "insufficient_evidence": false,
+        "evidences": [
+          "Service: auth-api\nSeverity: ERROR\nMessage: Failed to acquire Redis connection for token validation lookup, request_id=auth-req-9901"
+        ]
+      },
       "used_record_ids": [
         "inc-scn-024-003",
         "inc-scn-024-011",
@@ -2202,9 +3796,28 @@
         "Service: auth-api\nSeverity: ERROR\nMessage: Redis and inventory-db token validation health check failed due to downstream exhaustion",
         "Service: auth-api\nSeverity: INFO\nMessage: Token validation checks operational; Redis cache latency normalized"
       ],
+      "agent_trace": [
+        {
+          "event": "llm_called",
+          "model": "gemini-2.5-flash",
+          "tokens": 976,
+          "duration": 31.610210509010358
+        },
+        {
+          "event": "agent_completed"
+        }
+      ],
       "result": {
         "faithfulness": 1.0,
-        "factual_correctness": 0.5,
+        "factual_correctness": null,
+        "finding_coverage": 1.0,
+        "finding_verdicts": [
+          {
+            "finding": "The auth-api logged error code REDIS_POOL_TIMEOUT when it failed to acquire a Redis connection for token validation lookup.",
+            "status": "covered",
+            "reason": "The generated diagnosis explicitly states that auth-api logged the error code REDIS_POOL_TIMEOUT when failing to acquire a Redis connection for token validation lookup."
+          }
+        ],
         "evidence_recall": 1.0,
         "insufficient_evidence_match": true,
         "affected_services_precision": 1.0,
@@ -2258,6 +3871,34 @@
         "expected_insufficient_evidence": false,
         "expected_graph": null
       },
+      "diagnosis": {
+        "summary": "An analysis of the logs shows high concurrency load test traffic leading to a Redis connection pool exhaustion in auth-api, followed later by a database locking timeout in webhook-svc during the dev load test.",
+        "affected_services": [
+          "api-gateway",
+          "auth-api",
+          "webhook-svc"
+        ],
+        "observations": [
+          "At 2026-12-11T14:07:15+00:00, api-gateway detected high-concurrency load test traffic at 2500 requests per second from client IP 10.204.12.91 in the dev environment.",
+          "At 2026-12-11T14:08:02+00:00, auth-api reported Redis connection pool exhaustion with active connections reaching the maximum limit of 100.",
+          "At 2026-12-11T14:08:45+00:00, auth-api logged an error failing to acquire a Redis connection for token validation lookup with error code REDIS_POOL_TIMEOUT.",
+          "At 2026-12-11T14:12:40+00:00, webhook-svc failed to flush its delivery queue due to an upstream database locking timeout with error code DB_LOCK_TIMEOUT and a queue size of 1420.",
+          "At 2026-12-11T14:35:00+00:00, auth-api received a manual load test termination and reset its Redis connection pool limit to 250."
+        ],
+        "suspected_causes": [
+          "The high concurrency load test traffic from api-gateway contributed to the exhaustion of the Redis connection pool in auth-api.",
+          "The connection between the auth-api Redis pool exhaustion and the webhook-svc database locking timeout cannot be established as a direct causal link based solely on temporal proximity in the logs."
+        ],
+        "confidence": "medium",
+        "insufficient_evidence": false,
+        "evidences": [
+          "Service: api-gateway\nSeverity: INFO\nMessage: Incoming high-concurrency load test traffic detected from test harness client 10.204.12.91",
+          "Service: auth-api\nSeverity: WARNING\nMessage: Redis connection pool exhausted, active connections reached maximum limit of 100",
+          "Service: auth-api\nSeverity: ERROR\nMessage: Failed to acquire Redis connection for token validation lookup, request_id=auth-req-9901",
+          "Service: webhook-svc\nSeverity: ERROR\nMessage: Failed to flush webhook delivery queue due to upstream database locking timeout, queue_size=1420",
+          "Service: auth-api\nSeverity: INFO\nMessage: Manual load test termination received, resetting Redis connection pool parameters"
+        ]
+      },
       "used_record_ids": [
         "inc-scn-024-001",
         "inc-scn-024-002",
@@ -2272,9 +3913,53 @@
         "Service: webhook-svc\nSeverity: ERROR\nMessage: Failed to flush webhook delivery queue due to upstream database locking timeout, queue_size=1420",
         "Service: auth-api\nSeverity: INFO\nMessage: Manual load test termination received, resetting Redis connection pool parameters"
       ],
+      "agent_trace": [
+        {
+          "event": "llm_called",
+          "model": "gemini-2.5-flash",
+          "tokens": 1019,
+          "duration": 33.46712458299589
+        },
+        {
+          "event": "agent_completed"
+        }
+      ],
       "result": {
-        "faithfulness": 0.286,
-        "factual_correctness": 0.17,
+        "faithfulness": 1.0,
+        "factual_correctness": null,
+        "finding_coverage": 0.5,
+        "finding_verdicts": [
+          {
+            "finding": "The auth-api Redis connection pool was exhausted, reaching its maximum limit of 100 connections.",
+            "status": "covered",
+            "reason": "The diagnosis explicitly states that auth-api reported Redis connection pool exhaustion with active connections reaching the maximum limit of 100."
+          },
+          {
+            "finding": "The auth-api failed to acquire Redis connections for token validation, resulting in REDIS_POOL_TIMEOUT errors.",
+            "status": "covered",
+            "reason": "The diagnosis notes that auth-api logged an error failing to acquire a Redis connection for token validation lookup with error code REDIS_POOL_TIMEOUT."
+          },
+          {
+            "finding": "High lock contention occurred on the inventory_items table in the inventory-db.",
+            "status": "missing",
+            "reason": "The generated diagnosis makes no mention of the inventory_items table or inventory-db."
+          },
+          {
+            "finding": "The orders-svc experienced PostgreSQL connection pool saturation during checkout transaction commits.",
+            "status": "missing",
+            "reason": "The generated diagnosis does not mention orders-svc or PostgreSQL connection pool saturation."
+          },
+          {
+            "finding": "The orders-svc attempted to retry database transactions for order reservations after lock timeouts.",
+            "status": "missing",
+            "reason": "The generated diagnosis omits any details regarding orders-svc retrying database transactions."
+          },
+          {
+            "finding": "The webhook-svc failed to flush its delivery queue due to upstream database locking timeout with error code DB_LOCK_TIMEOUT.",
+            "status": "covered",
+            "reason": "The diagnosis explicitly reports that webhook-svc failed to flush its delivery queue due to an upstream database locking timeout with error code DB_LOCK_TIMEOUT."
+          }
+        ],
         "evidence_recall": 0.5,
         "insufficient_evidence_match": true,
         "affected_services_precision": 0.667,
@@ -2312,6 +3997,24 @@
         "expected_insufficient_evidence": false,
         "expected_graph": null
       },
+      "diagnosis": {
+        "summary": "Administrative intervention terminated 34 blocked transaction locks on the inventory_items table in the inventory-db service during the recovery phase on December 11, 2026.",
+        "affected_services": [
+          "inventory-db"
+        ],
+        "observations": [
+          "At 2026-12-11T14:38:15+00:00, service inventory-db logged that 34 blocked transaction locks on the inventory_items table were killed via administrative intervention."
+        ],
+        "suspected_causes": [
+          "High lock contention and waiting transactions on the inventory_items table required administrative intervention to terminate blocked transaction locks."
+        ],
+        "confidence": "high",
+        "insufficient_evidence": false,
+        "evidences": [
+          "Service: inventory-db\nSeverity: WARNING\nMessage: High lock contention detected on table inventory_items, waiting transactions exceeding 50ms",
+          "Service: inventory-db\nSeverity: INFO\nMessage: Killing blocked transaction locks on inventory_items table via administrative intervention"
+        ]
+      },
       "used_record_ids": [
         "inc-scn-006-004",
         "inc-scn-006-013",
@@ -2326,11 +4029,30 @@
         "Service: orders-svc\nSeverity: WARNING\nMessage: Retrying database transaction for order reservation after lock timeout, retry_attempt=1",
         "Service: inventory-db\nSeverity: INFO\nMessage: Killing blocked transaction locks on inventory_items table via administrative intervention"
       ],
+      "agent_trace": [
+        {
+          "event": "llm_called",
+          "model": "gemini-2.5-flash",
+          "tokens": 966,
+          "duration": 2.5219810499984305
+        },
+        {
+          "event": "agent_completed"
+        }
+      ],
       "result": {
         "faithfulness": 1.0,
-        "factual_correctness": 0.33,
+        "factual_correctness": null,
+        "finding_coverage": 1.0,
+        "finding_verdicts": [
+          {
+            "finding": "34 blocked transaction locks were terminated on the inventory_items table via administrative intervention during the recovery phase.",
+            "status": "covered",
+            "reason": "The diagnosis explicitly states that 34 blocked transaction locks were terminated on the inventory_items table via administrative intervention during the recovery phase."
+          }
+        ],
         "evidence_recall": 1.0,
-        "insufficient_evidence_match": false,
+        "insufficient_evidence_match": true,
         "affected_services_precision": 1.0,
         "affected_services_recall": 1.0
       }
@@ -2372,17 +4094,56 @@
         "expected_insufficient_evidence": false,
         "expected_graph": null
       },
+      "diagnosis": {
+        "summary": "No errors occurred during the production incremental sync cron_sync_9941 in catalog-svc based on the available log.",
+        "affected_services": [
+          "catalog-svc"
+        ],
+        "observations": [
+          "At timestamp 2026-12-23T23:58:02+00:00, catalog-svc logged an INFO message indicating that the scheduled incremental metadata synchronization cron triggered successfully with job_id=cron_sync_9941, batch_size=150 in environment=prod."
+        ],
+        "suspected_causes": [],
+        "confidence": "high",
+        "insufficient_evidence": false,
+        "evidences": [
+          "Service: catalog-svc\nSeverity: INFO\nMessage: Scheduled incremental metadata synchronization cron triggered successfully"
+        ]
+      },
       "used_record_ids": [
         "inc-scn-025-001"
       ],
       "used_extracts": [
         "Service: catalog-svc\nSeverity: INFO\nMessage: Scheduled incremental metadata synchronization cron triggered successfully"
       ],
+      "agent_trace": [
+        {
+          "event": "llm_called",
+          "model": "gemini-2.5-flash",
+          "tokens": 484,
+          "duration": 2.896120435994817
+        },
+        {
+          "event": "agent_completed"
+        }
+      ],
       "result": {
-        "faithfulness": 0.5,
-        "factual_correctness": 0.5,
+        "faithfulness": 1.0,
+        "factual_correctness": null,
+        "finding_coverage": 0.5,
+        "finding_verdicts": [
+          {
+            "finding": "Catalog-svc scheduled and successfully executed incremental metadata synchronization cron job cron_sync_9941 with zero errors.",
+            "status": "covered",
+            "reason": "The diagnosis explicitly states that catalog-svc successfully triggered the cron job without errors."
+          },
+          {
+            "finding": "Search-indexer successfully received and committed document updates from catalog-svc with a status code of 200 and no errors.",
+            "status": "missing",
+            "reason": "The diagnosis does not mention search-indexer or any document updates and status codes for it."
+          }
+        ],
         "evidence_recall": 0.25,
-        "insufficient_evidence_match": false,
+        "insufficient_evidence_match": true,
         "affected_services_precision": 0.0,
         "affected_services_recall": 0.0
       }
@@ -2421,6 +4182,24 @@
         "expected_insufficient_evidence": false,
         "expected_graph": null
       },
+      "diagnosis": {
+        "summary": "On 2026-12-23, search-indexer received and successfully processed a batch of updates from catalog-svc containing 42 documents between timestamps 23:58:10 and 23:58:15.",
+        "affected_services": [
+          "search-indexer",
+          "catalog-svc"
+        ],
+        "observations": [
+          "At 2026-12-23T23:58:10+00:00, search-indexer received a batch vector and full-text indexing payload from catalog-svc with document_count=42 and payload_size_bytes=18450.",
+          "At 2026-12-23T23:58:15+00:00, search-indexer successfully committed document updates to local full-text and vector search indexes with commit_latency_ms=112 and status_code=200."
+        ],
+        "suspected_causes": [],
+        "confidence": "high",
+        "insufficient_evidence": false,
+        "evidences": [
+          "Service: search-indexer\nSeverity: INFO\nMessage: Received batch vector and full-text indexing payload from catalog-svc",
+          "Service: search-indexer\nSeverity: DEBUG\nMessage: Successfully committed document updates to local full-text and vector search indexes"
+        ]
+      },
       "used_record_ids": [
         "bg-0132",
         "inc-scn-025-001",
@@ -2435,9 +4214,33 @@
         "Service: search-indexer\nSeverity: INFO\nMessage: Received batch vector and full-text indexing payload from catalog-svc",
         "Service: search-indexer\nSeverity: DEBUG\nMessage: Successfully committed document updates to local full-text and vector search indexes"
       ],
+      "agent_trace": [
+        {
+          "event": "llm_called",
+          "model": "gemini-2.5-flash",
+          "tokens": 964,
+          "duration": 3.092689775978215
+        },
+        {
+          "event": "agent_completed"
+        }
+      ],
       "result": {
         "faithfulness": 1.0,
-        "factual_correctness": 0.0,
+        "factual_correctness": null,
+        "finding_coverage": 0.5,
+        "finding_verdicts": [
+          {
+            "finding": "Search-indexer ingested a document count of 42 updates from catalog-svc.",
+            "status": "covered",
+            "reason": "The diagnosis explicitly states that 42 documents were received and processed from catalog-svc."
+          },
+          {
+            "finding": "The incremental synchronization job completed with a total duration of 1410 ms.",
+            "status": "missing",
+            "reason": "The diagnosis does not mention a total duration of 1410 ms, only referencing timestamps and a commit latency of 112 ms."
+          }
+        ],
         "evidence_recall": 0.5,
         "insufficient_evidence_match": true,
         "affected_services_precision": 0.0,
@@ -2478,15 +4281,43 @@
         "expected_insufficient_evidence": true,
         "expected_graph": null
       },
+      "diagnosis": {
+        "summary": "The provided logs indicate that the metadata synchronization cron job was triggered successfully, but contain no information regarding which engineer authorized it.",
+        "affected_services": [
+          "catalog-svc"
+        ],
+        "observations": [
+          "At 2026-12-23T23:58:02+00:00, catalog-svc recorded an INFO message that the scheduled incremental metadata synchronization cron triggered successfully with environment=prod, job_id=cron_sync_9941, and batch_size=150."
+        ],
+        "suspected_causes": [],
+        "confidence": "low",
+        "insufficient_evidence": true,
+        "evidences": [
+          "Service: catalog-svc\nSeverity: INFO\nMessage: Scheduled incremental metadata synchronization cron triggered successfully"
+        ]
+      },
       "used_record_ids": [
         "inc-scn-025-001"
       ],
       "used_extracts": [
         "Service: catalog-svc\nSeverity: INFO\nMessage: Scheduled incremental metadata synchronization cron triggered successfully"
       ],
+      "agent_trace": [
+        {
+          "event": "llm_called",
+          "model": "gemini-2.5-flash",
+          "tokens": 477,
+          "duration": 0.797213059006026
+        },
+        {
+          "event": "agent_completed"
+        }
+      ],
       "result": {
         "faithfulness": 1.0,
-        "factual_correctness": 0.0,
+        "factual_correctness": null,
+        "finding_coverage": null,
+        "finding_verdicts": null,
         "evidence_recall": 1.0,
         "insufficient_evidence_match": true,
         "affected_services_precision": 0.0,

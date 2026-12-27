@@ -32,4 +32,5 @@ def get_gemini_eval_llm(config: LLMConfig):
         model=config.model,
         client=client,
         adapter="instructor",
+        max_tokens=8192,
     )
