@@ -163,6 +163,9 @@ class ChromaDBRetriever(BaseRetriever):
                         doc_name=doc_name if isinstance(doc_name, str) else None,
                         extract=doc,
                         timestamp=self._extract_timestamp(meta),
+                        metadata={
+                            k: v for k, v in meta.items() if isinstance(v, JSON_VALUE_TYPES)
+                        },
                     ),
                 )
             )
@@ -203,6 +206,11 @@ class ChromaDBRetriever(BaseRetriever):
                 record_id=record_id,
                 doc_name=self._get_str_metadata_or_none(meta, "doc_name"),
                 timestamp=self._extract_timestamp(meta) if meta else None,
+                metadata=(
+                    {k: v for k, v in meta.items() if isinstance(v, JSON_VALUE_TYPES)}
+                    if meta
+                    else {}
+                ),
             )
             for record, meta, record_id in zip(
                 records[0],

@@ -1,6 +1,6 @@
 from datetime import UTC, datetime
 
-from pydantic import BaseModel, computed_field, field_validator
+from pydantic import BaseModel, Field, computed_field, field_validator
 
 from ragdologist.models.timestamp_input import TimestampInput
 from ragdologist.types import DocumentType, JsonValue
@@ -21,6 +21,7 @@ class SearchResElement(BaseModel):
     doc_type: DocumentType
     created_at: datetime | None = None
     timestamp: float | None = None
+    metadata: dict[str, JsonValue] = Field(default_factory=dict)
     
     # for pretty timestamp serializing
     @computed_field

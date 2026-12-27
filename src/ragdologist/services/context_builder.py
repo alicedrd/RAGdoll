@@ -60,13 +60,51 @@ class ContextBuilder:
         self._framing_buffer = framing_buffer
         self._fallback_chars_per_token = fallback_chars_per_token
         
-    @staticmethod
-    def _format_search_result(index: int, elem: SearchResElement) -> str:
+    _REDUNDANT_METADATA_KEYS: frozenset[str] = frozenset({
+        "timestamp",
+        "timestamp_iso",
+        "service",
+        "severity",
+        "doc_id",
+        "record_id",
+        "doc_name",
+        "created_at",
+    })
+    _MAX_METADATA_VALUE_CHARS = 80
+    _MAX_METADATA_LINE_CHARS = 200
+
+    @classmethod
+    def _format_metadata(cls, metadata: dict) -> str:
+        parts: list[str] = []
+        total_len = 0
+        for key, value in metadata.items():
+            if key in cls._REDUNDANT_METADATA_KEYS:
+                continue
+            text_val = str(value)
+            if len(text_val) > cls._MAX_METADATA_VALUE_CHARS:
+                text_val = f"{text_val[: cls._MAX_METADATA_VALUE_CHARS - 3]}..."
+            entry = f"{key}={text_val}"
+            projected = total_len + len(entry) + (2 if parts else 0)
+            if projected > cls._MAX_METADATA_LINE_CHARS:
+                if not parts:
+                    parts.append(f"{entry[: cls._MAX_METADATA_LINE_CHARS - 3]}...")
+                else:
+                    parts.append("...")
+                break
+            parts.append(entry)
+            total_len = projected
+        return ", ".join(parts)
+
+    @classmethod
+    def _format_search_result(cls, index: int, elem: SearchResElement) -> str:
         # [1 | source=... | timestamp=...]
         header_parts = [str(index+1), f"source={elem.doc_name or elem.doc_id}"]
         if elem.timestamp_iso is not None:
             header_parts.append(f"timestamp={elem.timestamp_iso}")
         header = " | ".join(header_parts)
+        meta_line = cls._format_metadata(elem.metadata) if elem.metadata else ""
+        if meta_line:
+            return f"[{header}]\n{elem.extract}\nMetadata: {meta_line}"
         return f"[{header}]\n{elem.extract}"
 
     def _build_user_prompt(self, query: str, formatted_extracts: list[str]) -> str:

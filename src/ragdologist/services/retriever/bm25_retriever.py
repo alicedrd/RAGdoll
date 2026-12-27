@@ -13,7 +13,7 @@ from ragdologist.models.api.documents import AddDocsResponse
 from ragdologist.models.api.search import SearchResElement
 from ragdologist.models.registry.fts_record import create_records_fts_table, FTSTableName
 from ragdologist.services.retriever.base_retriever import BaseRetriever
-from ragdologist.types import DocumentType, JsonValue, JSON_VALUE_TYPES
+from ragdologist.types import DocumentType, JSON_VALUE_TYPES, JsonValue, JSON_VALUE_TYPES
 
 logger = logging.getLogger(__name__)
 
@@ -141,6 +141,7 @@ class BM25Retriever(BaseRetriever):
             self._fts_table.c.doc_id,
             self._fts_table.c.record_id,
             self._fts_table.c.raw_text,
+            self._fts_table.c.metadata_json,
             timestamp_col.label("timestamp"),
         ).where(timestamp_col.is_not(None))
         stmt = self._apply_filters(stmt, metadata_filters, start_time, end_time)
@@ -156,9 +157,22 @@ class BM25Retriever(BaseRetriever):
                 doc_type=self.doc_type,
                 record_id=row["record_id"],
                 timestamp=row["timestamp"],
+                metadata=self._parse_metadata(row["metadata_json"]),
             )
             for row in rows
         ]
+
+    @staticmethod
+    def _parse_metadata(raw_json: str | None) -> dict[str, JsonValue]:
+        if not raw_json:
+            return {}
+        try:
+            parsed = json.loads(raw_json)
+        except json.JSONDecodeError:
+            return {}
+        if not isinstance(parsed, dict):
+            return {}
+        return {k: v for k, v in parsed.items() if isinstance(v, JSON_VALUE_TYPES)}
         
         
     def _build_fts_query(self, query: str) -> str:
@@ -208,6 +222,7 @@ class BM25Retriever(BaseRetriever):
                     self._fts_table.c.doc_id,
                     self._fts_table.c.record_id,
                     self._fts_table.c.raw_text,
+                    self._fts_table.c.metadata_json,
                     timestamp_col.label("timestamp"),
                     score,
                 )
@@ -228,6 +243,7 @@ class BM25Retriever(BaseRetriever):
                 doc_type=self.doc_type,
                 record_id=row["record_id"],
                 timestamp=row["timestamp"],
+                metadata=self._parse_metadata(row["metadata_json"]),
             )
             for row in rows
         ]

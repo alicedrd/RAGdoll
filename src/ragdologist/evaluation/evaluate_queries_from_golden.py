@@ -40,6 +40,7 @@ from ragdologist.evaluation.models.diagnosis_eval_result import DiagnosisEvalRes
 from ragdologist.evaluation.models.golden_benchmark_record import GoldenBenchmarkRecord
 from ragdologist.evaluation.progress import make_progress
 from ragdologist.models.registry.fts_record import FTSTableName
+from ragdologist.services.context_builder import ContextBuilder
 from ragdologist.services.generator_llm import get_generator
 from ragdologist.services.generator_llm.retry_policy import global_retry_policy
 from ragdologist.services.rag import RagEngine
@@ -111,12 +112,12 @@ async def evaluate_golden_diagnoses(
                 )
 
             @global_retry_policy
-            async def _run_eval(case: GoldenBenchmarkRecord, output):
+            async def _run_eval(case: GoldenBenchmarkRecord, output, contexts: list[str]):
                 assert evaluator is not None
                 return await evaluator.evaluate_diagnosis(
                     question=case.question,
                     diagnosis=output.diagnosis,
-                    contexts=[r.extract for r in output.used_results],
+                    contexts=contexts,
                     expected_findings=case.expected_findings,
                     expected_affected_services=case.expected_affected_services,
                     expected_insufficient_evidence=case.expected_insufficient_evidence,
@@ -124,6 +125,10 @@ async def evaluate_golden_diagnoses(
                 )
 
             output = await _run_diagnosis(case)
+            formatted_contexts = [
+                ContextBuilder._format_search_result(idx, r)
+                for idx, r in enumerate(output.used_results)
+            ]
             logger.debug(f'[Golden eval] Diagnosis received : {output.diagnosis.model_dump(mode="json")}')
             used_record_ids = [r.record_id for r in output.used_results]
             evidence_recall = (
@@ -135,12 +140,12 @@ async def evaluate_golden_diagnoses(
                 else None
             )
             if evaluator is not None:
-                result = await _run_eval(case, output)
+                result = await _run_eval(case, output, formatted_contexts)
                 result = result.model_copy(update={"evidence_recall": evidence_recall})
             else:
                 det = DiagnosisRagasEvaluator.evaluate_deterministic(
                     diagnosis=output.diagnosis,
-                    contexts=[r.extract for r in output.used_results],
+                    contexts=formatted_contexts,
                     expected_affected_services=case.expected_affected_services,
                     expected_insufficient_evidence=case.expected_insufficient_evidence,
                     expected_confidence=None,
