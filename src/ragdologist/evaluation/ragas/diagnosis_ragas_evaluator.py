@@ -3,10 +3,15 @@ import logging
 import re
 from dataclasses import dataclass
 
-from ragas.metrics.collections import FactualCorrectness, Faithfulness
+from ragas.metrics.collections import Faithfulness
 
+from ragdologist.evaluation.finding_coverage import evaluate_finding_coverage
+from ragdologist.evaluation.models.diagnosis_eval_result import (
+    DiagnosisEvalResult,
+    FindingVerdict,
+)
 from ragdologist.models.api.diagnosis import DiagnosisConfidence, IncidentDiagnosis
-from ragdologist.evaluation.models.diagnosis_eval_result import DiagnosisEvalResult
+from ragdologist.services.generator_llm.base_generator import BaseGenerator
 
 logger = logging.getLogger(__name__)
 
@@ -48,19 +53,9 @@ def _flatten_factual_diagnosis(diagnosis: IncidentDiagnosis) -> str:
 
 
 class DiagnosisRagasEvaluator:
-    def __init__(self, eval_llm):
+    def __init__(self, eval_llm, finding_judge: BaseGenerator | None = None):
         self.faithfulness = Faithfulness(llm=eval_llm)
-        # ABOUT RECALL MODE:
-        # in our context (evaluating log diagnosis),
-        # the model often adds true informations that may not be necessarily present
-        # in golden dataset's ground truth,
-        # that's why using default f1 mode for factualcorrectness overly punishes
-        # the model for including too much details in its summary/observations.
-        # instead, in recall mode, 1.00 = everything from ground truth is in summary/observations.
-        # and since we already use Faitfulness to check everything in sum/obs is from the logs,
-        # i decided to use recall mode here.
-        # ABOUT HIGH ATOMICITY:
-        self.factual_correctness = FactualCorrectness(llm=eval_llm, mode="recall", atomicity="low")
+        self.finding_judge = finding_judge
 
     @staticmethod
     def evaluate_deterministic(
@@ -111,15 +106,16 @@ class DiagnosisRagasEvaluator:
         diagnosis: IncidentDiagnosis,
         contexts: list[str],
         ground_truth: str | None = None,
+        expected_findings: list[str] | None = None,
         expected_affected_services: list[str] | None = None,
         expected_insufficient_evidence: bool | None = None,
         expected_confidence: DiagnosisConfidence | None = None,
     ) -> DiagnosisEvalResult:
         """
         Evaluates an IncidentDiagnosis and returns a DiagnosisEvalResult.
-        FactualCorrectness is only evaluated if a ground turth is available.
+        FindingCoverage replaces Ragas FactualCorrectness and is skipped when
+        expected_insufficient_evidence is True (abstention is checked deterministically).
         """
-        
         logger.info(
             f"[DiagnosisRagasEvaluator] Evaluating diagnosis for query: {question}"
         )
@@ -134,7 +130,12 @@ class DiagnosisRagasEvaluator:
 
         factual_text = _flatten_factual_diagnosis(diagnosis)
         faith_score: float | None = None
-        factual_score: float | None = None
+        finding_coverage: float | None = None
+        finding_verdicts: list[FindingVerdict] | None = None
+
+        findings_list = expected_findings
+        if findings_list is None and ground_truth and ground_truth.strip():
+            findings_list = [line.strip() for line in ground_truth.splitlines() if line.strip()]
 
         if factual_text.strip():
             tasks = []
@@ -150,28 +151,38 @@ class DiagnosisRagasEvaluator:
                 )
                 task_names.append("faithfulness")
 
-            if ground_truth and ground_truth.strip():
+            # Skip factual coverage on insufficient_evidence queries: abstention
+            # is already scored deterministically via insufficient_evidence_match.
+            if (
+                self.finding_judge is not None
+                and findings_list
+                and expected_insufficient_evidence is not True
+            ):
                 tasks.append(
-                    self.factual_correctness.ascore(
-                        response=factual_text,
-                        reference=ground_truth,
+                    asyncio.to_thread(
+                        evaluate_finding_coverage,
+                        self.finding_judge,
+                        question=question,
+                        factual_diagnosis_text=factual_text,
+                        expected_findings=findings_list,
                     )
                 )
-                task_names.append("factual_correctness")
+                task_names.append("finding_coverage")
 
             if tasks:
                 results = await asyncio.gather(*tasks)
                 for name, res in zip(task_names, results):
                     if name == "faithfulness":
                         faith_score = res.value
-                    elif name == "factual_correctness":
-                        factual_score = res.value
+                    elif name == "finding_coverage":
+                        finding_coverage, finding_verdicts = res
 
         logger.info("[DiagnosisRagasEvaluator] Finished eval for diagnosis")
 
         return DiagnosisEvalResult(
             faithfulness=faith_score,
-            factual_correctness=factual_score,
+            finding_coverage=finding_coverage,
+            finding_verdicts=finding_verdicts,
             insufficient_evidence_match=det.insufficient_evidence_match,
             affected_services_precision=det.affected_services_precision,
             affected_services_recall=det.affected_services_recall,

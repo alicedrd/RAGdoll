@@ -69,7 +69,7 @@ async def lifespan(app: FastAPI):
             max_agent_loop_iterations=get_settings().agent_loop_max_iterations
         )
 
-        if get_settings().eval_llm:
+        if get_settings().ragas_llm:
             pass 
     except Exception as err:
         logger.exception('Error during app init : ')

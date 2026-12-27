@@ -1,6 +1,19 @@
 import math
+from enum import StrEnum
 
 from pydantic import BaseModel, Field, field_validator
+
+
+class FindingStatus(StrEnum):
+    COVERED = "covered"
+    PARTIAL = "partial"
+    MISSING = "missing"
+
+
+class FindingVerdict(BaseModel):
+    finding: str
+    status: FindingStatus
+    reason: str
 
 
 class DiagnosisEvalResult(BaseModel):
@@ -10,6 +23,10 @@ class DiagnosisEvalResult(BaseModel):
     faithfulness: float | None = None
     factual_correctness: float | None = None
 
+    # structured per-finding coverage judge
+    finding_coverage: float | None = None
+    finding_verdicts: list[FindingVerdict] | None = None
+
     # deterministic checks with respect to golden dataset (optional)
     evidence_recall: float | None = None
     insufficient_evidence_match: bool | None = None
@@ -18,6 +35,7 @@ class DiagnosisEvalResult(BaseModel):
 
     @field_validator(
         "faithfulness",
+        "finding_coverage",
         "evidence_recall",
         "affected_services_precision",
         "affected_services_recall",

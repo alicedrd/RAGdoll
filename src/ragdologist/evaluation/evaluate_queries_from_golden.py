@@ -68,7 +68,7 @@ class DiagnosisCaseResult:
 class AggregatedDiagnosisMetrics:
     count: int
     mean_faithfulness: float | None
-    mean_factual_correctness: float | None
+    mean_finding_coverage: float | None
     mean_evidence_recall: float | None
     mean_affected_services_precision: float | None
     mean_affected_services_recall: float | None
@@ -116,7 +116,7 @@ async def evaluate_golden_diagnoses(
                     question=case.question,
                     diagnosis=output.diagnosis,
                     contexts=[r.extract for r in output.used_results],
-                    ground_truth=reference_text,
+                    expected_findings=case.expected_findings,
                     expected_affected_services=case.expected_affected_services,
                     expected_insufficient_evidence=case.expected_insufficient_evidence,
                     expected_confidence=None,
@@ -184,7 +184,7 @@ def aggregate_diagnosis_results(
     return AggregatedDiagnosisMetrics(
         count=len(items),
         mean_faithfulness=mean_optional([r.faithfulness for r in items]),
-        mean_factual_correctness=mean_optional([r.factual_correctness for r in items]),
+        mean_finding_coverage=mean_optional([r.finding_coverage for r in items]),
         mean_evidence_recall=mean_optional([r.evidence_recall for r in items]),
         mean_affected_services_precision=mean_optional(
             [r.affected_services_precision for r in items]
@@ -206,7 +206,7 @@ def _format_diagnosis_row(label: str, metrics: AggregatedDiagnosisMetrics) -> st
     return (
         f"  {label:<18} (n={metrics.count:<2}) | "
         f"Faith={_fmt(metrics.mean_faithfulness)} | "
-        f"Fact={_fmt(metrics.mean_factual_correctness)} | "
+        f"Cov={_fmt(metrics.mean_finding_coverage)} | "
         f"EvRec={_fmt(metrics.mean_evidence_recall)} | "
     )
 
@@ -227,7 +227,7 @@ def print_diagnosis_summary(summary: DiagnosisEvaluationSummary) -> None:
         flag_str = f"  [!] {', '.join(flags)}" if flags else ""
         print(
             f"  {item.query_id:<8} | Faith={_fmt(res.faithfulness)} | "
-            f"Fact={_fmt(res.factual_correctness)} | "
+            f"Cov={_fmt(res.finding_coverage)} | "
             f"EvRec={_fmt(res.evidence_recall)}{flag_str}"
         )
 
@@ -266,9 +266,9 @@ async def run_golden_eval(
     max_queries: int | None = None,
 ) -> None:
     settings = get_settings()
-    if not skip_ragas and settings.eval_llm is None:
+    if not skip_ragas and settings.ragas_llm is None:
         raise MissingSettingsError(
-            "cannot run Ragas evaluation if evaluator LLM settings are missing"
+            "cannot run Ragas evaluation if ragas_llm settings are missing"
         )
 
     cases = load_golden_dataset(dataset_path, GoldenBenchmarkRecord)
@@ -305,9 +305,22 @@ async def run_golden_eval(
 
         evaluator: DiagnosisRagasEvaluator | None = None
         if not skip_ragas:
-            assert settings.eval_llm is not None
-            eval_llm = get_evaluator_llm(settings.eval_llm)
-            evaluator = DiagnosisRagasEvaluator(eval_llm=eval_llm)
+            assert settings.ragas_llm is not None
+            eval_llm = get_evaluator_llm(settings.ragas_llm)
+            if settings.manual_judge_llm is not None:
+                finding_judge = get_generator(settings.manual_judge_llm)
+                logger.info(
+                    "[Golden eval] FindingCoverage judge: manual_judge_llm (%s)",
+                    finding_judge.get_model_name(),
+                )
+            else:
+                finding_judge = generator
+                logger.warning(
+                    "[Golden eval] manual_judge_llm is unset; falling back to rag_llm (%s) "
+                    "for FindingCoverage judging.",
+                    finding_judge.get_model_name(),
+                )
+            evaluator = DiagnosisRagasEvaluator(eval_llm=eval_llm, finding_judge=finding_judge)
 
         results = await evaluate_golden_diagnoses(
             cases=cases,

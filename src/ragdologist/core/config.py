@@ -20,8 +20,9 @@ class RagSettings(BaseSettings):
     sql_db_url: str = Field(default = ...)
     
     # evaluation settings
-    eval_llm: LLMConfig | None = None
-    eval_embedding: EmbeddingConfig | None = None
+    ragas_llm: LLMConfig | None = None
+    ragas_embedding: EmbeddingConfig | None = None
+    manual_judge_llm: LLMConfig | None = None
     eval_golden_dataset_path: str = "./eval_data/golden_dataset.json"
     
     # pdf parsing settings

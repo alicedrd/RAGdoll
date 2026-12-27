@@ -1,8 +1,8 @@
 {
   "overall": {
     "count": 6,
-    "mean_faithfulness": 0.747,
-    "mean_factual_correctness": 0.217,
+    "mean_faithfulness": 0.842,
+    "mean_finding_coverage": 0.375,
     "mean_evidence_recall": 0.8,
     "mean_affected_services_precision": 0.667,
     "mean_affected_services_recall": 0.667,
@@ -11,8 +11,8 @@
   "by_tag": {
     "insufficient_evidence": {
       "count": 2,
-      "mean_faithfulness": 0.8,
-      "mean_factual_correctness": 0.0,
+      "mean_faithfulness": 0.9,
+      "mean_finding_coverage": null,
       "mean_evidence_recall": 1.0,
       "mean_affected_services_precision": 0.5,
       "mean_affected_services_recall": 0.5,
@@ -20,8 +20,8 @@
     },
     "lexical": {
       "count": 2,
-      "mean_faithfulness": 0.541,
-      "mean_factual_correctness": 0.25,
+      "mean_faithfulness": 0.625,
+      "mean_finding_coverage": 0.25,
       "mean_evidence_recall": 1.0,
       "mean_affected_services_precision": 1.0,
       "mean_affected_services_recall": 1.0,
@@ -29,8 +29,8 @@
     },
     "metadata_filtered": {
       "count": 3,
-      "mean_faithfulness": 0.628,
-      "mean_factual_correctness": 0.167,
+      "mean_faithfulness": 0.75,
+      "mean_finding_coverage": 0.167,
       "mean_evidence_recall": 0.667,
       "mean_affected_services_precision": 0.667,
       "mean_affected_services_recall": 0.667,
@@ -38,8 +38,8 @@
     },
     "multi_hop": {
       "count": 2,
-      "mean_faithfulness": 0.9,
-      "mean_factual_correctness": 0.4,
+      "mean_faithfulness": 1.0,
+      "mean_finding_coverage": 0.5,
       "mean_evidence_recall": 0.5,
       "mean_affected_services_precision": 0.5,
       "mean_affected_services_recall": 0.5,
@@ -48,7 +48,7 @@
     "semantic": {
       "count": 1,
       "mean_faithfulness": 1.0,
-      "mean_factual_correctness": 0.8,
+      "mean_finding_coverage": 1.0,
       "mean_evidence_recall": 1.0,
       "mean_affected_services_precision": 1.0,
       "mean_affected_services_recall": 1.0,
@@ -56,8 +56,8 @@
     },
     "temporal": {
       "count": 2,
-      "mean_faithfulness": 0.775,
-      "mean_factual_correctness": 0.25,
+      "mean_faithfulness": 0.875,
+      "mean_finding_coverage": 0.25,
       "mean_evidence_recall": 0.5,
       "mean_affected_services_precision": 0.5,
       "mean_affected_services_recall": 0.5,
@@ -100,58 +100,66 @@
         "expected_graph": null
       },
       "diagnosis": {
-        "summary": "The logs indicate multiple incidents of PostgreSQL connection pool saturation and exhaustion in orders-svc, but no explicit error code is mentioned in the log messages.",
+        "summary": "The evidence does not contain a specific error code for the PostgreSQL connection pool exhaustion event, only descriptive error messages.",
         "affected_services": [
           "orders-svc"
         ],
         "observations": [
-          "PostgreSQL connection pool was saturated during checkout transaction commit on 2026-12-11 (log 4).",
-          "Failed to acquire database connection from pool within 5000ms timeout on 2026-12-13 (log 6).",
-          "Checkout request failed after waiting for a free DB connection in pool on 2026-12-18 (log 7).",
-          "PostgreSQL connection pool was exhausted due to timeout while acquiring connection for checkout transaction on 2026-12-30 (log 13)."
+          "orders-svc experienced PostgreSQL connection pool exhaustion and saturation issues, such as pool exhaustion (9), saturation during transaction commit (10), and timeout waiting for a free DB connection (12, 17, 18)."
         ],
-        "suspected_causes": [
-          "Database connection pool exhaustion due to high load or long-running transactions during checkout."
-        ],
+        "suspected_causes": [],
         "confidence": "low",
         "insufficient_evidence": true,
         "evidences": [
+          "Service: orders-svc\nSeverity: ERROR\nMessage: Unhandled exception in PostgreSQL transaction management module: Psycopg2 OperationalError pool exhaustion",
           "Service: orders-svc\nSeverity: ERROR\nMessage: PostgreSQL connection pool saturated during checkout transaction commit, order_id=ord-8812",
-          "Service: orders-svc\nSeverity: ERROR\nMessage: Failed to acquire database connection from pool within 5000ms timeout",
           "Service: orders-svc\nSeverity: ERROR\nMessage: Checkout request failed after 3000ms waiting for free DB connection in pool (pool_size=20)",
-          "Service: orders-svc\nSeverity: ERROR\nMessage: PostgreSQL connection pool exhausted: timeout reached while acquiring connection from pool for checkout transaction"
+          "Service: orders-svc\nSeverity: ERROR\nMessage: PostgreSQL connection pool exhausted: timeout reached while acquiring connection from pool for checkout transaction",
+          "Service: orders-svc\nSeverity: ERROR\nMessage: Database connection acquisition timeout while attempting stock reservation for order #98214"
         ]
       },
       "used_record_ids": [
         "inc-scn-018-013",
+        "inc-scn-016-005",
         "bg-0757",
         "bg-0306",
+        "inc-scn-021-006",
+        "bg-0439",
+        "bg-0063",
+        "inc-scn-006-005",
+        "inc-scn-006-006",
         "inc-scn-024-005",
-        "inc-scn-024-013",
-        "inc-scn-004-002",
+        "bg-0538",
         "c1a9a66e-ba60-4e34-96cd-715760580a01_198",
         "c1a9a66e-ba60-4e34-96cd-715760580a01_233",
         "c1a9a66e-ba60-4e34-96cd-715760580a01_490",
         "c1a9a66e-ba60-4e34-96cd-715760580a01_493",
         "c1a9a66e-ba60-4e34-96cd-715760580a01_512",
-        "c1a9a66e-ba60-4e34-96cd-715760580a01_656",
         "inc-scn-001-002",
+        "inc-scn-009-004",
+        "inc-scn-009-009",
         "inc-scn-009-012"
       ],
       "used_extracts": [
         "Service: orders-svc\nSeverity: INFO\nMessage: PostgreSQL connection pool recovered, pending transactions resumed and locks released",
+        "Service: orders-svc\nSeverity: ERROR\nMessage: Incoming checkout request failed with 500 Internal Server Error due to worker crash loop",
         "Service: orders-svc\nSeverity: DEBUG\nMessage: Connection pool health check completed cleanly for orders-svc",
         "Service: orders-svc\nSeverity: DEBUG\nMessage: Connection pool health check completed cleanly for orders-svc",
+        "Service: orders-svc\nSeverity: ERROR\nMessage: Worker crash loop detected: process respawned 3 times within 10 seconds",
+        "Service: orders-svc\nSeverity: DEBUG\nMessage: Connection pool health check completed cleanly for orders-svc",
+        "Service: orders-svc\nSeverity: DEBUG\nMessage: Connection pool health check completed cleanly for orders-svc",
+        "Service: orders-svc\nSeverity: ERROR\nMessage: HTTP client timeout communicating with payment-gateway during checkout",
+        "Service: orders-svc\nSeverity: ERROR\nMessage: Unhandled exception in PostgreSQL transaction management module: Psycopg2 OperationalError pool exhaustion",
         "Service: orders-svc\nSeverity: ERROR\nMessage: PostgreSQL connection pool saturated during checkout transaction commit, order_id=ord-8812",
-        "Service: orders-svc\nSeverity: INFO\nMessage: PostgreSQL connection pool recovered, active thread workers resumed normal processing",
-        "Service: orders-svc\nSeverity: ERROR\nMessage: Failed to acquire database connection from pool within 5000ms timeout",
+        "Service: orders-svc\nSeverity: DEBUG\nMessage: Connection pool health check completed cleanly for orders-svc",
         "Service: orders-svc\nSeverity: ERROR\nMessage: Checkout request failed after 3000ms waiting for free DB connection in pool (pool_size=20)",
         "Service: orders-svc\nSeverity: INFO\nMessage: Connection established and authenticated to orders-svc pool",
         "Service: orders-svc\nSeverity: INFO\nMessage: Connection established and authenticated to orders-svc pool",
         "Service: orders-svc\nSeverity: INFO\nMessage: Connection established and authenticated to orders-svc pool",
         "Service: orders-svc\nSeverity: INFO\nMessage: Connection established and authenticated to orders-svc pool",
-        "Service: orders-svc\nSeverity: INFO\nMessage: Connection established and authenticated to orders-svc pool",
         "Service: orders-svc\nSeverity: ERROR\nMessage: PostgreSQL connection pool exhausted: timeout reached while acquiring connection from pool for checkout transaction",
+        "Service: orders-svc\nSeverity: ERROR\nMessage: Database connection acquisition timeout while attempting stock reservation for order #98214",
+        "Service: orders-svc\nSeverity: ERROR\nMessage: Cascading failure detected: 100% of thread pool blocked waiting for database release",
         "Service: orders-svc\nSeverity: INFO\nMessage: PostgreSQL connection pool successfully re-established and healthy connections verified"
       ],
       "agent_trace": [
@@ -162,13 +170,47 @@
         {
           "event": "llm_called",
           "model": "gemini-2.5-flash",
-          "duration": 0.7725373719877098
+          "duration": 3.142275509017054
         },
         {
           "event": "tool_called",
           "tool_name": "search_logs",
           "tool_args": {
-            "query": "orders-svc PostgreSQL connection pool exhausted",
+            "service": "orders-svc",
+            "query": "orders-svc PostgreSQL connection pool exhausted error code"
+          }
+        },
+        {
+          "event": "tool_completed",
+          "result": {
+            "name": "search_logs",
+            "success": true,
+            "error": null,
+            "count": 5,
+            "record_ids": [
+              "inc-scn-001-002",
+              "inc-scn-024-005",
+              "inc-scn-009-012",
+              "inc-scn-018-013",
+              "inc-scn-006-006"
+            ]
+          },
+          "duration": 0.43301441200310364
+        },
+        {
+          "event": "iteration_completed",
+          "iteration": 0
+        },
+        {
+          "event": "llm_called",
+          "model": "gemini-2.5-flash",
+          "duration": 0.4438086270238273
+        },
+        {
+          "event": "tool_called",
+          "tool_name": "search_logs",
+          "tool_args": {
+            "query": "orders-svc connection pool error code",
             "service": "orders-svc"
           }
         },
@@ -180,48 +222,14 @@
             "error": null,
             "count": 5,
             "record_ids": [
-              "inc-scn-001-002",
-              "inc-scn-009-012",
-              "inc-scn-018-013",
-              "inc-scn-024-005",
-              "inc-scn-024-013"
-            ]
-          },
-          "duration": 0.5801010720024351
-        },
-        {
-          "event": "iteration_completed",
-          "iteration": 0
-        },
-        {
-          "event": "llm_called",
-          "model": "gemini-2.5-flash",
-          "duration": 0.6642938760051038
-        },
-        {
-          "event": "tool_called",
-          "tool_name": "search_logs",
-          "tool_args": {
-            "service": "orders-svc",
-            "query": "connection pool error code"
-          }
-        },
-        {
-          "event": "tool_completed",
-          "result": {
-            "name": "search_logs",
-            "success": true,
-            "error": null,
-            "count": 5,
-            "record_ids": [
-              "inc-scn-001-002",
-              "inc-scn-004-002",
-              "inc-scn-024-005",
               "bg-0757",
-              "bg-0306"
+              "bg-0306",
+              "bg-0439",
+              "bg-0063",
+              "bg-0538"
             ]
           },
-          "duration": 0.37440851199789904
+          "duration": 0.36573406698880717
         },
         {
           "event": "iteration_completed",
@@ -230,13 +238,13 @@
         {
           "event": "llm_called",
           "model": "gemini-2.5-flash",
-          "duration": 0.46914256998570636
+          "duration": 3.868753019021824
         },
         {
           "event": "tool_called",
           "tool_name": "search_docs",
           "tool_args": {
-            "query": "orders-svc error code connection pool exhausted PostgreSQL"
+            "query": "orders-svc PostgreSQL connection pool exhausted error code"
           }
         },
         {
@@ -254,7 +262,7 @@
               "c1a9a66e-ba60-4e34-96cd-715760580a01_512"
             ]
           },
-          "duration": 0.17948010400868952
+          "duration": 0.3171099160099402
         },
         {
           "event": "iteration_completed",
@@ -263,31 +271,33 @@
         {
           "event": "llm_called",
           "model": "gemini-2.5-flash",
-          "duration": 0.509430191013962
+          "duration": 0.5837219519889913
         },
         {
           "event": "tool_called",
-          "tool_name": "search_docs",
+          "tool_name": "search_logs",
           "tool_args": {
-            "query": "error code orders-svc connection pool"
+            "severity": "ERROR",
+            "query": "code",
+            "service": "orders-svc"
           }
         },
         {
           "event": "tool_completed",
           "result": {
-            "name": "search_docs",
+            "name": "search_logs",
             "success": true,
             "error": null,
             "count": 5,
             "record_ids": [
-              "c1a9a66e-ba60-4e34-96cd-715760580a01_233",
-              "c1a9a66e-ba60-4e34-96cd-715760580a01_490",
-              "c1a9a66e-ba60-4e34-96cd-715760580a01_493",
-              "c1a9a66e-ba60-4e34-96cd-715760580a01_512",
-              "c1a9a66e-ba60-4e34-96cd-715760580a01_656"
+              "inc-scn-021-006",
+              "inc-scn-009-004",
+              "inc-scn-006-005",
+              "inc-scn-016-005",
+              "inc-scn-009-009"
             ]
           },
-          "duration": 0.5130062880052719
+          "duration": 0.21797795398742892
         },
         {
           "event": "iteration_completed",
@@ -296,13 +306,13 @@
         {
           "event": "llm_called",
           "model": "gemini-2.5-flash",
-          "duration": 1.099482262012316
+          "duration": 4.055194932006998
         },
         {
           "event": "tool_called",
           "tool_name": "search_docs",
           "tool_args": {
-            "query": "orders-svc error code"
+            "query": "error code pool exhaustion orders-svc"
           }
         },
         {
@@ -313,14 +323,14 @@
             "error": null,
             "count": 5,
             "record_ids": [
+              "c1a9a66e-ba60-4e34-96cd-715760580a01_198",
               "c1a9a66e-ba60-4e34-96cd-715760580a01_233",
               "c1a9a66e-ba60-4e34-96cd-715760580a01_490",
               "c1a9a66e-ba60-4e34-96cd-715760580a01_493",
-              "c1a9a66e-ba60-4e34-96cd-715760580a01_512",
-              "c1a9a66e-ba60-4e34-96cd-715760580a01_656"
+              "c1a9a66e-ba60-4e34-96cd-715760580a01_512"
             ]
           },
-          "duration": 0.7317892819992267
+          "duration": 0.2065275690110866
         },
         {
           "event": "iteration_completed",
@@ -329,16 +339,24 @@
         {
           "event": "llm_called",
           "model": "gemini-2.5-flash",
-          "tokens": 1687,
-          "duration": 1.0946187529771123
+          "tokens": 2271,
+          "duration": 0.9850565430242568
         },
         {
           "event": "agent_completed"
         }
       ],
       "result": {
-        "faithfulness": 0.333,
-        "factual_correctness": 0.0,
+        "faithfulness": 0.5,
+        "factual_correctness": null,
+        "finding_coverage": 0.0,
+        "finding_verdicts": [
+          {
+            "finding": "The PostgreSQL connection pool was exhausted with error code PSYCOPG2_POOL_TIMEOUT.",
+            "status": "missing",
+            "reason": "The diagnosis explicitly states that the evidence does not contain a specific error code for the PostgreSQL connection pool exhaustion."
+          }
+        ],
         "evidence_recall": 1.0,
         "insufficient_evidence_match": false,
         "affected_services_precision": 1.0,
@@ -389,23 +407,29 @@
         "expected_graph": null
       },
       "diagnosis": {
-        "summary": "The provided logs contain no evidence of a traffic surge, orders-svc service, or container process being killed by the OS. Only a routine JWKS cache refresh for catalog-svc is recorded.",
+        "summary": "The requested events between 02:25 and 02:30 UTC involving a traffic surge and container OOM kill are not present in the provided log extracts.",
         "affected_services": [],
         "observations": [
-          "A routine JWKS public key cache refresh completed with no changes for catalog-svc at 2026-12-27T02:05:32+00:00."
+          "Log entries indicate brief p95 latency bumps during cache refreshes and transient socket hiccups with successful retries on orders-svc."
         ],
         "suspected_causes": [],
         "confidence": "low",
         "insufficient_evidence": true,
-        "evidences": [
-          "Service: catalog-svc\nSeverity: INFO\nMessage: Routine JWKS public key cache refresh completed with no changes"
-        ]
+        "evidences": []
       },
       "used_record_ids": [
-        "bg-0449"
+        "bg-0432",
+        "bg-0642",
+        "bg-0459",
+        "bg-0477",
+        "bg-0122"
       ],
       "used_extracts": [
-        "Service: catalog-svc\nSeverity: INFO\nMessage: Routine JWKS public key cache refresh completed with no changes"
+        "Service: orders-svc\nSeverity: WARNING\nMessage: Brief p95 latency bump (101.0ms) observed on orders-svc during cache refresh; returned to baseline",
+        "Service: orders-svc\nSeverity: WARNING\nMessage: Brief p95 latency bump (141.9ms) observed on orders-svc during cache refresh; returned to baseline",
+        "Service: orders-svc\nSeverity: DEBUG\nMessage: Connection pool health check completed cleanly for orders-svc",
+        "Service: orders-svc\nSeverity: WARNING\nMessage: Transient socket hiccup calling downstream endpoint from orders-svc; retry #1 succeeded",
+        "Service: orders-svc\nSeverity: WARNING\nMessage: Transient socket hiccup calling downstream endpoint from orders-svc; retry #1 succeeded"
       ],
       "agent_trace": [
         {
@@ -415,17 +439,17 @@
         {
           "event": "llm_called",
           "model": "gemini-2.5-flash",
-          "duration": 1.0952100010181312
+          "duration": 0.851305438001873
         },
         {
           "event": "tool_called",
           "tool_name": "search_logs",
           "tool_args": {
             "query": "*",
-            "top_k": 20,
-            "end_time": "2026-12-27T02:30:00Z",
             "service": "orders-svc",
-            "start_time": "2026-12-27T02:25:00Z"
+            "start_time": "2026-12-27T02:25:00Z",
+            "end_time": "2026-12-27T02:30:00Z",
+            "severity": "ERROR"
           }
         },
         {
@@ -436,7 +460,7 @@
             "error": null,
             "count": 0
           },
-          "duration": 0.40095426299376413
+          "duration": 0.565688455972122
         },
         {
           "event": "iteration_completed",
@@ -445,109 +469,15 @@
         {
           "event": "llm_called",
           "model": "gemini-2.5-flash",
-          "duration": 1.012873536994448
-        },
-        {
-          "event": "tool_called",
-          "tool_name": "search_logs",
-          "tool_args": {
-            "service": "orders-svc",
-            "end_time": "2026-12-27T02:35:00Z",
-            "query": "*",
-            "top_k": 50,
-            "start_time": "2026-12-27T02:20:00Z"
-          }
-        },
-        {
-          "event": "tool_completed",
-          "result": {
-            "name": "search_logs",
-            "success": true,
-            "error": null,
-            "count": 0
-          },
-          "duration": 0.3717503839870915
-        },
-        {
-          "event": "iteration_completed",
-          "iteration": 1
-        },
-        {
-          "event": "llm_called",
-          "model": "gemini-2.5-flash",
-          "duration": 1.3460173420025967
-        },
-        {
-          "event": "tool_called",
-          "tool_name": "search_logs",
-          "tool_args": {
-            "start_time": "2026-12-27T02:00:00Z",
-            "end_time": "2026-12-27T03:00:00Z",
-            "top_k": 50,
-            "query": "*"
-          }
-        },
-        {
-          "event": "tool_completed",
-          "result": {
-            "name": "search_logs",
-            "success": true,
-            "error": null,
-            "count": 1,
-            "record_ids": [
-              "bg-0449"
-            ]
-          },
-          "duration": 0.3299820070096757
-        },
-        {
-          "event": "iteration_completed",
-          "iteration": 2
-        },
-        {
-          "event": "llm_called",
-          "model": "gemini-2.5-flash",
-          "duration": 0.7766082750167698
-        },
-        {
-          "event": "tool_called",
-          "tool_name": "search_logs",
-          "tool_args": {
-            "query": "orders",
-            "start_time": "2026-12-27T02:00:00Z",
-            "end_time": "2026-12-27T03:00:00Z",
-            "top_k": 50
-          }
-        },
-        {
-          "event": "tool_completed",
-          "result": {
-            "name": "search_logs",
-            "success": true,
-            "error": null,
-            "count": 1,
-            "record_ids": [
-              "bg-0449"
-            ]
-          },
-          "duration": 0.6014559920004103
-        },
-        {
-          "event": "iteration_completed",
-          "iteration": 3
-        },
-        {
-          "event": "llm_called",
-          "model": "gemini-2.5-flash",
-          "duration": 0.6547967249935027
+          "duration": 0.5845598489977419
         },
         {
           "event": "tool_called",
           "tool_name": "incident_timeline",
           "tool_args": {
-            "end_time": "2026-12-27T02:30:00Z",
+            "start_time": "2026-12-27T02:25:00Z",
             "service": "orders-svc",
-            "start_time": "2026-12-27T02:25:00Z"
+            "end_time": "2026-12-27T02:30:00Z"
           }
         },
         {
@@ -558,7 +488,98 @@
             "error": null,
             "count": 0
           },
-          "duration": 0.0034961209748871624
+          "duration": 0.006776927999453619
+        },
+        {
+          "event": "iteration_completed",
+          "iteration": 1
+        },
+        {
+          "event": "llm_called",
+          "model": "gemini-2.5-flash",
+          "duration": 2.5090578150120564
+        },
+        {
+          "event": "tool_called",
+          "tool_name": "search_logs",
+          "tool_args": {
+            "end_time": "2026-12-27T02:30:00Z",
+            "start_time": "2026-12-27T02:25:00Z",
+            "query": "*"
+          }
+        },
+        {
+          "event": "tool_completed",
+          "result": {
+            "name": "search_logs",
+            "success": true,
+            "error": null,
+            "count": 0
+          },
+          "duration": 0.4287940800131764
+        },
+        {
+          "event": "iteration_completed",
+          "iteration": 2
+        },
+        {
+          "event": "llm_called",
+          "model": "gemini-2.5-flash",
+          "duration": 2.498806756018894
+        },
+        {
+          "event": "tool_called",
+          "tool_name": "search_logs",
+          "tool_args": {
+            "query": "*",
+            "start_time": "2026-12-27T02:00:00Z",
+            "end_time": "2026-12-27T03:00:00Z",
+            "service": "orders-svc"
+          }
+        },
+        {
+          "event": "tool_completed",
+          "result": {
+            "name": "search_logs",
+            "success": true,
+            "error": null,
+            "count": 0
+          },
+          "duration": 0.20778877698467113
+        },
+        {
+          "event": "iteration_completed",
+          "iteration": 3
+        },
+        {
+          "event": "llm_called",
+          "model": "gemini-2.5-flash",
+          "duration": 0.42044001701287925
+        },
+        {
+          "event": "tool_called",
+          "tool_name": "search_logs",
+          "tool_args": {
+            "start_time": "2026-12-27T00:00:00Z",
+            "query": "orders-svc"
+          }
+        },
+        {
+          "event": "tool_completed",
+          "result": {
+            "name": "search_logs",
+            "success": true,
+            "error": null,
+            "count": 5,
+            "record_ids": [
+              "bg-0459",
+              "bg-0477",
+              "bg-0642",
+              "bg-0432",
+              "bg-0122"
+            ]
+          },
+          "duration": 0.215292385983048
         },
         {
           "event": "iteration_completed",
@@ -567,16 +588,44 @@
         {
           "event": "llm_called",
           "model": "gemini-2.5-flash",
-          "tokens": 456,
-          "duration": 0.970134834991768
+          "tokens": 870,
+          "duration": 4.202529450005386
         },
         {
           "event": "agent_completed"
         }
       ],
       "result": {
-        "faithfulness": 0.8,
-        "factual_correctness": 0.0,
+        "faithfulness": 1.0,
+        "factual_correctness": null,
+        "finding_coverage": 0.0,
+        "finding_verdicts": [
+          {
+            "finding": "At 02:25:12Z, a traffic surge increased incoming checkout requests by 350 percent.",
+            "status": "missing",
+            "reason": "The generated diagnosis explicitly states that traffic surge events are not present in the provided log extracts."
+          },
+          {
+            "finding": "At 02:26:40Z, the PostgreSQL connection pool was exhausted with timeout error PSYCOPG2_POOL_TIMEOUT.",
+            "status": "missing",
+            "reason": "The generated diagnosis makes no mention of PostgreSQL connection pool exhaustion or the specific error code."
+          },
+          {
+            "finding": "At 02:27:15Z, checkout requests failed with HTTP 500 Internal Server Error due to unhandled database connection failures.",
+            "status": "missing",
+            "reason": "The generated diagnosis lacks any information regarding HTTP 500 errors or database connection failures at this time."
+          },
+          {
+            "finding": "At 02:28:02Z, memory usage exceeded container limits reaching 98.4 percent due to blocking thread queue accumulation.",
+            "status": "missing",
+            "reason": "The generated diagnosis states that container memory limit events are not present in the logs."
+          },
+          {
+            "finding": "At 02:28:45Z, the container was terminated by the OS OOM killer with signal 9 and exit code 137.",
+            "status": "missing",
+            "reason": "The generated diagnosis notes that the container OOM kill is not present in the log extracts."
+          }
+        ],
         "evidence_recall": 0.0,
         "insufficient_evidence_match": false,
         "affected_services_precision": 0.0,
@@ -610,32 +659,17 @@
         "expected_graph": null
       },
       "diagnosis": {
-        "summary": "Investigation into the database connection timeout handling logic and thread queue accumulation in orders-svc.",
+        "summary": "The evidence is insufficient to determine the specific commit SHA that introduced the database connection timeout handling logic.",
         "affected_services": [
           "orders-svc"
         ],
         "observations": [
-          "orders-svc experienced various database connection pool saturations, lock timeouts, connection acquisition timeouts, and worker process crashes across multiple log events."
+          "The orders-svc experienced database connection pool saturation, connection timeouts, thread pool blocking, and memory usage exceeding container limits as documented across multiple logs."
         ],
         "suspected_causes": [],
         "confidence": "low",
         "insufficient_evidence": true,
-        "evidences": [
-          "Service: orders-svc\nSeverity: INFO\nMessage: PostgreSQL connection pool recovered, pending transactions resumed and locks released",
-          "Service: orders-svc\nSeverity: INFO\nMessage: Initiating checkout orchestration transaction for order_id ord_982341",
-          "Service: orders-svc\nSeverity: CRITICAL\nMessage: Worker process crash: unhandled exception deadlock correlation crash. Restarting pod.",
-          "Service: orders-svc\nSeverity: ERROR\nMessage: PostgreSQL connection pool saturated during checkout transaction commit, order_id=ord-8812",
-          "Service: orders-svc\nSeverity: WARNING\nMessage: Retrying database transaction for order reservation after lock timeout, retry_attempt=1",
-          "Service: orders-svc\nSeverity: ERROR\nMessage: Failed to acquire database connection from pool within 5000ms timeout",
-          "Service: orders-svc\nSeverity: INFO\nMessage: Successfully re-established database connection pool and resumed normal checkout processing",
-          "Service: orders-svc\nSeverity: WARNING\nMessage: Transient DB connection retry succeeded on attempt 1 in dev environment",
-          "Service: analytics-svc\nSeverity: INFO\nMessage: Maintenance job completed cleanly: routine vacuum",
-          "Service: recommendation-svc\nSeverity: INFO\nMessage: Maintenance job completed cleanly: log rotation",
-          "Service: orders-svc\nSeverity: ERROR\nMessage: Checkout request failed after 3000ms waiting for free DB connection in pool (pool_size=20)",
-          "Service: recommendation-svc\nSeverity: INFO\nMessage: Scheduled backup snapshot uploaded for recommendation-svc",
-          "Service: orders-svc\nSeverity: ERROR\nMessage: Database connection acquisition timeout while attempting stock reservation for order #98214",
-          "Service: orders-svc\nSeverity: ERROR\nMessage: Cascading failure detected: 100% of thread pool blocked waiting for database release"
-        ]
+        "evidences": []
       },
       "used_record_ids": [
         "inc-scn-018-013",
@@ -655,6 +689,7 @@
         "c1a9a66e-ba60-4e34-96cd-715760580a01_495",
         "c1a9a66e-ba60-4e34-96cd-715760580a01_500",
         "c1a9a66e-ba60-4e34-96cd-715760580a01_716",
+        "inc-scn-001-004",
         "inc-scn-009-004",
         "inc-scn-009-009"
       ],
@@ -676,6 +711,7 @@
         "Service: recommendation-svc\nSeverity: INFO\nMessage: Scheduled backup snapshot uploaded for recommendation-svc",
         "Service: recommendation-svc\nSeverity: INFO\nMessage: Scheduled backup snapshot uploaded for recommendation-svc",
         "Service: analytics-svc\nSeverity: INFO\nMessage: Maintenance job completed cleanly: routine vacuum",
+        "Service: orders-svc\nSeverity: ERROR\nMessage: Memory usage exceeded container limit during blocking thread queue accumulation: RSS reached 98.4 percent",
         "Service: orders-svc\nSeverity: ERROR\nMessage: Database connection acquisition timeout while attempting stock reservation for order #98214",
         "Service: orders-svc\nSeverity: ERROR\nMessage: Cascading failure detected: 100% of thread pool blocked waiting for database release"
       ],
@@ -687,14 +723,13 @@
         {
           "event": "llm_called",
           "model": "gemini-2.5-flash",
-          "duration": 0.7337483320152387
+          "duration": 1.7767697959789075
         },
         {
           "event": "tool_called",
           "tool_name": "search_logs",
           "tool_args": {
-            "query": "database connection timeout orders-svc thread queue",
-            "service": "orders-svc"
+            "query": "orders-svc database connection timeout thread queue accumulation commit"
           }
         },
         {
@@ -706,13 +741,13 @@
             "count": 5,
             "record_ids": [
               "inc-scn-004-002",
-              "inc-scn-009-004",
               "inc-scn-009-009",
-              "inc-scn-004-006",
-              "inc-scn-024-006"
+              "inc-scn-009-004",
+              "inc-scn-001-004",
+              "inc-scn-004-006"
             ]
           },
-          "duration": 0.3568048050219659
+          "duration": 0.2748569000104908
         },
         {
           "event": "iteration_completed",
@@ -721,13 +756,13 @@
         {
           "event": "llm_called",
           "model": "gemini-2.5-flash",
-          "duration": 1.5711887420038693
+          "duration": 0.38706525301677175
         },
         {
           "event": "tool_called",
           "tool_name": "search_docs",
           "tool_args": {
-            "query": "commit SHA database connection timeout orders-svc"
+            "query": "orders-svc commit database connection timeout thread queue"
           }
         },
         {
@@ -745,7 +780,7 @@
               "c1a9a66e-ba60-4e34-96cd-715760580a01_5"
             ]
           },
-          "duration": 0.2826196370006073
+          "duration": 0.2617141399823595
         },
         {
           "event": "iteration_completed",
@@ -754,13 +789,13 @@
         {
           "event": "llm_called",
           "model": "gemini-2.5-flash",
-          "duration": 0.727730023994809
+          "duration": 0.5853144930151757
         },
         {
           "event": "tool_called",
           "tool_name": "search_docs",
           "tool_args": {
-            "query": "orders-svc commit SHA database connection timeout"
+            "query": "commit SHA orders-svc database connection timeout"
           }
         },
         {
@@ -778,7 +813,7 @@
               "c1a9a66e-ba60-4e34-96cd-715760580a01_5"
             ]
           },
-          "duration": 0.5169774879759643
+          "duration": 0.40147141402121633
         },
         {
           "event": "iteration_completed",
@@ -787,7 +822,7 @@
         {
           "event": "llm_called",
           "model": "gemini-2.5-flash",
-          "duration": 0.6471559350029565
+          "duration": 0.4275267490011174
         },
         {
           "event": "tool_called",
@@ -812,7 +847,7 @@
               "inc-scn-006-002"
             ]
           },
-          "duration": 0.30413885100279003
+          "duration": 0.7071600829949602
         },
         {
           "event": "iteration_completed",
@@ -821,7 +856,7 @@
         {
           "event": "llm_called",
           "model": "gemini-2.5-flash",
-          "duration": 0.8554246629937552
+          "duration": 0.6343578049854841
         },
         {
           "event": "tool_called",
@@ -845,7 +880,7 @@
               "c1a9a66e-ba60-4e34-96cd-715760580a01_130"
             ]
           },
-          "duration": 0.2957099780032877
+          "duration": 0.20557622899650596
         },
         {
           "event": "iteration_completed",
@@ -854,16 +889,18 @@
         {
           "event": "llm_called",
           "model": "gemini-2.5-flash",
-          "tokens": 2193,
-          "duration": 1.0421241970034316
+          "tokens": 2287,
+          "duration": 1.5929590410087258
         },
         {
           "event": "agent_completed"
         }
       ],
       "result": {
-        "faithfulness": 0.6,
-        "factual_correctness": 0.0,
+        "faithfulness": 0.8,
+        "factual_correctness": null,
+        "finding_coverage": null,
+        "finding_verdicts": null,
         "evidence_recall": null,
         "insufficient_evidence_match": true,
         "affected_services_precision": 0.0,
@@ -905,22 +942,23 @@
         "expected_graph": null
       },
       "diagnosis": {
-        "summary": "The search-indexer service experienced parsing failures due to a schema mismatch in the delta event payload version v3.1.",
+        "summary": "Parsing failures in the search-indexer service on December 6, 2026, were caused by a validation schema mismatch payload version v3.1.",
         "affected_services": [
           "search-indexer"
         ],
         "observations": [
-          "The search-indexer logged a validation error due to a schema mismatch at field 'attributes.specs' when parsing delta event payload version v3.1.",
-          "Batch indexing failed for 142 records due to parse errors, triggering an automatic retry sequence and subsequent high retry frequency on the delta-sync-queue."
+          "The search-indexer service encountered a ValidationError schema mismatch at field 'attributes.specs' while parsing delta event payload version v3.1.",
+          "Batch indexing tasks failed for 142 records due to parse errors, resulting in automatic retries and high retry frequency on delta-sync-queue."
         ],
         "suspected_causes": [
-          "A schema mismatch in the delta event payload version v3.1 caused parsing failures and batch indexing errors in the search-indexer service."
+          "Incompatible payload schema version v3.1 being sent to the search-indexer service."
         ],
         "confidence": "high",
         "insufficient_evidence": false,
         "evidences": [
           "Service: search-indexer\nSeverity: ERROR\nMessage: Failed to parse delta event payload version v3.1: ValidationError schema mismatch at field 'attributes.specs'",
-          "Service: search-indexer\nSeverity: ERROR\nMessage: Batch indexing task failed for 142 records due to parse errors, initiating automatic retry sequence"
+          "Service: search-indexer\nSeverity: ERROR\nMessage: Batch indexing task failed for 142 records due to parse errors, initiating automatic retry sequence",
+          "Service: search-indexer\nSeverity: WARNING\nMessage: High retry frequency detected for queue delta-sync-queue, attempting fallback full-text queries against catalog-svc"
         ]
       },
       "used_record_ids": [
@@ -929,10 +967,15 @@
         "inc-scn-002-002",
         "inc-scn-002-003",
         "inc-scn-002-008",
+        "c1a9a66e-ba60-4e34-96cd-715760580a01_233",
         "c1a9a66e-ba60-4e34-96cd-715760580a01_238",
         "c1a9a66e-ba60-4e34-96cd-715760580a01_457",
         "c1a9a66e-ba60-4e34-96cd-715760580a01_478",
+        "c1a9a66e-ba60-4e34-96cd-715760580a01_490",
+        "c1a9a66e-ba60-4e34-96cd-715760580a01_493",
+        "c1a9a66e-ba60-4e34-96cd-715760580a01_512",
         "c1a9a66e-ba60-4e34-96cd-715760580a01_609",
+        "c1a9a66e-ba60-4e34-96cd-715760580a01_656",
         "c1a9a66e-ba60-4e34-96cd-715760580a01_715"
       ],
       "used_extracts": [
@@ -941,10 +984,15 @@
         "Service: search-indexer\nSeverity: ERROR\nMessage: Batch indexing task failed for 142 records due to parse errors, initiating automatic retry sequence",
         "Service: search-indexer\nSeverity: WARNING\nMessage: High retry frequency detected for queue delta-sync-queue, attempting fallback full-text queries against catalog-svc",
         "Service: search-indexer\nSeverity: INFO\nMessage: Manual operator intervention initiated: purging malformed queue backlog and applying schema hotfix v3.2",
+        "Service: orders-svc\nSeverity: INFO\nMessage: Connection established and authenticated to orders-svc pool",
         "Service: search-indexer\nSeverity: CRITICAL\nMessage: Startup aborted: missing required environment variable EMBEDDING_API_KEY",
         "Service: search-indexer\nSeverity: INFO\nMessage: POST /v1/search returned 201 OK",
         "Service: search-indexer\nSeverity: INFO\nMessage: POST /v1/search returned 201 OK",
+        "Service: orders-svc\nSeverity: INFO\nMessage: Connection established and authenticated to orders-svc pool",
+        "Service: orders-svc\nSeverity: INFO\nMessage: Connection established and authenticated to orders-svc pool",
+        "Service: orders-svc\nSeverity: INFO\nMessage: Connection established and authenticated to orders-svc pool",
         "Service: search-indexer\nSeverity: INFO\nMessage: GET /v1/search returned 200 OK",
+        "Service: orders-svc\nSeverity: INFO\nMessage: Connection established and authenticated to orders-svc pool",
         "Service: search-indexer\nSeverity: INFO\nMessage: GET /v1/search returned 200 OK"
       ],
       "agent_trace": [
@@ -955,16 +1003,16 @@
         {
           "event": "llm_called",
           "model": "gemini-2.5-flash",
-          "duration": 0.9350234860030469
+          "duration": 3.4425668410258368
         },
         {
           "event": "tool_called",
           "tool_name": "search_logs",
           "tool_args": {
+            "end_time": "2026-12-07T00:00:00Z",
             "start_time": "2026-12-06T00:00:00Z",
-            "query": "parsing failure error payload version",
             "service": "search-indexer",
-            "end_time": "2026-12-07T00:00:00Z"
+            "query": "parsing failure error code payload version"
           }
         },
         {
@@ -982,7 +1030,7 @@
               "inc-scn-002-003"
             ]
           },
-          "duration": 0.40193629398709163
+          "duration": 0.2539515099779237
         },
         {
           "event": "iteration_completed",
@@ -991,49 +1039,13 @@
         {
           "event": "llm_called",
           "model": "gemini-2.5-flash",
-          "duration": 0.5923456240270752
-        },
-        {
-          "event": "tool_called",
-          "tool_name": "search_logs",
-          "tool_args": {
-            "end_time": "2026-12-07T00:00:00Z",
-            "service": "search-indexer",
-            "start_time": "2026-12-06T00:00:00Z",
-            "query": "ValidationError"
-          }
-        },
-        {
-          "event": "tool_completed",
-          "result": {
-            "name": "search_logs",
-            "success": true,
-            "error": null,
-            "count": 5,
-            "record_ids": [
-              "inc-scn-002-001",
-              "inc-scn-002-002",
-              "bg-0413",
-              "inc-scn-002-003",
-              "inc-scn-002-008"
-            ]
-          },
-          "duration": 0.33276896498864517
-        },
-        {
-          "event": "iteration_completed",
-          "iteration": 1
-        },
-        {
-          "event": "llm_called",
-          "model": "gemini-2.5-flash",
-          "duration": 0.9392126220045611
+          "duration": 0.7554233399860095
         },
         {
           "event": "tool_called",
           "tool_name": "search_docs",
           "tool_args": {
-            "query": "search indexer parsing failure payload version v3.1 ValidationError"
+            "query": "search-indexer error code parsing failure payload version v3.1"
           }
         },
         {
@@ -1051,7 +1063,43 @@
               "c1a9a66e-ba60-4e34-96cd-715760580a01_238"
             ]
           },
-          "duration": 0.22429330201703124
+          "duration": 0.41087590099778026
+        },
+        {
+          "event": "iteration_completed",
+          "iteration": 1
+        },
+        {
+          "event": "llm_called",
+          "model": "gemini-2.5-flash",
+          "duration": 3.6186533739964943
+        },
+        {
+          "event": "tool_called",
+          "tool_name": "search_logs",
+          "tool_args": {
+            "service": "search-indexer",
+            "query": "ValidationError",
+            "end_time": "2026-12-07T00:00:00Z",
+            "start_time": "2026-12-06T00:00:00Z"
+          }
+        },
+        {
+          "event": "tool_completed",
+          "result": {
+            "name": "search_logs",
+            "success": true,
+            "error": null,
+            "count": 5,
+            "record_ids": [
+              "inc-scn-002-001",
+              "inc-scn-002-002",
+              "bg-0413",
+              "inc-scn-002-003",
+              "inc-scn-002-008"
+            ]
+          },
+          "duration": 0.19966220000060275
         },
         {
           "event": "iteration_completed",
@@ -1060,32 +1108,31 @@
         {
           "event": "llm_called",
           "model": "gemini-2.5-flash",
-          "duration": 0.8746567479975056
+          "duration": 2.6113955799955875
         },
         {
           "event": "tool_called",
-          "tool_name": "incident_timeline",
+          "tool_name": "search_docs",
           "tool_args": {
-            "start_time": "2026-12-06T01:30:00Z",
-            "service": "search-indexer",
-            "end_time": "2026-12-06T02:00:00Z"
+            "query": "inc-scn-002"
           }
         },
         {
           "event": "tool_completed",
           "result": {
-            "name": "incident_timeline",
+            "name": "search_docs",
             "success": true,
             "error": null,
-            "count": 4,
+            "count": 5,
             "record_ids": [
-              "inc-scn-002-001",
-              "inc-scn-002-002",
-              "inc-scn-002-003",
-              "inc-scn-002-008"
+              "c1a9a66e-ba60-4e34-96cd-715760580a01_233",
+              "c1a9a66e-ba60-4e34-96cd-715760580a01_490",
+              "c1a9a66e-ba60-4e34-96cd-715760580a01_493",
+              "c1a9a66e-ba60-4e34-96cd-715760580a01_512",
+              "c1a9a66e-ba60-4e34-96cd-715760580a01_656"
             ]
           },
-          "duration": 0.00656689700554125
+          "duration": 0.18694443700951524
         },
         {
           "event": "iteration_completed",
@@ -1094,13 +1141,13 @@
         {
           "event": "llm_called",
           "model": "gemini-2.5-flash",
-          "duration": 0.7537928289966658
+          "duration": 33.35520516100223
         },
         {
           "event": "llm_called",
           "model": "gemini-2.5-flash",
-          "tokens": 1347,
-          "duration": 1.1075689269928262
+          "tokens": 1812,
+          "duration": 4.379985498992028
         },
         {
           "event": "agent_completed"
@@ -1108,7 +1155,15 @@
       ],
       "result": {
         "faithfulness": 0.75,
-        "factual_correctness": 0.5,
+        "factual_correctness": null,
+        "finding_coverage": 0.5,
+        "finding_verdicts": [
+          {
+            "finding": "The initial parsing failures in the search-indexer service were caused by error code SCHEMA_MISMATCH and payload version v3.1.",
+            "status": "partial",
+            "reason": "The diagnosis identifies payload version v3.1 and a validation schema mismatch, but does not explicitly mention the exact error code 'SCHEMA_MISMATCH'."
+          }
+        ],
         "evidence_recall": 1.0,
         "insufficient_evidence_match": true,
         "affected_services_precision": 1.0,
@@ -1158,21 +1213,24 @@
         "expected_graph": null
       },
       "diagnosis": {
-        "summary": "Initial schema mismatch errors in search-indexer triggered automated retries and fallback full-text queries against catalog-svc. This heavy load exhausted catalog-svc's inventory-db connection pool and thread pool, leading to upstream timeouts and 504 Gateway Timeout errors at the api-gateway before manual intervention and a schema hotfix resolved the issue.",
+        "summary": "Initial indexing failures in search-indexer due to schema mismatch led to high retry frequency and fallback queries against catalog-svc, which in turn exhausted its thread pool and inventory-db connection pool, culminating in upstream gateway timeouts.",
         "affected_services": [
           "search-indexer",
           "catalog-svc",
           "api-gateway"
         ],
         "observations": [
-          "search-indexer encountered delta event parsing validation errors due to a schema mismatch at field 'attributes.specs'",
-          "search-indexer initiated automatic retries and later attempted fallback full-text queries against catalog-svc due to high retry frequency on the delta-sync-queue",
-          "catalog-svc worker utilization reached 95% due to heavy search fallback requests, followed by connection pool exhaustion for the inventory-db backend",
-          "api-gateway experienced upstream timeouts waiting for catalog-svc and recorded a high rate of 504 Gateway Timeout errors",
-          "manual operator intervention purged the malformed queue backlog and applied schema hotfix v3.2, after which service metrics normalized"
+          "search-indexer failed to parse delta event payload version v3.1 due to a schema mismatch at field 'attributes.specs' (6).",
+          "search-indexer initiated automatic retries after batch indexing failed for 142 records (7).",
+          "search-indexer experienced high retry frequency on queue delta-sync-queue and attempted fallback full-text queries against catalog-svc (8).",
+          "catalog-svc thread pool worker utilization reached 95% due to incoming heavy search fallback requests (9).",
+          "catalog-svc experienced connection pool exhaustion for the inventory-db backend while servicing catalog retrieval queries (10).",
+          "api-gateway hit upstream timeouts waiting for catalog-svc and recorded a high rate of 504 Gateway Timeouts (11, 12)."
         ],
         "suspected_causes": [
-          "A schema mismatch in delta event version v3.1 caused parsing failures in search-indexer, generating high retry and fallback load that overwhelmed catalog-svc and its database connection pool"
+          "A schema mismatch in delta event payload version v3.1 triggered parse errors and automatic retries in search-indexer (6, 7).",
+          "Fallback full-text queries generated by search-indexer overloaded catalog-svc's thread pool and exhausted the inventory-db connection pool (8, 9, 10).",
+          "Exhaustion of backend resources caused upstream timeouts at the api-gateway, resulting in 504 Gateway Timeout responses (11, 12)."
         ],
         "confidence": "high",
         "insufficient_evidence": false,
@@ -1190,6 +1248,11 @@
         ]
       },
       "used_record_ids": [
+        "inc-scn-018-005",
+        "inc-scn-018-009",
+        "bg-0795",
+        "inc-scn-021-010",
+        "bg-0413",
         "inc-scn-002-001",
         "inc-scn-002-002",
         "inc-scn-002-003",
@@ -1200,21 +1263,22 @@
         "inc-scn-002-008",
         "inc-scn-002-009",
         "inc-scn-002-010",
-        "inc-scn-007-005",
-        "inc-scn-004-002",
-        "c1a9a66e-ba60-4e34-96cd-715760580a01_118",
-        "c1a9a66e-ba60-4e34-96cd-715760580a01_131",
-        "c1a9a66e-ba60-4e34-96cd-715760580a01_184",
-        "c1a9a66e-ba60-4e34-96cd-715760580a01_302",
-        "c1a9a66e-ba60-4e34-96cd-715760580a01_332",
-        "inc-scn-014-006",
+        "bg-0049",
+        "inc-scn-022-008",
+        "inc-scn-006-009",
         "inc-scn-025-004",
         "inc-scn-025-005",
         "inc-scn-010-005",
+        "inc-scn-029-008",
         "inc-scn-001-002",
         "inc-scn-009-009"
       ],
       "used_extracts": [
+        "Service: auth-api\nSeverity: ERROR\nMessage: Persistent connection retry loop active. Connection pool exhausted awaiting inventory-db recovery",
+        "Service: api-gateway\nSeverity: WARNING\nMessage: Elevated rate of 504 Gateway Timeout responses detected across all client endpoints",
+        "Service: catalog-svc\nSeverity: DEBUG\nMessage: Connection pool health check completed cleanly for catalog-svc",
+        "Service: api-gateway\nSeverity: ERROR\nMessage: Sustained high 504 Gateway Timeouts detected across all checkout endpoints",
+        "Service: search-indexer\nSeverity: WARNING\nMessage: Deprecated query parameter received on /v1/health; handled cleanly via fallback default",
         "Service: search-indexer\nSeverity: ERROR\nMessage: Failed to parse delta event payload version v3.1: ValidationError schema mismatch at field 'attributes.specs'",
         "Service: search-indexer\nSeverity: ERROR\nMessage: Batch indexing task failed for 142 records due to parse errors, initiating automatic retry sequence",
         "Service: search-indexer\nSeverity: WARNING\nMessage: High retry frequency detected for queue delta-sync-queue, attempting fallback full-text queries against catalog-svc",
@@ -1225,17 +1289,13 @@
         "Service: search-indexer\nSeverity: INFO\nMessage: Manual operator intervention initiated: purging malformed queue backlog and applying schema hotfix v3.2",
         "Service: catalog-svc\nSeverity: INFO\nMessage: Thread pool utilization stabilized following reduction in downstream retry load",
         "Service: api-gateway\nSeverity: INFO\nMessage: Gateway error rate returned to normal thresholds, 504 responses cleared",
-        "Service: search-indexer\nSeverity: WARNING\nMessage: High request retry rate detected due to upstream connection resets and timeout errors from catalog-svc",
-        "Service: orders-svc\nSeverity: ERROR\nMessage: Failed to acquire database connection from pool within 5000ms timeout",
-        "Service: search-indexer\nSeverity: INFO\nMessage: Connection established and authenticated to search-indexer pool",
-        "Service: search-indexer\nSeverity: INFO\nMessage: Connection established and authenticated to search-indexer pool",
-        "Service: search-indexer\nSeverity: INFO\nMessage: Connection established and authenticated to search-indexer pool",
-        "Service: search-indexer\nSeverity: INFO\nMessage: Connection established and authenticated to search-indexer pool",
-        "Service: search-indexer\nSeverity: INFO\nMessage: Connection established and authenticated to search-indexer pool",
-        "Service: auth-api\nSeverity: ERROR\nMessage: Failed to acquire database connection from pool: timeout waiting for available slot",
+        "Service: catalog-svc\nSeverity: DEBUG\nMessage: Connection pool health check completed cleanly for catalog-svc",
+        "Service: api-gateway\nSeverity: INFO\nMessage: Upstream latency normalizes, HTTP 504 gateway timeout rate drops back to 0.0%",
+        "Service: orders-svc\nSeverity: CRITICAL\nMessage: Pod crash loop backoff active after repeated connection pool exhaustion crashes",
         "Service: search-indexer\nSeverity: INFO\nMessage: Received batch vector and full-text indexing payload from catalog-svc",
         "Service: search-indexer\nSeverity: DEBUG\nMessage: Successfully committed document updates to local full-text and vector search indexes",
         "Service: search-indexer\nSeverity: DEBUG\nMessage: Flushed vector index segments and full-text inverted index fragments to disk storage",
+        "Service: api-gateway\nSeverity: ERROR\nMessage: Upstream timeout connecting to downstream services; returning HTTP 504 Gateway Timeout",
         "Service: orders-svc\nSeverity: ERROR\nMessage: PostgreSQL connection pool exhausted: timeout reached while acquiring connection from pool for checkout transaction",
         "Service: orders-svc\nSeverity: ERROR\nMessage: Cascading failure detected: 100% of thread pool blocked waiting for database release"
       ],
@@ -1247,40 +1307,7 @@
         {
           "event": "llm_called",
           "model": "gemini-2.5-flash",
-          "duration": 1.8322955839976203
-        },
-        {
-          "event": "tool_called",
-          "tool_name": "search_logs",
-          "tool_args": {
-            "query": "indexing failure connection pool gateway timeout"
-          }
-        },
-        {
-          "event": "tool_completed",
-          "result": {
-            "name": "search_logs",
-            "success": true,
-            "error": null,
-            "count": 5,
-            "record_ids": [
-              "inc-scn-001-002",
-              "inc-scn-004-002",
-              "inc-scn-014-006",
-              "inc-scn-002-007",
-              "inc-scn-007-005"
-            ]
-          },
-          "duration": 0.3884529380011372
-        },
-        {
-          "event": "iteration_completed",
-          "iteration": 0
-        },
-        {
-          "event": "llm_called",
-          "model": "gemini-2.5-flash",
-          "duration": 0.5915413799812086
+          "duration": 0.46727005697903223
         },
         {
           "event": "tool_called",
@@ -1304,57 +1331,22 @@
               "inc-scn-025-005"
             ]
           },
-          "duration": 0.19896430999506265
+          "duration": 0.18655789000331424
         },
         {
           "event": "iteration_completed",
-          "iteration": 1
+          "iteration": 0
         },
         {
           "event": "llm_called",
           "model": "gemini-2.5-flash",
-          "duration": 2.1366964190092403
-        },
-        {
-          "event": "tool_called",
-          "tool_name": "search_docs",
-          "tool_args": {
-            "query": "indexing failure connection pool gateway timeout"
-          }
-        },
-        {
-          "event": "tool_completed",
-          "result": {
-            "name": "search_docs",
-            "success": true,
-            "error": null,
-            "count": 5,
-            "record_ids": [
-              "c1a9a66e-ba60-4e34-96cd-715760580a01_118",
-              "c1a9a66e-ba60-4e34-96cd-715760580a01_131",
-              "c1a9a66e-ba60-4e34-96cd-715760580a01_184",
-              "c1a9a66e-ba60-4e34-96cd-715760580a01_302",
-              "c1a9a66e-ba60-4e34-96cd-715760580a01_332"
-            ]
-          },
-          "duration": 0.3330105380155146
-        },
-        {
-          "event": "iteration_completed",
-          "iteration": 2
-        },
-        {
-          "event": "llm_called",
-          "model": "gemini-2.5-flash",
-          "duration": 1.199983931001043
+          "duration": 0.43794051397708245
         },
         {
           "event": "tool_called",
           "tool_name": "search_logs",
           "tool_args": {
-            "query": "search-indexer OR catalog-svc OR connection pool OR timeout",
-            "start_time": "2026-12-06T01:30:00Z",
-            "end_time": "2026-12-06T02:00:00Z"
+            "query": "connection pool exhaustion"
           }
         },
         {
@@ -1365,14 +1357,82 @@
             "error": null,
             "count": 5,
             "record_ids": [
-              "inc-scn-002-005",
-              "inc-scn-002-004",
-              "inc-scn-002-003",
-              "inc-scn-002-006",
-              "inc-scn-002-008"
+              "inc-scn-006-009",
+              "inc-scn-001-002",
+              "inc-scn-018-005",
+              "bg-0795",
+              "bg-0049"
             ]
           },
-          "duration": 0.3690117369988002
+          "duration": 0.18525561701972038
+        },
+        {
+          "event": "iteration_completed",
+          "iteration": 1
+        },
+        {
+          "event": "llm_called",
+          "model": "gemini-2.5-flash",
+          "duration": 0.9417006230214611
+        },
+        {
+          "event": "tool_called",
+          "tool_name": "search_logs",
+          "tool_args": {
+            "query": "gateway timeout"
+          }
+        },
+        {
+          "event": "tool_completed",
+          "result": {
+            "name": "search_logs",
+            "success": true,
+            "error": null,
+            "count": 5,
+            "record_ids": [
+              "inc-scn-029-008",
+              "inc-scn-018-009",
+              "inc-scn-002-007",
+              "inc-scn-021-010",
+              "inc-scn-022-008"
+            ]
+          },
+          "duration": 0.21639287399011664
+        },
+        {
+          "event": "iteration_completed",
+          "iteration": 2
+        },
+        {
+          "event": "llm_called",
+          "model": "gemini-2.5-flash",
+          "duration": 1.3688648719980847
+        },
+        {
+          "event": "tool_called",
+          "tool_name": "search_logs",
+          "tool_args": {
+            "start_time": "2026-12-06T00:00:00Z",
+            "query": "indexing",
+            "end_time": "2026-12-06T03:00:00Z"
+          }
+        },
+        {
+          "event": "tool_completed",
+          "result": {
+            "name": "search_logs",
+            "success": true,
+            "error": null,
+            "count": 5,
+            "record_ids": [
+              "inc-scn-002-002",
+              "inc-scn-002-008",
+              "inc-scn-002-003",
+              "bg-0413",
+              "inc-scn-002-001"
+            ]
+          },
+          "duration": 0.23450704102288
         },
         {
           "event": "iteration_completed",
@@ -1381,14 +1441,14 @@
         {
           "event": "llm_called",
           "model": "gemini-2.5-flash",
-          "duration": 1.5329520369996317
+          "duration": 1.6724775280163158
         },
         {
           "event": "tool_called",
           "tool_name": "incident_timeline",
           "tool_args": {
-            "end_time": "2026-12-06T02:05:00Z",
-            "start_time": "2026-12-06T01:30:00Z"
+            "start_time": "2026-12-06T01:30:00Z",
+            "end_time": "2026-12-06T02:10:00Z"
           }
         },
         {
@@ -1411,7 +1471,7 @@
               "inc-scn-002-010"
             ]
           },
-          "duration": 0.010429559013573453
+          "duration": 0.01011652301531285
         },
         {
           "event": "iteration_completed",
@@ -1420,8 +1480,8 @@
         {
           "event": "llm_called",
           "model": "gemini-2.5-flash",
-          "tokens": 2619,
-          "duration": 1.2655706760124303
+          "tokens": 2722,
+          "duration": 35.67634667200036
         },
         {
           "event": "agent_completed"
@@ -1429,7 +1489,30 @@
       ],
       "result": {
         "faithfulness": 1.0,
-        "factual_correctness": 0.8,
+        "factual_correctness": null,
+        "finding_coverage": 1.0,
+        "finding_verdicts": [
+          {
+            "finding": "search-indexer encountered payload schema mismatch errors for version v3.1, leading to batch indexing failures and automatic retries.",
+            "status": "covered",
+            "reason": "The diagnosis explicitly states that search-indexer failed to parse delta event payload version v3.1 due to a schema mismatch and initiated automatic retries."
+          },
+          {
+            "finding": "High retry frequency caused search-indexer to issue fallback full-text queries against catalog-svc.",
+            "status": "covered",
+            "reason": "The diagnosis notes that high retry frequency on the queue led to fallback full-text queries against catalog-svc."
+          },
+          {
+            "finding": "catalog-svc thread pool worker utilization reached 95% due to heavy fallback requests, leading to inventory-db backend connection pool exhaustion.",
+            "status": "covered",
+            "reason": "The diagnosis clearly details that catalog-svc thread pool utilization reached 95% due to these requests and subsequently exhausted its inventory-db connection pool."
+          },
+          {
+            "finding": "api-gateway experienced upstream timeouts and a high rate of 504 Gateway Timeout errors when waiting for responses from catalog-svc.",
+            "status": "covered",
+            "reason": "The diagnosis confirms that the api-gateway hit upstream timeouts waiting for catalog-svc and recorded a high rate of 504 Gateway Timeouts."
+          }
+        ],
         "evidence_recall": 1.0,
         "insufficient_evidence_match": true,
         "affected_services_precision": 1.0,
@@ -1467,12 +1550,12 @@
         "expected_graph": null
       },
       "diagnosis": {
-        "summary": "The logs contain an incident regarding a payload schema mismatch in the search-indexer service, but do not provide any information about Git commit SHAs.",
+        "summary": "The evidence is insufficient to determine the exact Git commit SHA that introduced the hotfix for the payload schema mismatch.",
         "affected_services": [
           "search-indexer"
         ],
         "observations": [
-          "The search-indexer service encountered a ValidationError schema mismatch at field 'attributes.specs' when parsing delta event payload version v3.1.",
+          "The search-indexer service experienced a schema mismatch validation error when parsing delta event payload version v3.1.",
           "Manual operator intervention was initiated to purge the malformed queue backlog and apply schema hotfix v3.2."
         ],
         "suspected_causes": [],
@@ -1484,56 +1567,50 @@
         ]
       },
       "used_record_ids": [
+        "inc-scn-016-002",
         "inc-scn-016-007",
-        "inc-scn-016-008",
         "inc-scn-021-011",
         "inc-scn-002-001",
         "inc-scn-002-008",
-        "bg-0664",
-        "inc-scn-005-003",
-        "c1a9a66e-ba60-4e34-96cd-715760580a01_118",
+        "bg-0022",
+        "bg-0216",
+        "bg-0020",
+        "c1a9a66e-ba60-4e34-96cd-715760580a01_107",
         "c1a9a66e-ba60-4e34-96cd-715760580a01_121",
-        "c1a9a66e-ba60-4e34-96cd-715760580a01_131",
-        "c1a9a66e-ba60-4e34-96cd-715760580a01_178",
-        "c1a9a66e-ba60-4e34-96cd-715760580a01_184",
-        "c1a9a66e-ba60-4e34-96cd-715760580a01_220",
+        "c1a9a66e-ba60-4e34-96cd-715760580a01_214",
+        "c1a9a66e-ba60-4e34-96cd-715760580a01_217",
+        "c1a9a66e-ba60-4e34-96cd-715760580a01_233",
         "c1a9a66e-ba60-4e34-96cd-715760580a01_236",
-        "c1a9a66e-ba60-4e34-96cd-715760580a01_277",
-        "bg-0320",
-        "c1a9a66e-ba60-4e34-96cd-715760580a01_328",
         "c1a9a66e-ba60-4e34-96cd-715760580a01_343",
-        "c1a9a66e-ba60-4e34-96cd-715760580a01_356",
-        "c1a9a66e-ba60-4e34-96cd-715760580a01_366",
         "c1a9a66e-ba60-4e34-96cd-715760580a01_397",
-        "c1a9a66e-ba60-4e34-96cd-715760580a01_510",
-        "c1a9a66e-ba60-4e34-96cd-715760580a01_565",
-        "bg-0132"
+        "c1a9a66e-ba60-4e34-96cd-715760580a01_490",
+        "c1a9a66e-ba60-4e34-96cd-715760580a01_493",
+        "c1a9a66e-ba60-4e34-96cd-715760580a01_512",
+        "c1a9a66e-ba60-4e34-96cd-715760580a01_636",
+        "c1a9a66e-ba60-4e34-96cd-715760580a01_656"
       ],
       "used_extracts": [
+        "Service: payment-gateway\nSeverity: INFO\nMessage: Processing charge confirmation for order ord_88291 with updated payload schema format v2.1",
         "Service: orders-svc\nSeverity: INFO\nMessage: Deploying hotfix v1.4.2 to gracefully handle missing deferred payload fields",
-        "Service: orders-svc\nSeverity: INFO\nMessage: Hotfix applied successfully; worker processes stabilized and checkout requests returning 200 OK",
         "Service: orders-svc\nSeverity: INFO\nMessage: Hotfix deployed (v1.4.2): added robust try-except wrapper around external payment timestamp parsing",
         "Service: search-indexer\nSeverity: ERROR\nMessage: Failed to parse delta event payload version v3.1: ValidationError schema mismatch at field 'attributes.specs'",
         "Service: search-indexer\nSeverity: INFO\nMessage: Manual operator intervention initiated: purging malformed queue backlog and applying schema hotfix v3.2",
-        "Service: search-indexer\nSeverity: INFO\nMessage: Scheduled backup snapshot uploaded and checksum verified for search-indexer",
-        "Service: search-indexer\nSeverity: INFO\nMessage: Polling catalog-svc endpoint for full-text and vector field updates.",
-        "Service: search-indexer\nSeverity: INFO\nMessage: Connection established and authenticated to search-indexer pool",
+        "Service: inventory-db\nSeverity: INFO\nMessage: Routine autovacuum completed on non-critical tables in inventory-db",
+        "Service: inventory-db\nSeverity: INFO\nMessage: Routine autovacuum completed on non-critical tables in inventory-db",
+        "Service: inventory-db\nSeverity: INFO\nMessage: Routine autovacuum completed on non-critical tables in inventory-db",
+        "Service: catalog-svc\nSeverity: INFO\nMessage: Scheduled backup snapshot uploaded for catalog-svc",
         "Service: catalog-svc\nSeverity: INFO\nMessage: Healthcheck successful for catalog-svc (upstream OK)",
-        "Service: search-indexer\nSeverity: INFO\nMessage: Connection established and authenticated to search-indexer pool",
-        "Service: inventory-db\nSeverity: INFO\nMessage: Configuration reload completed without errors",
-        "Service: search-indexer\nSeverity: INFO\nMessage: Connection established and authenticated to search-indexer pool",
-        "Service: recommendation-svc\nSeverity: INFO\nMessage: Configuration reload completed without errors",
-        "Service: catalog-svc\nSeverity: INFO\nMessage: Healthcheck successful for catalog-svc (upstream OK)",
-        "Service: search-indexer\nSeverity: INFO\nMessage: Configuration reload completed without errors",
-        "Service: search-indexer\nSeverity: INFO\nMessage: Scheduled backup snapshot uploaded and checksum verified for search-indexer",
-        "Service: inventory-db\nSeverity: INFO\nMessage: Configuration reload completed without errors",
-        "Service: catalog-svc\nSeverity: INFO\nMessage: Healthcheck successful for catalog-svc (upstream OK)",
+        "Service: catalog-svc\nSeverity: INFO\nMessage: Scheduled backup snapshot uploaded for catalog-svc",
+        "Service: orders-svc\nSeverity: WARNING\nMessage: Aborted concurrent transaction for sku-8821; automatic retry succeeded on attempt 2",
+        "Service: orders-svc\nSeverity: INFO\nMessage: Connection established and authenticated to orders-svc pool",
         "Service: catalog-svc\nSeverity: INFO\nMessage: Healthcheck successful for catalog-svc (upstream OK)",
         "Service: catalog-svc\nSeverity: INFO\nMessage: Healthcheck successful for catalog-svc (upstream OK)",
         "Service: catalog-svc\nSeverity: WARNING\nMessage: Readiness probe failed on /readyz: index warm-up incomplete during rolling deployment v2.14.0",
-        "Service: search-indexer\nSeverity: INFO\nMessage: Configuration reload completed without errors",
-        "Service: inventory-db\nSeverity: INFO\nMessage: Configuration reload completed without errors",
-        "Service: search-indexer\nSeverity: INFO\nMessage: Scheduled backup snapshot uploaded and checksum verified for search-indexer"
+        "Service: orders-svc\nSeverity: INFO\nMessage: Connection established and authenticated to orders-svc pool",
+        "Service: orders-svc\nSeverity: INFO\nMessage: Connection established and authenticated to orders-svc pool",
+        "Service: orders-svc\nSeverity: INFO\nMessage: Connection established and authenticated to orders-svc pool",
+        "Service: auth-api\nSeverity: ERROR\nMessage: Elevated MFA TOTP rejection rate (28% failures) on auth-node-03",
+        "Service: orders-svc\nSeverity: INFO\nMessage: Connection established and authenticated to orders-svc pool"
       ],
       "agent_trace": [
         {
@@ -1543,13 +1620,13 @@
         {
           "event": "llm_called",
           "model": "gemini-2.5-flash",
-          "duration": 1.2089894719829317
+          "duration": 0.7413678760058247
         },
         {
           "event": "tool_called",
           "tool_name": "search_logs",
           "tool_args": {
-            "query": "hotfix payload schema mismatch"
+            "query": "payload schema mismatch hotfix git commit"
           }
         },
         {
@@ -1561,13 +1638,13 @@
             "count": 5,
             "record_ids": [
               "inc-scn-016-007",
-              "inc-scn-021-011",
-              "inc-scn-016-008",
               "inc-scn-002-001",
-              "inc-scn-002-008"
+              "inc-scn-002-008",
+              "inc-scn-021-011",
+              "inc-scn-016-002"
             ]
           },
-          "duration": 0.3654024770075921
+          "duration": 0.20494474298902787
         },
         {
           "event": "iteration_completed",
@@ -1576,13 +1653,13 @@
         {
           "event": "llm_called",
           "model": "gemini-2.5-flash",
-          "duration": 1.2393565539969131
+          "duration": 3.485387083987007
         },
         {
           "event": "tool_called",
           "tool_name": "search_docs",
           "tool_args": {
-            "query": "payload schema mismatch Git commit SHA hotfix"
+            "query": "payload schema mismatch hotfix git commit"
           }
         },
         {
@@ -1593,14 +1670,14 @@
             "error": null,
             "count": 5,
             "record_ids": [
+              "c1a9a66e-ba60-4e34-96cd-715760580a01_636",
+              "c1a9a66e-ba60-4e34-96cd-715760580a01_397",
               "c1a9a66e-ba60-4e34-96cd-715760580a01_121",
               "c1a9a66e-ba60-4e34-96cd-715760580a01_236",
-              "c1a9a66e-ba60-4e34-96cd-715760580a01_343",
-              "c1a9a66e-ba60-4e34-96cd-715760580a01_356",
-              "c1a9a66e-ba60-4e34-96cd-715760580a01_366"
+              "c1a9a66e-ba60-4e34-96cd-715760580a01_343"
             ]
           },
-          "duration": 0.18495966400951147
+          "duration": 0.22966352000366896
         },
         {
           "event": "iteration_completed",
@@ -1609,48 +1686,15 @@
         {
           "event": "llm_called",
           "model": "gemini-2.5-flash",
-          "duration": 1.6456367950013373
-        },
-        {
-          "event": "tool_called",
-          "tool_name": "search_docs",
-          "tool_args": {
-            "query": "search-indexer schema hotfix v3.2"
-          }
-        },
-        {
-          "event": "tool_completed",
-          "result": {
-            "name": "search_docs",
-            "success": true,
-            "error": null,
-            "count": 5,
-            "record_ids": [
-              "c1a9a66e-ba60-4e34-96cd-715760580a01_277",
-              "c1a9a66e-ba60-4e34-96cd-715760580a01_510",
-              "c1a9a66e-ba60-4e34-96cd-715760580a01_118",
-              "c1a9a66e-ba60-4e34-96cd-715760580a01_131",
-              "c1a9a66e-ba60-4e34-96cd-715760580a01_184"
-            ]
-          },
-          "duration": 0.20292083697859198
-        },
-        {
-          "event": "iteration_completed",
-          "iteration": 2
-        },
-        {
-          "event": "llm_called",
-          "model": "gemini-2.5-flash",
-          "duration": 1.1556381469999906
+          "duration": 0.7281720780010801
         },
         {
           "event": "tool_called",
           "tool_name": "search_logs",
           "tool_args": {
-            "start_time": "2026-12-06T00:00:00Z",
-            "service": "search-indexer",
-            "query": "commit SHA OR commit OR hotfix"
+            "query": "schema hotfix v3.2",
+            "end_time": "2026-12-07T00:00:00+00:00",
+            "start_time": "2026-12-06T00:00:00+00:00"
           }
         },
         {
@@ -1662,28 +1706,28 @@
             "count": 5,
             "record_ids": [
               "inc-scn-002-008",
-              "inc-scn-005-003",
-              "bg-0664",
-              "bg-0320",
-              "bg-0132"
+              "inc-scn-002-001",
+              "bg-0022",
+              "bg-0216",
+              "bg-0020"
             ]
           },
-          "duration": 0.3488956929941196
+          "duration": 0.24564089701743796
         },
         {
           "event": "iteration_completed",
-          "iteration": 3
+          "iteration": 2
         },
         {
           "event": "llm_called",
           "model": "gemini-2.5-flash",
-          "duration": 2.3731084789906163
+          "duration": 3.0485065460088663
         },
         {
           "event": "tool_called",
           "tool_name": "search_docs",
           "tool_args": {
-            "query": "schema mismatch hotfix"
+            "query": "schema hotfix v3.2 git commit"
           }
         },
         {
@@ -1694,14 +1738,47 @@
             "error": null,
             "count": 5,
             "record_ids": [
-              "c1a9a66e-ba60-4e34-96cd-715760580a01_178",
-              "c1a9a66e-ba60-4e34-96cd-715760580a01_328",
-              "c1a9a66e-ba60-4e34-96cd-715760580a01_565",
               "c1a9a66e-ba60-4e34-96cd-715760580a01_397",
-              "c1a9a66e-ba60-4e34-96cd-715760580a01_220"
+              "c1a9a66e-ba60-4e34-96cd-715760580a01_217",
+              "c1a9a66e-ba60-4e34-96cd-715760580a01_636",
+              "c1a9a66e-ba60-4e34-96cd-715760580a01_107",
+              "c1a9a66e-ba60-4e34-96cd-715760580a01_214"
             ]
           },
-          "duration": 0.1818417760077864
+          "duration": 0.21133057700353675
+        },
+        {
+          "event": "iteration_completed",
+          "iteration": 3
+        },
+        {
+          "event": "llm_called",
+          "model": "gemini-2.5-flash",
+          "duration": 1.2225674559886102
+        },
+        {
+          "event": "tool_called",
+          "tool_name": "search_docs",
+          "tool_args": {
+            "query": "inc-scn-002"
+          }
+        },
+        {
+          "event": "tool_completed",
+          "result": {
+            "name": "search_docs",
+            "success": true,
+            "error": null,
+            "count": 5,
+            "record_ids": [
+              "c1a9a66e-ba60-4e34-96cd-715760580a01_233",
+              "c1a9a66e-ba60-4e34-96cd-715760580a01_490",
+              "c1a9a66e-ba60-4e34-96cd-715760580a01_493",
+              "c1a9a66e-ba60-4e34-96cd-715760580a01_512",
+              "c1a9a66e-ba60-4e34-96cd-715760580a01_656"
+            ]
+          },
+          "duration": 0.20446561198332347
         },
         {
           "event": "iteration_completed",
@@ -1710,8 +1787,8 @@
         {
           "event": "llm_called",
           "model": "gemini-2.5-flash",
-          "tokens": 2645,
-          "duration": 0.9166847509914078
+          "tokens": 2400,
+          "duration": 0.7857257690047845
         },
         {
           "event": "agent_completed"
@@ -1719,7 +1796,9 @@
       ],
       "result": {
         "faithfulness": 1.0,
-        "factual_correctness": 0.0,
+        "factual_correctness": null,
+        "finding_coverage": null,
+        "finding_verdicts": null,
         "evidence_recall": 1.0,
         "insufficient_evidence_match": true,
         "affected_services_precision": 1.0,

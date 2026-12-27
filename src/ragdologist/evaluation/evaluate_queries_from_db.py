@@ -23,17 +23,17 @@ def _build_evaluators() -> tuple[TextRagasEvaluator, DiagnosisRagasEvaluator]:
     
     settings = get_settings()
 
-    if settings.eval_llm is None:
+    if settings.ragas_llm is None:
         raise MissingSettingsError(
             "cannot run Ragas evaluation if evaluator LLM settings are missing"
         )
-    if settings.eval_embedding is None:
+    if settings.ragas_embedding is None:
         raise MissingSettingsError(
             "cannot run Ragas evaluation if evaluator embedding model settings are missing"
         )
 
-    eval_llm = get_evaluator_llm(settings.eval_llm)
-    eval_embeddings = get_evaluator_embedding(settings.eval_embedding)
+    eval_llm = get_evaluator_llm(settings.ragas_llm)
+    eval_embeddings = get_evaluator_embedding(settings.ragas_embedding)
 
     return (
         TextRagasEvaluator(eval_llm=eval_llm, eval_embeddings=eval_embeddings),
