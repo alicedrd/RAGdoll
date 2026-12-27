@@ -244,3 +244,4 @@ def test_cli_eval_commands_help():
     assert "--release" in res_diag.output
     assert "--split" in res_diag.output
     assert "--use-agent" in res_diag.output
+    assert "--skip-ragas" in res_diag.output

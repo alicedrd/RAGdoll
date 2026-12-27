@@ -1,60 +1,67 @@
 {
   "overall": {
     "count": 42,
-    "mean_faithfulness": 0.689,
-    "mean_factual_correctness": 0.432,
-    "mean_affected_services_precision": 0.75,
-    "mean_affected_services_recall": 0.71,
-    "insufficient_evidence_match_rate": 0.738
+    "mean_faithfulness": 0.666,
+    "mean_factual_correctness": 0.353,
+    "mean_evidence_recall": 0.776,
+    "mean_affected_services_precision": 0.702,
+    "mean_affected_services_recall": 0.683,
+    "insufficient_evidence_match_rate": 0.69
   },
   "by_tag": {
     "insufficient_evidence": {
       "count": 12,
-      "mean_faithfulness": 0.751,
-      "mean_factual_correctness": 0.458,
-      "mean_affected_services_precision": 0.583,
+      "mean_faithfulness": 0.796,
+      "mean_factual_correctness": 0.333,
+      "mean_evidence_recall": 0.9,
+      "mean_affected_services_precision": 0.542,
       "mean_affected_services_recall": 0.583,
       "insufficient_evidence_match_rate": 1.0
     },
     "lexical": {
       "count": 17,
-      "mean_faithfulness": 0.751,
-      "mean_factual_correctness": 0.495,
-      "mean_affected_services_precision": 0.824,
-      "mean_affected_services_recall": 0.775,
-      "insufficient_evidence_match_rate": 0.588
+      "mean_faithfulness": 0.768,
+      "mean_factual_correctness": 0.401,
+      "mean_evidence_recall": 0.877,
+      "mean_affected_services_precision": 0.706,
+      "mean_affected_services_recall": 0.686,
+      "insufficient_evidence_match_rate": 0.471
     },
     "metadata_filtered": {
       "count": 22,
-      "mean_faithfulness": 0.695,
-      "mean_factual_correctness": 0.471,
-      "mean_affected_services_precision": 0.788,
-      "mean_affected_services_recall": 0.78,
-      "insufficient_evidence_match_rate": 0.682
+      "mean_faithfulness": 0.7,
+      "mean_factual_correctness": 0.382,
+      "mean_evidence_recall": 0.86,
+      "mean_affected_services_precision": 0.697,
+      "mean_affected_services_recall": 0.712,
+      "insufficient_evidence_match_rate": 0.636
     },
     "multi_hop": {
       "count": 12,
-      "mean_faithfulness": 0.682,
-      "mean_factual_correctness": 0.345,
+      "mean_faithfulness": 0.392,
+      "mean_factual_correctness": 0.272,
+      "mean_evidence_recall": 0.501,
       "mean_affected_services_precision": 0.778,
-      "mean_affected_services_recall": 0.57,
+      "mean_affected_services_recall": 0.597,
       "insufficient_evidence_match_rate": 0.667
     },
     "semantic": {
       "count": 19,
-      "mean_faithfulness": 0.702,
-      "mean_factual_correctness": 0.439,
-      "mean_affected_services_precision": 0.781,
-      "mean_affected_services_recall": 0.719,
-      "insufficient_evidence_match_rate": 0.789
+      "mean_faithfulness": 0.618,
+      "mean_factual_correctness": 0.338,
+      "mean_evidence_recall": 0.66,
+      "mean_affected_services_precision": 0.702,
+      "mean_affected_services_recall": 0.658,
+      "insufficient_evidence_match_rate": 0.632
     },
     "temporal": {
       "count": 15,
-      "mean_faithfulness": 0.628,
-      "mean_factual_correctness": 0.391,
-      "mean_affected_services_precision": 0.789,
-      "mean_affected_services_recall": 0.833,
-      "insufficient_evidence_match_rate": 0.667
+      "mean_faithfulness": 0.58,
+      "mean_factual_correctness": 0.371,
+      "mean_evidence_recall": 0.766,
+      "mean_affected_services_precision": 0.822,
+      "mean_affected_services_recall": 0.856,
+      "insufficient_evidence_match_rate": 0.733
     }
   },
   "cases": [
@@ -92,6 +99,13 @@
         "expected_insufficient_evidence": false,
         "expected_graph": null
       },
+      "used_record_ids": [
+        "bg-0306",
+        "bg-0063",
+        "bg-0538",
+        "inc-scn-004-002",
+        "inc-scn-001-002"
+      ],
       "used_extracts": [
         "Service: orders-svc\nSeverity: DEBUG\nMessage: Connection pool health check completed cleanly for orders-svc",
         "Service: orders-svc\nSeverity: DEBUG\nMessage: Connection pool health check completed cleanly for orders-svc",
@@ -102,6 +116,7 @@
       "result": {
         "faithfulness": 0.8,
         "factual_correctness": 0.0,
+        "evidence_recall": 1.0,
         "insufficient_evidence_match": false,
         "affected_services_precision": 1.0,
         "affected_services_recall": 1.0
@@ -150,6 +165,13 @@
         "expected_insufficient_evidence": false,
         "expected_graph": null
       },
+      "used_record_ids": [
+        "inc-scn-001-001",
+        "inc-scn-001-002",
+        "inc-scn-001-003",
+        "inc-scn-001-004",
+        "inc-scn-001-005"
+      ],
       "used_extracts": [
         "Service: orders-svc\nSeverity: WARNING\nMessage: Traffic surge detected: incoming checkout requests increased by 350 percent over baseline",
         "Service: orders-svc\nSeverity: ERROR\nMessage: PostgreSQL connection pool exhausted: timeout reached while acquiring connection from pool for checkout transaction",
@@ -158,8 +180,9 @@
         "Service: orders-svc\nSeverity: CRITICAL\nMessage: Container terminated by OS OOM killer (signal 9: Killed), process PID 12450 died unexpectedly"
       ],
       "result": {
-        "faithfulness": 0.6,
-        "factual_correctness": 0.55,
+        "faithfulness": 0.167,
+        "factual_correctness": 0.5,
+        "evidence_recall": 1.0,
         "insufficient_evidence_match": true,
         "affected_services_precision": 1.0,
         "affected_services_recall": 1.0
@@ -191,6 +214,13 @@
         "expected_insufficient_evidence": true,
         "expected_graph": null
       },
+      "used_record_ids": [
+        "inc-scn-012-011",
+        "inc-scn-024-013",
+        "inc-scn-004-002",
+        "inc-scn-009-004",
+        "inc-scn-009-009"
+      ],
       "used_extracts": [
         "Service: recommendation-svc\nSeverity: INFO\nMessage: Thread pool queue depth returning to normal levels as database lock contention clears",
         "Service: orders-svc\nSeverity: INFO\nMessage: PostgreSQL connection pool recovered, active thread workers resumed normal processing",
@@ -199,8 +229,9 @@
         "Service: orders-svc\nSeverity: ERROR\nMessage: Cascading failure detected: 100% of thread pool blocked waiting for database release"
       ],
       "result": {
-        "faithfulness": 0.4,
+        "faithfulness": 0.25,
         "factual_correctness": 0.0,
+        "evidence_recall": null,
         "insufficient_evidence_match": true,
         "affected_services_precision": 0.0,
         "affected_services_recall": 0.0
@@ -240,6 +271,13 @@
         "expected_insufficient_evidence": false,
         "expected_graph": null
       },
+      "used_record_ids": [
+        "bg-0413",
+        "inc-scn-002-001",
+        "inc-scn-002-002",
+        "inc-scn-002-003",
+        "inc-scn-002-008"
+      ],
       "used_extracts": [
         "Service: search-indexer\nSeverity: WARNING\nMessage: Deprecated query parameter received on /v1/health; handled cleanly via fallback default",
         "Service: search-indexer\nSeverity: ERROR\nMessage: Failed to parse delta event payload version v3.1: ValidationError schema mismatch at field 'attributes.specs'",
@@ -248,8 +286,9 @@
         "Service: search-indexer\nSeverity: INFO\nMessage: Manual operator intervention initiated: purging malformed queue backlog and applying schema hotfix v3.2"
       ],
       "result": {
-        "faithfulness": 0.857,
-        "factual_correctness": 0.5,
+        "faithfulness": 1.0,
+        "factual_correctness": 0.67,
+        "evidence_recall": 1.0,
         "insufficient_evidence_match": true,
         "affected_services_precision": 1.0,
         "affected_services_recall": 1.0
@@ -297,6 +336,13 @@
         "expected_insufficient_evidence": false,
         "expected_graph": null
       },
+      "used_record_ids": [
+        "inc-scn-018-009",
+        "inc-scn-012-008",
+        "inc-scn-021-010",
+        "inc-scn-002-007",
+        "inc-scn-006-009"
+      ],
       "used_extracts": [
         "Service: api-gateway\nSeverity: WARNING\nMessage: Elevated rate of 504 Gateway Timeout responses detected across all client endpoints",
         "Service: api-gateway\nSeverity: ERROR\nMessage: Widespread 504 Gateway Timeouts recorded across multiple route endpoints during peak dev load test",
@@ -305,8 +351,9 @@
         "Service: orders-svc\nSeverity: CRITICAL\nMessage: Pod crash loop backoff active after repeated connection pool exhaustion crashes"
       ],
       "result": {
-        "faithfulness": 1.0,
-        "factual_correctness": 0.12,
+        "faithfulness": 0.286,
+        "factual_correctness": 0.29,
+        "evidence_recall": 0.14285714285714285,
         "insufficient_evidence_match": false,
         "affected_services_precision": 0.5,
         "affected_services_recall": 0.333
@@ -342,6 +389,13 @@
         "expected_insufficient_evidence": true,
         "expected_graph": null
       },
+      "used_record_ids": [
+        "inc-scn-016-007",
+        "inc-scn-016-008",
+        "inc-scn-021-011",
+        "inc-scn-002-001",
+        "inc-scn-002-008"
+      ],
       "used_extracts": [
         "Service: orders-svc\nSeverity: INFO\nMessage: Deploying hotfix v1.4.2 to gracefully handle missing deferred payload fields",
         "Service: orders-svc\nSeverity: INFO\nMessage: Hotfix applied successfully; worker processes stabilized and checkout requests returning 200 OK",
@@ -350,10 +404,11 @@
         "Service: search-indexer\nSeverity: INFO\nMessage: Manual operator intervention initiated: purging malformed queue backlog and applying schema hotfix v3.2"
       ],
       "result": {
-        "faithfulness": 0.75,
-        "factual_correctness": 0.0,
+        "faithfulness": 1.0,
+        "factual_correctness": 1.0,
+        "evidence_recall": 1.0,
         "insufficient_evidence_match": true,
-        "affected_services_precision": 1.0,
+        "affected_services_precision": 0.5,
         "affected_services_recall": 1.0
       }
     },
@@ -391,6 +446,13 @@
         "expected_insufficient_evidence": false,
         "expected_graph": null
       },
+      "used_record_ids": [
+        "inc-scn-003-002",
+        "inc-scn-003-005",
+        "inc-scn-003-010",
+        "inc-scn-003-013",
+        "bg-0629"
+      ],
       "used_extracts": [
         "Service: auth-api\nSeverity: WARNING\nMessage: Failed to refresh JWKS signing keys from obsolete endpoint http://auth-legacy-internal.local/jwks",
         "Service: auth-api\nSeverity: ERROR\nMessage: JWT validation failed: unable to obtain signing key from cached or remote JWKS store",
@@ -401,6 +463,7 @@
       "result": {
         "faithfulness": 1.0,
         "factual_correctness": 0.67,
+        "evidence_recall": 1.0,
         "insufficient_evidence_match": true,
         "affected_services_precision": 1.0,
         "affected_services_recall": 1.0
@@ -444,6 +507,13 @@
         "expected_insufficient_evidence": false,
         "expected_graph": null
       },
+      "used_record_ids": [
+        "inc-scn-003-003",
+        "inc-scn-003-004",
+        "inc-scn-003-005",
+        "inc-scn-003-007",
+        "inc-scn-003-008"
+      ],
       "used_extracts": [
         "Service: catalog-svc\nSeverity: ERROR\nMessage: Database connection string parsing failed: missing sslmode parameter in host=inventory-db port=5432",
         "Service: api-gateway\nSeverity: ERROR\nMessage: Incoming request GET /api/v1/catalog/items returned 500 Internal Server Error due to catalog-svc pool timeout",
@@ -452,8 +522,9 @@
         "Service: orders-svc\nSeverity: ERROR\nMessage: Checkout transaction failed: downstream dependency catalog-svc unavailable"
       ],
       "result": {
-        "faithfulness": 0.75,
-        "factual_correctness": 0.67,
+        "faithfulness": 0.143,
+        "factual_correctness": 1.0,
+        "evidence_recall": 1.0,
         "insufficient_evidence_match": true,
         "affected_services_precision": 1.0,
         "affected_services_recall": 1.0
@@ -489,6 +560,13 @@
         "expected_insufficient_evidence": true,
         "expected_graph": null
       },
+      "used_record_ids": [
+        "inc-scn-008-008",
+        "bg-0680",
+        "bg-0552",
+        "bg-0773",
+        "inc-scn-025-001"
+      ],
       "used_extracts": [
         "Service: orders-svc\nSeverity: INFO\nMessage: Receiving configuration patch for ORDERS_AUTH_JWKS_URL via rolling restart",
         "Service: catalog-svc\nSeverity: INFO\nMessage: Scheduled maintenance completed: log rotation and temp cleanup for catalog-svc",
@@ -499,6 +577,7 @@
       "result": {
         "faithfulness": 1.0,
         "factual_correctness": 0.0,
+        "evidence_recall": 0.0,
         "insufficient_evidence_match": true,
         "affected_services_precision": 1.0,
         "affected_services_recall": 1.0
@@ -539,6 +618,13 @@
         "expected_insufficient_evidence": false,
         "expected_graph": null
       },
+      "used_record_ids": [
+        "bg-0538",
+        "inc-scn-004-002",
+        "inc-scn-004-003",
+        "inc-scn-004-006",
+        "bg-0385"
+      ],
       "used_extracts": [
         "Service: orders-svc\nSeverity: DEBUG\nMessage: Connection pool health check completed cleanly for orders-svc",
         "Service: orders-svc\nSeverity: ERROR\nMessage: Failed to acquire database connection from pool within 5000ms timeout",
@@ -549,6 +635,7 @@
       "result": {
         "faithfulness": 1.0,
         "factual_correctness": 0.67,
+        "evidence_recall": 1.0,
         "insufficient_evidence_match": false,
         "affected_services_precision": 1.0,
         "affected_services_recall": 1.0
@@ -591,6 +678,13 @@
         "expected_insufficient_evidence": false,
         "expected_graph": null
       },
+      "used_record_ids": [
+        "inc-scn-012-003",
+        "inc-scn-021-010",
+        "inc-scn-004-004",
+        "inc-scn-029-009",
+        "inc-scn-009-008"
+      ],
       "used_extracts": [
         "Service: analytics-svc\nSeverity: ERROR\nMessage: Database connection acquisition timeout while running bulk inventory aggregation query against inventory-db",
         "Service: api-gateway\nSeverity: ERROR\nMessage: Sustained high 504 Gateway Timeouts detected across all checkout endpoints",
@@ -599,9 +693,10 @@
         "Service: api-gateway\nSeverity: ERROR\nMessage: Gateway timeout returned to client after waiting 60000ms for orders-svc checkout response"
       ],
       "result": {
-        "faithfulness": 0.714,
-        "factual_correctness": 0.29,
-        "insufficient_evidence_match": true,
+        "faithfulness": 0.143,
+        "factual_correctness": 0.0,
+        "evidence_recall": 0.3333333333333333,
+        "insufficient_evidence_match": false,
         "affected_services_precision": 0.5,
         "affected_services_recall": 0.667
       }
@@ -633,6 +728,13 @@
         "expected_insufficient_evidence": true,
         "expected_graph": null
       },
+      "used_record_ids": [
+        "bg-0537",
+        "bg-0289",
+        "bg-0391",
+        "bg-0003",
+        "inc-scn-004-001"
+      ],
       "used_extracts": [
         "Service: inventory-db\nSeverity: DEBUG\nMessage: Connection pool health check completed cleanly for inventory-db",
         "Service: inventory-db\nSeverity: DEBUG\nMessage: Connection pool health check completed cleanly for inventory-db",
@@ -641,8 +743,9 @@
         "Service: inventory-db\nSeverity: WARNING\nMessage: PostgreSQL connection pool utilization reached 95 percent capacity after routine maintenance restart"
       ],
       "result": {
-        "faithfulness": 0.75,
-        "factual_correctness": 1.0,
+        "faithfulness": 0.5,
+        "factual_correctness": 0.0,
+        "evidence_recall": null,
         "insufficient_evidence_match": true,
         "affected_services_precision": 0.0,
         "affected_services_recall": 0.0
@@ -684,6 +787,13 @@
         "expected_insufficient_evidence": false,
         "expected_graph": null
       },
+      "used_record_ids": [
+        "inc-scn-007-002",
+        "inc-scn-007-005",
+        "inc-scn-007-006",
+        "inc-scn-007-007",
+        "inc-scn-007-008"
+      ],
       "used_extracts": [
         "Service: catalog-svc\nSeverity: WARNING\nMessage: Connection pool worker slot saturation detected: 50/50 active connections occupied by search-indexer requests",
         "Service: search-indexer\nSeverity: WARNING\nMessage: High request retry rate detected due to upstream connection resets and timeout errors from catalog-svc",
@@ -694,6 +804,7 @@
       "result": {
         "faithfulness": 1.0,
         "factual_correctness": 0.33,
+        "evidence_recall": 0.5,
         "insufficient_evidence_match": true,
         "affected_services_precision": 0.667,
         "affected_services_recall": 1.0
@@ -734,6 +845,13 @@
         "expected_insufficient_evidence": false,
         "expected_graph": null
       },
+      "used_record_ids": [
+        "inc-scn-018-009",
+        "inc-scn-002-007",
+        "inc-scn-022-008",
+        "inc-scn-029-008",
+        "inc-scn-009-014"
+      ],
       "used_extracts": [
         "Service: api-gateway\nSeverity: WARNING\nMessage: Elevated rate of 504 Gateway Timeout responses detected across all client endpoints",
         "Service: api-gateway\nSeverity: WARNING\nMessage: High rate of 504 Gateway Timeout errors recorded across catalog endpoints",
@@ -742,8 +860,9 @@
         "Service: api-gateway\nSeverity: INFO\nMessage: Upstream error rates dropped to 0.0%; HTTP 504 gateway timeouts resolved"
       ],
       "result": {
-        "faithfulness": 0.4,
+        "faithfulness": 0.286,
         "factual_correctness": 0.0,
+        "evidence_recall": 0.0,
         "insufficient_evidence_match": false,
         "affected_services_precision": 1.0,
         "affected_services_recall": 0.5
@@ -780,6 +899,13 @@
         "expected_insufficient_evidence": true,
         "expected_graph": null
       },
+      "used_record_ids": [
+        "bg-0316",
+        "inc-scn-007-005",
+        "inc-scn-007-006",
+        "bg-0492",
+        "bg-0741"
+      ],
       "used_extracts": [
         "Service: search-indexer\nSeverity: WARNING\nMessage: Brief p95 latency bump (9.5ms) observed on search-indexer during cache refresh; returned to baseline",
         "Service: search-indexer\nSeverity: WARNING\nMessage: High request retry rate detected due to upstream connection resets and timeout errors from catalog-svc",
@@ -789,7 +915,8 @@
       ],
       "result": {
         "faithfulness": 1.0,
-        "factual_correctness": 0.67,
+        "factual_correctness": 0.0,
+        "evidence_recall": 1.0,
         "insufficient_evidence_match": true,
         "affected_services_precision": 1.0,
         "affected_services_recall": 1.0
@@ -829,6 +956,13 @@
         "expected_insufficient_evidence": false,
         "expected_graph": null
       },
+      "used_record_ids": [
+        "inc-scn-008-001",
+        "inc-scn-008-003",
+        "inc-scn-008-004",
+        "inc-scn-008-007",
+        "inc-scn-013-002"
+      ],
       "used_extracts": [
         "Service: orders-svc\nSeverity: INFO\nMessage: orders-svc staging deployment completed successfully, initializing configuration properties",
         "Service: orders-svc\nSeverity: ERROR\nMessage: Failed to fetch JWKS from http://auth-api-legacy.internal:8080/.well-known/jwks.json: Connection refused",
@@ -837,9 +971,10 @@
         "Service: orders-svc\nSeverity: ERROR\nMessage: Failed to connect to upstream shipping-svc at legacy staging URL http://shipping-svc.staging.internal:8080/calculate"
       ],
       "result": {
-        "faithfulness": 0.8,
-        "factual_correctness": 0.5,
-        "insufficient_evidence_match": true,
+        "faithfulness": 0.167,
+        "factual_correctness": 0.0,
+        "evidence_recall": 1.0,
+        "insufficient_evidence_match": false,
         "affected_services_precision": 1.0,
         "affected_services_recall": 1.0
       }
@@ -884,6 +1019,13 @@
         "expected_insufficient_evidence": false,
         "expected_graph": null
       },
+      "used_record_ids": [
+        "inc-scn-008-001",
+        "inc-scn-008-005",
+        "inc-scn-008-006",
+        "inc-scn-008-008",
+        "inc-scn-008-010"
+      ],
       "used_extracts": [
         "Service: orders-svc\nSeverity: INFO\nMessage: orders-svc staging deployment completed successfully, initializing configuration properties",
         "Service: orders-svc\nSeverity: ERROR\nMessage: JWT token validation failed for checkout request: signing key not found in cache",
@@ -892,8 +1034,9 @@
         "Service: orders-svc\nSeverity: INFO\nMessage: Successfully fetched and cached JWKS signing keys from active auth-api endpoint"
       ],
       "result": {
-        "faithfulness": 0.25,
-        "factual_correctness": 0.14,
+        "faithfulness": 0.375,
+        "factual_correctness": 0.0,
+        "evidence_recall": 0.5,
         "insufficient_evidence_match": true,
         "affected_services_precision": 1.0,
         "affected_services_recall": 0.667
@@ -931,6 +1074,13 @@
         "expected_insufficient_evidence": true,
         "expected_graph": null
       },
+      "used_record_ids": [
+        "inc-scn-003-010",
+        "inc-scn-018-001",
+        "inc-scn-008-008",
+        "bg-0127",
+        "inc-scn-013-005"
+      ],
       "used_extracts": [
         "Service: auth-api\nSeverity: INFO\nMessage: Initiating emergency configuration rollback to restore correct JWKS internal DNS endpoint alias",
         "Service: api-gateway\nSeverity: INFO\nMessage: Received developer configuration patch refresh for dev environment routing and backend secrets",
@@ -941,6 +1091,7 @@
       "result": {
         "faithfulness": 1.0,
         "factual_correctness": 1.0,
+        "evidence_recall": 1.0,
         "insufficient_evidence_match": true,
         "affected_services_precision": 1.0,
         "affected_services_recall": 1.0
@@ -981,6 +1132,13 @@
         "expected_insufficient_evidence": false,
         "expected_graph": null
       },
+      "used_record_ids": [
+        "inc-scn-009-001",
+        "inc-scn-009-003",
+        "inc-scn-009-004",
+        "inc-scn-009-009",
+        "inc-scn-009-011"
+      ],
       "used_extracts": [
         "Service: api-gateway\nSeverity: INFO\nMessage: Starting simulated high-concurrency dev load test across checkout and catalog routes",
         "Service: inventory-db\nSeverity: ERROR\nMessage: FATAL: remaining connection slots are reserved for non-replication superuser connections",
@@ -989,8 +1147,9 @@
         "Service: inventory-db\nSeverity: INFO\nMessage: Manual intervention initiated: terminating idle backend processes and resetting connection limits"
       ],
       "result": {
-        "faithfulness": 0.857,
+        "faithfulness": 1.0,
         "factual_correctness": 0.5,
+        "evidence_recall": 1.0,
         "insufficient_evidence_match": false,
         "affected_services_precision": 0.333,
         "affected_services_recall": 1.0
@@ -1033,6 +1192,13 @@
         "expected_insufficient_evidence": false,
         "expected_graph": null
       },
+      "used_record_ids": [
+        "inc-scn-018-005",
+        "inc-scn-024-009",
+        "inc-scn-014-003",
+        "inc-scn-014-004",
+        "inc-scn-009-005"
+      ],
       "used_extracts": [
         "Service: auth-api\nSeverity: ERROR\nMessage: Persistent connection retry loop active. Connection pool exhausted awaiting inventory-db recovery",
         "Service: inventory-db\nSeverity: CRITICAL\nMessage: Database connection limit of 500 reached, rejecting all incoming client connections",
@@ -1041,8 +1207,9 @@
         "Service: auth-api\nSeverity: ERROR\nMessage: Redis and inventory-db token validation health check failed due to downstream exhaustion"
       ],
       "result": {
-        "faithfulness": 0.889,
-        "factual_correctness": 0.44,
+        "faithfulness": 0.545,
+        "factual_correctness": 0.33,
+        "evidence_recall": 0.3333333333333333,
         "insufficient_evidence_match": true,
         "affected_services_precision": 1.0,
         "affected_services_recall": 0.667
@@ -1079,6 +1246,13 @@
         "expected_insufficient_evidence": true,
         "expected_graph": null
       },
+      "used_record_ids": [
+        "bg-0537",
+        "bg-0289",
+        "inc-scn-024-009",
+        "inc-scn-024-012",
+        "inc-scn-009-011"
+      ],
       "used_extracts": [
         "Service: inventory-db\nSeverity: DEBUG\nMessage: Connection pool health check completed cleanly for inventory-db",
         "Service: inventory-db\nSeverity: DEBUG\nMessage: Connection pool health check completed cleanly for inventory-db",
@@ -1087,8 +1261,9 @@
         "Service: inventory-db\nSeverity: INFO\nMessage: Manual intervention initiated: terminating idle backend processes and resetting connection limits"
       ],
       "result": {
-        "faithfulness": 0.429,
+        "faithfulness": 0.2,
         "factual_correctness": 0.0,
+        "evidence_recall": 1.0,
         "insufficient_evidence_match": true,
         "affected_services_precision": 1.0,
         "affected_services_recall": 1.0
@@ -1133,6 +1308,13 @@
         "expected_insufficient_evidence": false,
         "expected_graph": null
       },
+      "used_record_ids": [
+        "inc-scn-012-002",
+        "inc-scn-012-003",
+        "inc-scn-012-008",
+        "inc-scn-012-010",
+        "inc-scn-012-013"
+      ],
       "used_extracts": [
         "Service: inventory-db\nSeverity: WARNING\nMessage: Active PostgreSQL connection pool utilization reached 92 percent capacity",
         "Service: analytics-svc\nSeverity: ERROR\nMessage: Database connection acquisition timeout while running bulk inventory aggregation query against inventory-db",
@@ -1141,8 +1323,9 @@
         "Service: api-gateway\nSeverity: INFO\nMessage: Edge request routing error rates dropped to baseline levels following test suite completion"
       ],
       "result": {
-        "faithfulness": 0.571,
-        "factual_correctness": 0.33,
+        "faithfulness": 0.875,
+        "factual_correctness": 0.4,
+        "evidence_recall": 0.6666666666666666,
         "insufficient_evidence_match": true,
         "affected_services_precision": 0.667,
         "affected_services_recall": 1.0
@@ -1190,6 +1373,13 @@
         "expected_insufficient_evidence": false,
         "expected_graph": null
       },
+      "used_record_ids": [
+        "inc-scn-012-003",
+        "inc-scn-012-004",
+        "inc-scn-012-005",
+        "inc-scn-012-011",
+        "inc-scn-024-004"
+      ],
       "used_extracts": [
         "Service: analytics-svc\nSeverity: ERROR\nMessage: Database connection acquisition timeout while running bulk inventory aggregation query against inventory-db",
         "Service: recommendation-svc\nSeverity: WARNING\nMessage: Worker thread pool queue depth spike detected due to slow upstream dependency responses",
@@ -1198,8 +1388,9 @@
         "Service: inventory-db\nSeverity: WARNING\nMessage: High lock contention detected on table inventory_items, waiting transactions exceeding 50ms"
       ],
       "result": {
-        "faithfulness": 0.25,
-        "factual_correctness": 0.33,
+        "faithfulness": 1.0,
+        "factual_correctness": 0.57,
+        "evidence_recall": 0.5,
         "insufficient_evidence_match": true,
         "affected_services_precision": 0.667,
         "affected_services_recall": 0.5
@@ -1237,6 +1428,13 @@
         "expected_insufficient_evidence": true,
         "expected_graph": null
       },
+      "used_record_ids": [
+        "inc-scn-012-001",
+        "inc-scn-012-003",
+        "inc-scn-012-009",
+        "inc-scn-007-001",
+        "inc-scn-005-008"
+      ],
       "used_extracts": [
         "Service: analytics-svc\nSeverity: INFO\nMessage: Initiating scheduled bulk analytics ingestion and KPI aggregation batch job",
         "Service: analytics-svc\nSeverity: ERROR\nMessage: Database connection acquisition timeout while running bulk inventory aggregation query against inventory-db",
@@ -1247,9 +1445,10 @@
       "result": {
         "faithfulness": 1.0,
         "factual_correctness": 0.0,
+        "evidence_recall": 1.0,
         "insufficient_evidence_match": true,
-        "affected_services_precision": 1.0,
-        "affected_services_recall": 1.0
+        "affected_services_precision": 0.0,
+        "affected_services_recall": 0.0
       }
     },
     {
@@ -1288,6 +1487,13 @@
         "expected_insufficient_evidence": false,
         "expected_graph": null
       },
+      "used_record_ids": [
+        "inc-scn-016-005",
+        "inc-scn-013-002",
+        "inc-scn-013-003",
+        "inc-scn-013-005",
+        "inc-scn-001-003"
+      ],
       "used_extracts": [
         "Service: orders-svc\nSeverity: ERROR\nMessage: Incoming checkout request failed with 500 Internal Server Error due to worker crash loop",
         "Service: orders-svc\nSeverity: ERROR\nMessage: Failed to connect to upstream shipping-svc at legacy staging URL http://shipping-svc.staging.internal:8080/calculate",
@@ -1298,9 +1504,10 @@
       "result": {
         "faithfulness": 0.833,
         "factual_correctness": 0.5,
+        "evidence_recall": 1.0,
         "insufficient_evidence_match": false,
-        "affected_services_precision": 1.0,
-        "affected_services_recall": 0.5
+        "affected_services_precision": 0.0,
+        "affected_services_recall": 0.0
       }
     },
     {
@@ -1343,6 +1550,12 @@
         "expected_insufficient_evidence": false,
         "expected_graph": null
       },
+      "used_record_ids": [
+        "inc-scn-013-005",
+        "inc-scn-013-006",
+        "inc-scn-013-007",
+        "inc-scn-013-008"
+      ],
       "used_extracts": [
         "Service: orders-svc\nSeverity: INFO\nMessage: Configuration rollback detected: updating SHIPPING_SVC_URL environment variable to production internal cluster endpoint",
         "Service: shipping-svc\nSeverity: INFO\nMessage: Successfully initialized carrier session for dhl_eu rate quote calculation",
@@ -1352,6 +1565,7 @@
       "result": {
         "faithfulness": 0.0,
         "factual_correctness": 0.0,
+        "evidence_recall": 1.0,
         "insufficient_evidence_match": true,
         "affected_services_precision": 1.0,
         "affected_services_recall": 1.0
@@ -1398,6 +1612,12 @@
         "expected_insufficient_evidence": false,
         "expected_graph": null
       },
+      "used_record_ids": [
+        "inc-scn-013-001",
+        "inc-scn-013-002",
+        "inc-scn-013-003",
+        "inc-scn-013-004"
+      ],
       "used_extracts": [
         "Service: api-gateway\nSeverity: INFO\nMessage: Received POST /checkout request from client IP 192.0.2.45",
         "Service: orders-svc\nSeverity: ERROR\nMessage: Failed to connect to upstream shipping-svc at legacy staging URL http://shipping-svc.staging.internal:8080/calculate",
@@ -1405,8 +1625,9 @@
         "Service: api-gateway\nSeverity: ERROR\nMessage: Upstream gateway timeout reached while waiting for orders-svc response on POST /checkout"
       ],
       "result": {
-        "faithfulness": 1.0,
-        "factual_correctness": 0.67,
+        "faithfulness": 0.333,
+        "factual_correctness": 0.4,
+        "evidence_recall": 1.0,
         "insufficient_evidence_match": true,
         "affected_services_precision": 1.0,
         "affected_services_recall": 0.667
@@ -1446,6 +1667,13 @@
         "expected_insufficient_evidence": false,
         "expected_graph": null
       },
+      "used_record_ids": [
+        "inc-scn-014-003",
+        "inc-scn-014-006",
+        "inc-scn-014-011",
+        "inc-scn-029-002",
+        "inc-scn-029-004"
+      ],
       "used_extracts": [
         "Service: auth-api\nSeverity: ERROR\nMessage: Database authentication failed for user 'app_user' due to password mismatch against inventory-db",
         "Service: auth-api\nSeverity: ERROR\nMessage: Failed to acquire database connection from pool: timeout waiting for available slot",
@@ -1456,6 +1684,7 @@
       "result": {
         "faithfulness": 1.0,
         "factual_correctness": 0.5,
+        "evidence_recall": 1.0,
         "insufficient_evidence_match": false,
         "affected_services_precision": 1.0,
         "affected_services_recall": 0.5
@@ -1503,6 +1732,13 @@
         "expected_insufficient_evidence": false,
         "expected_graph": null
       },
+      "used_record_ids": [
+        "inc-scn-018-005",
+        "inc-scn-018-011",
+        "inc-scn-014-003",
+        "inc-scn-014-011",
+        "inc-scn-009-005"
+      ],
       "used_extracts": [
         "Service: auth-api\nSeverity: ERROR\nMessage: Persistent connection retry loop active. Connection pool exhausted awaiting inventory-db recovery",
         "Service: auth-api\nSeverity: INFO\nMessage: Successfully re-established connection pool to inventory-db on port 5432",
@@ -1511,11 +1747,12 @@
         "Service: auth-api\nSeverity: ERROR\nMessage: Redis and inventory-db token validation health check failed due to downstream exhaustion"
       ],
       "result": {
-        "faithfulness": 1.0,
+        "faithfulness": 0.143,
         "factual_correctness": 0.0,
+        "evidence_recall": 0.2,
         "insufficient_evidence_match": false,
         "affected_services_precision": 1.0,
-        "affected_services_recall": 0.333
+        "affected_services_recall": 0.667
       }
     },
     {
@@ -1547,6 +1784,13 @@
         "expected_insufficient_evidence": true,
         "expected_graph": null
       },
+      "used_record_ids": [
+        "inc-scn-003-013",
+        "inc-scn-018-001",
+        "bg-0638",
+        "inc-scn-014-001",
+        "inc-scn-009-006"
+      ],
       "used_extracts": [
         "Service: auth-api\nSeverity: INFO\nMessage: Successfully synchronized JWKS signing keys from http://auth-internal.service.consul/jwks",
         "Service: api-gateway\nSeverity: INFO\nMessage: Received developer configuration patch refresh for dev environment routing and backend secrets",
@@ -1555,11 +1799,12 @@
         "Service: payment-gateway\nSeverity: WARNING\nMessage: Pending authorization callback retry awaiting checkout commit from orders-svc."
       ],
       "result": {
-        "faithfulness": 0.286,
-        "factual_correctness": 1.0,
+        "faithfulness": 1.0,
+        "factual_correctness": 0.0,
+        "evidence_recall": 1.0,
         "insufficient_evidence_match": true,
-        "affected_services_precision": 0.0,
-        "affected_services_recall": 0.0
+        "affected_services_precision": 1.0,
+        "affected_services_recall": 1.0
       }
     },
     {
@@ -1597,6 +1842,12 @@
         "expected_insufficient_evidence": false,
         "expected_graph": null
       },
+      "used_record_ids": [
+        "inc-scn-021-002",
+        "inc-scn-021-004",
+        "inc-scn-021-005",
+        "inc-scn-021-006"
+      ],
       "used_extracts": [
         "Service: orders-svc\nSeverity: INFO\nMessage: Processing order checkout transaction and requesting charge from payment-gateway",
         "Service: orders-svc\nSeverity: ERROR\nMessage: Unhandled TypeError during asynchronous transaction rollback: datetime parsing failed",
@@ -1604,8 +1855,9 @@
         "Service: orders-svc\nSeverity: ERROR\nMessage: Worker crash loop detected: process respawned 3 times within 10 seconds"
       ],
       "result": {
-        "faithfulness": 0.833,
+        "faithfulness": 0.429,
         "factual_correctness": 0.5,
+        "evidence_recall": 1.0,
         "insufficient_evidence_match": true,
         "affected_services_precision": 1.0,
         "affected_services_recall": 1.0
@@ -1644,6 +1896,13 @@
         "expected_insufficient_evidence": false,
         "expected_graph": null
       },
+      "used_record_ids": [
+        "inc-scn-021-012",
+        "inc-scn-006-004",
+        "inc-scn-006-013",
+        "inc-scn-024-004",
+        "inc-scn-024-012"
+      ],
       "used_extracts": [
         "Service: inventory-db\nSeverity: INFO\nMessage: Manual orphan reservation sweep purged 854 stale inventory locks",
         "Service: inventory-db\nSeverity: ERROR\nMessage: Deadlock detected on stock reservation table during concurrent rollback operations",
@@ -1652,11 +1911,12 @@
         "Service: inventory-db\nSeverity: INFO\nMessage: Killing blocked transaction locks on inventory_items table via administrative intervention"
       ],
       "result": {
-        "faithfulness": 0.143,
-        "factual_correctness": 0.5,
+        "faithfulness": 0.833,
+        "factual_correctness": 0.0,
+        "evidence_recall": 1.0,
         "insufficient_evidence_match": false,
-        "affected_services_precision": 1.0,
-        "affected_services_recall": 1.0
+        "affected_services_precision": 0.0,
+        "affected_services_recall": 0.0
       }
     },
     {
@@ -1693,6 +1953,13 @@
         "expected_insufficient_evidence": true,
         "expected_graph": null
       },
+      "used_record_ids": [
+        "inc-scn-016-007",
+        "inc-scn-016-008",
+        "inc-scn-021-011",
+        "inc-scn-008-001",
+        "bg-0184"
+      ],
       "used_extracts": [
         "Service: orders-svc\nSeverity: INFO\nMessage: Deploying hotfix v1.4.2 to gracefully handle missing deferred payload fields",
         "Service: orders-svc\nSeverity: INFO\nMessage: Hotfix applied successfully; worker processes stabilized and checkout requests returning 200 OK",
@@ -1701,8 +1968,9 @@
         "Service: orders-svc\nSeverity: DEBUG\nMessage: Readiness probe succeeded on /readyz for orders-svc"
       ],
       "result": {
-        "faithfulness": 0.4,
+        "faithfulness": 1.0,
         "factual_correctness": 1.0,
+        "evidence_recall": 1.0,
         "insufficient_evidence_match": true,
         "affected_services_precision": 1.0,
         "affected_services_recall": 1.0
@@ -1742,6 +2010,13 @@
         "expected_insufficient_evidence": false,
         "expected_graph": null
       },
+      "used_record_ids": [
+        "bg-0630",
+        "bg-0283",
+        "inc-scn-022-003",
+        "inc-scn-022-007",
+        "inc-scn-025-002"
+      ],
       "used_extracts": [
         "Service: inventory-db\nSeverity: INFO\nMessage: Scheduled maintenance completed: log rotation and temp cleanup for inventory-db",
         "Service: inventory-db\nSeverity: INFO\nMessage: Routine autovacuum completed on non-critical tables in inventory-db",
@@ -1750,8 +2025,9 @@
         "Service: inventory-db\nSeverity: DEBUG\nMessage: Executing incremental product modification query on products table since last_sync_timestamp"
       ],
       "result": {
-        "faithfulness": 0.333,
+        "faithfulness": 1.0,
         "factual_correctness": 1.0,
+        "evidence_recall": 1.0,
         "insufficient_evidence_match": true,
         "affected_services_precision": 1.0,
         "affected_services_recall": 1.0
@@ -1804,6 +2080,13 @@
         "expected_insufficient_evidence": false,
         "expected_graph": null
       },
+      "used_record_ids": [
+        "inc-scn-022-001",
+        "inc-scn-022-005",
+        "inc-scn-022-006",
+        "inc-scn-022-007",
+        "inc-scn-022-008"
+      ],
       "used_extracts": [
         "Service: api-gateway\nSeverity: INFO\nMessage: Incoming mobile traffic surge detected from EU storefront, active connections exceed 15000/s",
         "Service: api-gateway\nSeverity: ERROR\nMessage: Upstream timeout reached while proxying request to catalog-svc, returning HTTP 504",
@@ -1812,8 +2095,9 @@
         "Service: api-gateway\nSeverity: INFO\nMessage: Upstream latency normalizes, HTTP 504 gateway timeout rate drops back to 0.0%"
       ],
       "result": {
-        "faithfulness": 0.0,
-        "factual_correctness": 0.75,
+        "faithfulness": 0.286,
+        "factual_correctness": 0.5,
+        "evidence_recall": 0.625,
         "insufficient_evidence_match": true,
         "affected_services_precision": 1.0,
         "affected_services_recall": 1.0
@@ -1848,6 +2132,13 @@
         "expected_insufficient_evidence": true,
         "expected_graph": null
       },
+      "used_record_ids": [
+        "inc-scn-012-003",
+        "inc-scn-007-006",
+        "inc-scn-022-007",
+        "inc-scn-025-002",
+        "inc-scn-029-009"
+      ],
       "used_extracts": [
         "Service: analytics-svc\nSeverity: ERROR\nMessage: Database connection acquisition timeout while running bulk inventory aggregation query against inventory-db",
         "Service: search-indexer\nSeverity: INFO\nMessage: Applying dynamic rate limiter to background worker thread pool to alleviate catalog-svc connection pressure",
@@ -1856,8 +2147,9 @@
         "Service: inventory-db\nSeverity: INFO\nMessage: Database connection pool max_connections temporarily scaled up from 100 to 250 via dynamic configuration patch"
       ],
       "result": {
-        "faithfulness": 1.0,
-        "factual_correctness": 0.5,
+        "faithfulness": 0.6,
+        "factual_correctness": 1.0,
+        "evidence_recall": 1.0,
         "insufficient_evidence_match": true,
         "affected_services_precision": 0.0,
         "affected_services_recall": 0.0
@@ -1896,6 +2188,13 @@
         "expected_insufficient_evidence": false,
         "expected_graph": null
       },
+      "used_record_ids": [
+        "inc-scn-024-003",
+        "inc-scn-024-011",
+        "inc-scn-029-011",
+        "inc-scn-009-005",
+        "inc-scn-009-013"
+      ],
       "used_extracts": [
         "Service: auth-api\nSeverity: ERROR\nMessage: Failed to acquire Redis connection for token validation lookup, request_id=auth-req-9901",
         "Service: auth-api\nSeverity: INFO\nMessage: Manual load test termination received, resetting Redis connection pool parameters",
@@ -1906,6 +2205,7 @@
       "result": {
         "faithfulness": 1.0,
         "factual_correctness": 0.5,
+        "evidence_recall": 1.0,
         "insufficient_evidence_match": true,
         "affected_services_precision": 1.0,
         "affected_services_recall": 1.0
@@ -1958,6 +2258,13 @@
         "expected_insufficient_evidence": false,
         "expected_graph": null
       },
+      "used_record_ids": [
+        "inc-scn-024-001",
+        "inc-scn-024-002",
+        "inc-scn-024-003",
+        "inc-scn-024-007",
+        "inc-scn-024-011"
+      ],
       "used_extracts": [
         "Service: api-gateway\nSeverity: INFO\nMessage: Incoming high-concurrency load test traffic detected from test harness client 10.204.12.91",
         "Service: auth-api\nSeverity: WARNING\nMessage: Redis connection pool exhausted, active connections reached maximum limit of 100",
@@ -1966,9 +2273,10 @@
         "Service: auth-api\nSeverity: INFO\nMessage: Manual load test termination received, resetting Redis connection pool parameters"
       ],
       "result": {
-        "faithfulness": 1.0,
-        "factual_correctness": 0.43,
-        "insufficient_evidence_match": false,
+        "faithfulness": 0.286,
+        "factual_correctness": 0.17,
+        "evidence_recall": 0.5,
+        "insufficient_evidence_match": true,
         "affected_services_precision": 0.667,
         "affected_services_recall": 0.5
       }
@@ -2004,6 +2312,13 @@
         "expected_insufficient_evidence": false,
         "expected_graph": null
       },
+      "used_record_ids": [
+        "inc-scn-006-004",
+        "inc-scn-006-013",
+        "inc-scn-024-004",
+        "inc-scn-024-006",
+        "inc-scn-024-012"
+      ],
       "used_extracts": [
         "Service: inventory-db\nSeverity: ERROR\nMessage: Deadlock detected on stock reservation table during concurrent rollback operations",
         "Service: inventory-db\nSeverity: INFO\nMessage: Deadlock monitor cleared pending locks; open transactions terminated successfully",
@@ -2012,10 +2327,11 @@
         "Service: inventory-db\nSeverity: INFO\nMessage: Killing blocked transaction locks on inventory_items table via administrative intervention"
       ],
       "result": {
-        "faithfulness": 0.375,
-        "factual_correctness": 0.0,
+        "faithfulness": 1.0,
+        "factual_correctness": 0.33,
+        "evidence_recall": 1.0,
         "insufficient_evidence_match": false,
-        "affected_services_precision": 0.5,
+        "affected_services_precision": 1.0,
         "affected_services_recall": 1.0
       }
     },
@@ -2056,13 +2372,17 @@
         "expected_insufficient_evidence": false,
         "expected_graph": null
       },
+      "used_record_ids": [
+        "inc-scn-025-001"
+      ],
       "used_extracts": [
         "Service: catalog-svc\nSeverity: INFO\nMessage: Scheduled incremental metadata synchronization cron triggered successfully"
       ],
       "result": {
-        "faithfulness": 0.333,
-        "factual_correctness": 0.75,
-        "insufficient_evidence_match": true,
+        "faithfulness": 0.5,
+        "factual_correctness": 0.5,
+        "evidence_recall": 0.25,
+        "insufficient_evidence_match": false,
         "affected_services_precision": 0.0,
         "affected_services_recall": 0.0
       }
@@ -2101,6 +2421,13 @@
         "expected_insufficient_evidence": false,
         "expected_graph": null
       },
+      "used_record_ids": [
+        "bg-0132",
+        "inc-scn-025-001",
+        "inc-scn-025-003",
+        "inc-scn-025-004",
+        "inc-scn-025-005"
+      ],
       "used_extracts": [
         "Service: search-indexer\nSeverity: INFO\nMessage: Scheduled backup snapshot uploaded and checksum verified for search-indexer",
         "Service: catalog-svc\nSeverity: INFO\nMessage: Scheduled incremental metadata synchronization cron triggered successfully",
@@ -2109,8 +2436,9 @@
         "Service: search-indexer\nSeverity: DEBUG\nMessage: Successfully committed document updates to local full-text and vector search indexes"
       ],
       "result": {
-        "faithfulness": 0.333,
-        "factual_correctness": 0.5,
+        "faithfulness": 1.0,
+        "factual_correctness": 0.0,
+        "evidence_recall": 0.5,
         "insufficient_evidence_match": true,
         "affected_services_precision": 0.0,
         "affected_services_recall": 0.0
@@ -2150,12 +2478,16 @@
         "expected_insufficient_evidence": true,
         "expected_graph": null
       },
+      "used_record_ids": [
+        "inc-scn-025-001"
+      ],
       "used_extracts": [
         "Service: catalog-svc\nSeverity: INFO\nMessage: Scheduled incremental metadata synchronization cron triggered successfully"
       ],
       "result": {
         "faithfulness": 1.0,
-        "factual_correctness": 0.33,
+        "factual_correctness": 0.0,
+        "evidence_recall": 1.0,
         "insufficient_evidence_match": true,
         "affected_services_precision": 0.0,
         "affected_services_recall": 0.0

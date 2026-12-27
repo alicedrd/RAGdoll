@@ -124,6 +124,10 @@ def run_diagnosis(
         float,
         typer.Option("--delay", min=0.0, help="Delay in seconds between requests."),
     ] = 0.0,
+    skip_ragas: Annotated[
+        bool,
+        typer.Option("--skip-ragas", help="Compute only deterministic metrics (no Ragas LLM calls)."),
+    ] = False,
 ) -> None:
     """Evaluate Classic RAG or Agentic RAG diagnosis on a benchmark release."""
     from ragdologist.evaluation.evaluate_queries_from_golden import run_golden_eval
@@ -141,6 +145,7 @@ def run_diagnosis(
             max_concurrency=max_concurrency,
             delay_seconds=delay,
             enable_agent=use_agent,
+            skip_ragas=skip_ragas,
         )
     )
     typer.echo(f"\nSaved diagnosis report -> {out_path}")

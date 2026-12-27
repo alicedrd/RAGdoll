@@ -25,6 +25,7 @@ from ragdologist.evaluation.eval_utils import (
     rate_optional,
     save_json_report,
 )
+from ragdologist.evaluation.evaluate_logs_retrieval import compute_recall
 from ragdologist.evaluation.ragas.evaluator_llm import get_evaluator_llm
 from ragdologist.core.config import get_settings
 from ragdologist.core.exceptions import (
@@ -55,6 +56,7 @@ logger = logging.getLogger(__name__)
 class DiagnosisCaseResult:
     query_id: str
     case: GoldenBenchmarkRecord
+    used_record_ids: list[str]
     used_extracts: list[str]
     tags: list[str]
     result: DiagnosisEvalResult
@@ -65,6 +67,7 @@ class AggregatedDiagnosisMetrics:
     count: int
     mean_faithfulness: float | None
     mean_factual_correctness: float | None
+    mean_evidence_recall: float | None
     mean_affected_services_precision: float | None
     mean_affected_services_recall: float | None
     insufficient_evidence_match_rate: float | None
@@ -80,7 +83,7 @@ class DiagnosisEvaluationSummary:
 async def evaluate_golden_diagnoses(
     cases: list[GoldenBenchmarkRecord],
     rag_engine: RagEngine,
-    evaluator: DiagnosisRagasEvaluator,
+    evaluator: DiagnosisRagasEvaluator | None,
     max_concurrency: int = 4,
     delay_seconds: float = 0.0,
 ) -> list[DiagnosisCaseResult]:
@@ -106,6 +109,7 @@ async def evaluate_golden_diagnoses(
 
             @global_retry_policy
             async def _run_eval(case: GoldenBenchmarkRecord, output):
+                assert evaluator is not None
                 return await evaluator.evaluate_diagnosis(
                     question=case.question,
                     diagnosis=output.diagnosis,
@@ -114,15 +118,41 @@ async def evaluate_golden_diagnoses(
                     expected_affected_services=case.expected_affected_services,
                     expected_insufficient_evidence=case.expected_insufficient_evidence,
                     expected_confidence=None,
-            )
-            
+                )
+
             output = await _run_diagnosis(case)
             logger.debug(f'[Golden eval] Diagnosis received : {output.diagnosis.model_dump(mode="json")}')
-            result = await _run_eval(case, output)
+            used_record_ids = [r.record_id for r in output.used_results]
+            evidence_recall = (
+                compute_recall(
+                    relevant=case.relevant_record_ids,
+                    retrieved=used_record_ids,
+                )
+                if case.relevant_record_ids
+                else None
+            )
+            if evaluator is not None:
+                result = await _run_eval(case, output)
+                result = result.model_copy(update={"evidence_recall": evidence_recall})
+            else:
+                det = DiagnosisRagasEvaluator.evaluate_deterministic(
+                    diagnosis=output.diagnosis,
+                    contexts=[r.extract for r in output.used_results],
+                    expected_affected_services=case.expected_affected_services,
+                    expected_insufficient_evidence=case.expected_insufficient_evidence,
+                    expected_confidence=None,
+                )
+                result = DiagnosisEvalResult(
+                    evidence_recall=evidence_recall,
+                    insufficient_evidence_match=det.insufficient_evidence_match,
+                    affected_services_precision=det.affected_services_precision,
+                    affected_services_recall=det.affected_services_recall,
+                )
             await asyncio.sleep(delay_seconds)
             return DiagnosisCaseResult(
                 query_id=case.query_id,
                 case=case,
+                used_record_ids=used_record_ids,
                 used_extracts=[r.extract for r in output.used_results],
                 tags=case.tags,
                 result=result,
@@ -151,6 +181,7 @@ def aggregate_diagnosis_results(
         count=len(items),
         mean_faithfulness=mean_optional([r.faithfulness for r in items]),
         mean_factual_correctness=mean_optional([r.factual_correctness for r in items]),
+        mean_evidence_recall=mean_optional([r.evidence_recall for r in items]),
         mean_affected_services_precision=mean_optional(
             [r.affected_services_precision for r in items]
         ),
@@ -172,6 +203,7 @@ def _format_diagnosis_row(label: str, metrics: AggregatedDiagnosisMetrics) -> st
         f"  {label:<18} (n={metrics.count:<2}) | "
         f"Faith={_fmt(metrics.mean_faithfulness)} | "
         f"Fact={_fmt(metrics.mean_factual_correctness)} | "
+        f"EvRec={_fmt(metrics.mean_evidence_recall)} | "
     )
 
 
@@ -191,7 +223,8 @@ def print_diagnosis_summary(summary: DiagnosisEvaluationSummary) -> None:
         flag_str = f"  [!] {', '.join(flags)}" if flags else ""
         print(
             f"  {item.query_id:<8} | Faith={_fmt(res.faithfulness)} | "
-            f"Fact={_fmt(res.factual_correctness)}{flag_str}"
+            f"Fact={_fmt(res.factual_correctness)} | "
+            f"EvRec={_fmt(res.evidence_recall)}{flag_str}"
         )
 
 
@@ -203,6 +236,7 @@ def serialize_diagnosis_summary(summary: DiagnosisEvaluationSummary) -> dict[str
             {
                 "query_id": item.query_id,
                 "case": item.case.model_dump(mode="json"),
+                "used_record_ids": item.used_record_ids,
                 "used_extracts": item.used_extracts,
                 "result": item.result.model_dump(mode="json"),
             }
@@ -217,10 +251,11 @@ async def run_golden_eval(
     output_path: Path,
     max_concurrency: int = 4,
     delay_seconds: float = 0.0,
-    enable_agent: bool | None = None
+    enable_agent: bool | None = None,
+    skip_ragas: bool = False,
 ) -> None:
     settings = get_settings()
-    if settings.eval_llm is None:
+    if not skip_ragas and settings.eval_llm is None:
         raise MissingSettingsError(
             "cannot run Ragas evaluation if evaluator LLM settings are missing"
         )
@@ -230,7 +265,11 @@ async def run_golden_eval(
         logger.info("[Golden eval] Empty dataset, nothing to evaluate.")
         return
 
-    logger.info(f"[Golden eval] Starting evaluation process with agent {"enabled" if enable_agent else "disabled"}")
+    logger.info(
+        f"[Golden eval] Starting evaluation process with agent "
+        f"{'enabled' if enable_agent else 'disabled'} "
+        f"(ragas={'skipped' if skip_ragas else 'enabled'})"
+    )
     with temp_retrievers_with_corpus(DocumentType.LOGS, corpus_path) as services:
         maker = sessionmaker(bind=services.engine)
         docs_retriever = get_retriever(
@@ -251,8 +290,11 @@ async def run_golden_eval(
             max_agent_loop_iterations=settings.agent_loop_max_iterations
         )
 
-        eval_llm = get_evaluator_llm(settings.eval_llm)
-        evaluator = DiagnosisRagasEvaluator(eval_llm=eval_llm)
+        evaluator: DiagnosisRagasEvaluator | None = None
+        if not skip_ragas:
+            assert settings.eval_llm is not None
+            eval_llm = get_evaluator_llm(settings.eval_llm)
+            evaluator = DiagnosisRagasEvaluator(eval_llm=eval_llm)
 
         results = await evaluate_golden_diagnoses(
             cases=cases,
@@ -286,6 +328,12 @@ def main() -> None:
         action=argparse.BooleanOptionalAction,
         default=None,
     )
+    parser.add_argument(
+        "--skip-ragas",
+        action="store_true",
+        default=False,
+        help="Compute only deterministic metrics (skip Ragas LLM calls).",
+    )
     args = parser.parse_args()
 
     asyncio.run(
@@ -295,7 +343,8 @@ def main() -> None:
             output_path=args.output,
             max_concurrency=args.max_concurrency,
             delay_seconds=args.delay,
-            enable_agent=args.use_agent
+            enable_agent=args.use_agent,
+            skip_ragas=args.skip_ragas,
         )
     )
 
