@@ -56,8 +56,10 @@ logger = logging.getLogger(__name__)
 class DiagnosisCaseResult:
     query_id: str
     case: GoldenBenchmarkRecord
+    diagnosis: dict[str, Any]
     used_record_ids: list[str]
     used_extracts: list[str]
+    agent_trace: list[dict[str, Any]] | None
     tags: list[str]
     result: DiagnosisEvalResult
 
@@ -152,8 +154,10 @@ async def evaluate_golden_diagnoses(
             return DiagnosisCaseResult(
                 query_id=case.query_id,
                 case=case,
+                diagnosis=output.diagnosis.model_dump(mode="json"),
                 used_record_ids=used_record_ids,
                 used_extracts=[r.extract for r in output.used_results],
+                agent_trace=output.agent_trace,
                 tags=case.tags,
                 result=result,
             )
@@ -236,8 +240,14 @@ def serialize_diagnosis_summary(summary: DiagnosisEvaluationSummary) -> dict[str
             {
                 "query_id": item.query_id,
                 "case": item.case.model_dump(mode="json"),
+                "diagnosis": item.diagnosis,
                 "used_record_ids": item.used_record_ids,
                 "used_extracts": item.used_extracts,
+                **(
+                    {"agent_trace": item.agent_trace}
+                    if item.agent_trace is not None
+                    else {}
+                ),
                 "result": item.result.model_dump(mode="json"),
             }
             for item in summary.cases
@@ -253,6 +263,7 @@ async def run_golden_eval(
     delay_seconds: float = 0.0,
     enable_agent: bool | None = None,
     skip_ragas: bool = False,
+    max_queries: int | None = None,
 ) -> None:
     settings = get_settings()
     if not skip_ragas and settings.eval_llm is None:
@@ -261,6 +272,8 @@ async def run_golden_eval(
         )
 
     cases = load_golden_dataset(dataset_path, GoldenBenchmarkRecord)
+    if max_queries is not None:
+        cases = cases[:max_queries]
     if not cases:
         logger.info("[Golden eval] Empty dataset, nothing to evaluate.")
         return
@@ -334,6 +347,12 @@ def main() -> None:
         default=False,
         help="Compute only deterministic metrics (skip Ragas LLM calls).",
     )
+    parser.add_argument(
+        "--max-queries",
+        type=int,
+        default=None,
+        help="Evaluate only the first N queries (for quick smoke tests).",
+    )
     args = parser.parse_args()
 
     asyncio.run(
@@ -345,6 +364,7 @@ def main() -> None:
             delay_seconds=args.delay,
             enable_agent=args.use_agent,
             skip_ragas=args.skip_ragas,
+            max_queries=args.max_queries,
         )
     )
 

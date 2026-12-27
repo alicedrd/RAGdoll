@@ -7,6 +7,7 @@ import time
 import token
 from collections.abc import Sequence
 from dataclasses import dataclass
+from typing import Any
 from unittest.mock import Base
 from uuid import uuid4
 
@@ -66,6 +67,7 @@ class DiagnosisPipelineOutput:
     diagnosis: IncidentDiagnosis
     used_results: list[SearchResElement]
     retrieved_results: list[SearchResElement]
+    agent_trace: list[dict[str, Any]] | None = None
 
 class RagEngine:
     def __init__(
@@ -389,7 +391,8 @@ class RagEngine:
         return DiagnosisPipelineOutput(
             diagnosis=diagnosis,
             used_results=context.used_results,
-            retrieved_results=[*evidence_logs, *evidence_docs]
+            retrieved_results=[*evidence_logs, *evidence_docs],
+            agent_trace=tracer.events if tracer is not None else None,
         )
 
     # ask for a simple text answer to the RAG

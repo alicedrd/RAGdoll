@@ -128,6 +128,10 @@ def run_diagnosis(
         bool,
         typer.Option("--skip-ragas", help="Compute only deterministic metrics (no Ragas LLM calls)."),
     ] = False,
+    max_queries: Annotated[
+        int | None,
+        typer.Option("--max-queries", min=1, help="Evaluate only the first N queries (for quick smoke tests)."),
+    ] = None,
 ) -> None:
     """Evaluate Classic RAG or Agentic RAG diagnosis on a benchmark release."""
     from ragdologist.evaluation.evaluate_queries_from_golden import run_golden_eval
@@ -146,6 +150,7 @@ def run_diagnosis(
             delay_seconds=delay,
             enable_agent=use_agent,
             skip_ragas=skip_ragas,
+            max_queries=max_queries,
         )
     )
     typer.echo(f"\nSaved diagnosis report -> {out_path}")

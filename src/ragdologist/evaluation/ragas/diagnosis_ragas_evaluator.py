@@ -60,7 +60,7 @@ class DiagnosisRagasEvaluator:
         # and since we already use Faitfulness to check everything in sum/obs is from the logs,
         # i decided to use recall mode here.
         # ABOUT HIGH ATOMICITY:
-        self.factual_correctness = FactualCorrectness(llm=eval_llm, mode="recall", atomicity="high")
+        self.factual_correctness = FactualCorrectness(llm=eval_llm, mode="recall", atomicity="low")
 
     @staticmethod
     def evaluate_deterministic(
