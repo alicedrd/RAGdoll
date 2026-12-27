@@ -1,6 +1,7 @@
 import argparse
 import asyncio
 import logging
+import tempfile
 from dataclasses import asdict, dataclass
 from datetime import datetime
 from pathlib import Path
@@ -283,13 +284,18 @@ async def run_golden_eval(
         f"{'enabled' if enable_agent else 'disabled'} "
         f"(ragas={'skipped' if skip_ragas else 'enabled'})"
     )
-    with temp_retrievers_with_corpus(DocumentType.LOGS, corpus_path) as services:
+    with (
+        temp_retrievers_with_corpus(DocumentType.LOGS, corpus_path) as services,
+        tempfile.TemporaryDirectory(prefix="eval_docs_") as docs_tmp_path,
+    ):
         maker = sessionmaker(bind=services.engine)
+        # Keep docs_retriever isolated from persistent local ChromaDB storage
+        # during log-only benchmark evaluations.
         docs_retriever = get_retriever(
-            doc_type=DocumentType.LOGS,
-            retriever_type=settings.log_retriever_type,
-            db_path=settings.log_retriever_db_path,
-            collection_name=settings.log_retriever_collection_name,
+            doc_type=DocumentType.DOCS,
+            retriever_type=settings.docs_retriever_type,
+            db_path=docs_tmp_path,
+            collection_name="eval_docs",
             sessionmaker=maker,
             fts_table_name=FTSTableName.DOCS,
         )
