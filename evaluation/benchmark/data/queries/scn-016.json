@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "scenario_id": "scn-016",
   "review_status": "approved",
-  "review_notes": null,
+  "review_notes": "Added explicit calendar date to q-041 for unambiguous temporal grounding.",
   "generation_metadata": {
     "model": "gemini-2.5-flash",
     "prompt_version": "v1.0",
@@ -26,7 +26,7 @@
     {
       "query_id": "q-041",
       "scenario_id": "scn-016",
-      "question": "What exact KeyError exception was thrown when parsing responses from the payment gateway around 10:42 UTC?",
+      "question": "What exact KeyError exception was thrown when parsing responses from the payment gateway on 2026-12-02 around 10:42 UTC?",
       "category": "root_cause",
       "difficulty": "medium",
       "tags": [

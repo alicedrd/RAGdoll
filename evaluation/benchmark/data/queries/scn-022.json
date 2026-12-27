@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "scenario_id": "scn-022",
   "review_status": "approved",
-  "review_notes": null,
+  "review_notes": "Added explicit calendar date to q-050 for unambiguous temporal grounding.",
   "generation_metadata": {
     "model": "gemini-2.5-flash",
     "prompt_version": "v1.0",
@@ -26,7 +26,7 @@
     {
       "query_id": "q-050",
       "scenario_id": "scn-022",
-      "question": "How did the incident timeline unfold between the initial EU traffic surge at 22:48 UTC and the eventual normalization of gateway timeouts?",
+      "question": "How did the incident timeline unfold on 2026-12-10 between the initial EU traffic surge at 22:48 UTC and the eventual normalization of gateway timeouts?",
       "category": "timeline",
       "difficulty": "easy",
       "tags": [

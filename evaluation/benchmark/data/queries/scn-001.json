@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "scenario_id": "scn-001",
   "review_status": "approved",
-  "review_notes": null,
+  "review_notes": "Added explicit calendar date to q-002 for unambiguous temporal grounding.",
   "generation_metadata": {
     "model": "gemini-2.5-flash",
     "prompt_version": "v1.0",
@@ -26,7 +26,7 @@
     {
       "query_id": "q-002",
       "scenario_id": "scn-001",
-      "question": "Can you trace the exact sequence of events starting from the traffic surge up until the container process was killed by the OS in the production orders-svc service between 02:25 and 02:30 UTC?",
+      "question": "Can you trace the exact sequence of events starting from the traffic surge up until the container process was killed by the OS in the production orders-svc service on 2026-12-30 between 02:25 and 02:30 UTC?",
       "category": "timeline",
       "difficulty": "medium",
       "tags": [

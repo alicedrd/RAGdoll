@@ -4,7 +4,7 @@ from ragdologist.evaluation.benchmark_gen.models import (
 )
 from ragdologist.models.api.llm_context import BuiltContext
 
-PROMPT_VERSION = "v1.0"
+PROMPT_VERSION = "v1.1"
 
 SYSTEM_PROMPT = """You are a senior SRE writing realistic incident investigation questions for an evaluation benchmark.
 
@@ -15,7 +15,7 @@ Rules:
 - Mix retrieval traits via `tags`:
   - `semantic`: natural-language phrasing without relying on exact error codes.
   - `lexical`: includes an exact error token, env var, table, hostname, or exception name from the logs.
-  - `temporal`: explicitly scopes the question to the incident date or time window.
+  - `temporal`: explicitly scopes the question to the incident date or time window. Whenever referencing a clock time (e.g., "02:25 UTC"), ALWAYS include the full calendar date (e.g., "on 2026-12-30 between 02:25 and 02:30 UTC") so the question is unambiguous without external filters.
   - `metadata_filtered`: explicitly scopes by environment (e.g., prod/staging/dev), service, or severity.
   - `multi_hop`: requires combining multiple log records or services.
   - `insufficient_evidence`: asks for something genuinely absent from the provided logs (e.g., commit SHA, who triggered a deploy, financial impact, or unaffected region).

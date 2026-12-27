@@ -2,7 +2,7 @@
   "schema_version": "1.0",
   "scenario_id": "scn-013",
   "review_status": "approved",
-  "review_notes": null,
+  "review_notes": "Added explicit calendar date to q-035 for unambiguous temporal grounding.",
   "generation_metadata": {
     "model": "gemini-2.5-flash",
     "prompt_version": "v1.0",
@@ -27,7 +27,7 @@
     {
       "query_id": "q-035",
       "scenario_id": "scn-013",
-      "question": "Between 21:05 and 21:08 UTC, what configuration and service recovery actions were executed to resolve the checkout errors?",
+      "question": "On 2026-12-27 between 21:05 and 21:08 UTC, what configuration and service recovery actions were executed to resolve the checkout errors?",
       "category": "recovery",
       "difficulty": "medium",
       "tags": [

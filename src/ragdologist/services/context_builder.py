@@ -42,6 +42,8 @@ class ContextBuilder:
         - Do not fabricate a suspected cause.
 
         8. Keep the summary and observations concise and factual.
+        Include exact timestamps, error codes, versions, and key numeric values
+        in observations when relevant to the question.
 
         Return only a valid diagnosis matching the required response schema.
     """
